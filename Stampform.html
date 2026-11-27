@@ -1,0 +1,1979 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light"><title>Stampform · SVG card designer</title>
+<style>:root{font-family:Inter,"Segoe UI",Arial,sans-serif;color:#202733;background:#f5f6f8;--ink:#202733;--muted:#667182;--line:#dce0e7;--accent:#3659e9;--soft:#eef2ff;font-synthesis:none;-webkit-font-smoothing:antialiased}
+*,*:before,*:after{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button{color:inherit;cursor:pointer}button:disabled{cursor:default;opacity:.46}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #4d6bef;outline-offset:3px}
+button{border:0;background:none}input[type=number]{appearance:textfield;-moz-appearance:textfield}input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none}button,summary{-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}h1,h2,h3,p{margin:0}svg{display:block}i[data-icon]{display:inline-flex;flex:none}i[data-icon]>svg{width:18px;height:18px}
+.appbar{height:68px;background:white;border-bottom:1px solid var(--line);padding:0 clamp(16px,2.65vw,46px);display:flex;align-items:center;gap:20px}
+.brand{display:flex;align-items:center;gap:10px;font-size:25px;font-weight:730;letter-spacing:-1.25px;color:#20283a}
+#brandmark{display:grid;place-items:center;width:35px;height:35px}#brandmark svg{width:100%;height:100%}
+.app-caption{font-size:13px;color:var(--muted);border-left:1px solid var(--line);padding-left:20px;line-height:22px}
+.top-actions{margin-left:auto;display:flex;align-items:center;gap:10px}
+.button,.quiet-btn,.primary,.export-arrow,.icon-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:37px;border-radius:7px;font-size:13px;font-weight:590;white-space:nowrap}
+.button{background:white;border:1px solid #cfd5de;padding:0 14px}.button:hover,.icon-btn:hover{background:#f3f5f9}.quiet-btn{color:#586272;padding:0 10px}.quiet-btn:hover{background:#f1f3f7}
+.export-group{position:relative;display:flex;align-items:stretch}.primary,.export-arrow{color:#fff;background:var(--accent)}.primary{border-radius:7px 0 0 7px;padding:0 13px 0 16px}.export-arrow{width:29px;border-radius:0 7px 7px 0;border-left:1px solid #ffffff40}.primary:hover,.export-arrow:hover{background:#274bd7}.export-arrow i[data-icon]>svg{width:14px}.popup{border:1px solid var(--line);padding:5px;min-width:189px;background:white;border-radius:9px;position:absolute;z-index:20;right:0;top:44px;box-shadow:0 7px 25px #2433541a}
+.popup button{width:100%;display:flex;align-items:center;gap:9px;text-align:left;font-size:13px;border-radius:5px;padding:10px}.popup button:hover{background:var(--soft)}
+.workspace{display:grid;grid-template-columns:clamp(302px,25.7vw,382px) minmax(0,1fr);gap:20px;max-width:1830px;margin:auto;padding:22px clamp(14px,2.65vw,46px) 24px;height:calc(100vh - 68px);height:calc(100dvh - 68px);min-height:540px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;min-width:0;overflow:hidden}
+.inspector,.drawing-panel,.draft-column{display:flex;flex-direction:column;min-height:0}
+.panel-head{height:62px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 20px}.panel-head>div{display:flex;gap:10px;align-items:center}.panel-head i[data-icon]{color:#606d81}.panel-head i[data-icon]>svg{width:19px;height:19px}
+.panel-head h1,.panel-head h2{font-size:18px;letter-spacing:-.58px;font-weight:660}
+.sections{display:flex;align-items:stretch;gap:2px;margin:0 18px 1px;padding:3px;background:#f0f2f6;border:1px solid #eaedf2;border-radius:8px;min-height:39px;flex:none}
+.sections button{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;border-radius:5px;font-size:12px;color:#5c6676;font-weight:600}
+.sections button i[data-icon]>svg{width:16px;height:16px}.sections button[aria-pressed=true]{background:#fff;color:#304fc9;box-shadow:0 1px 4px #29345120}.sections button:hover:not([aria-pressed=true]){background:#e6eaf1}
+.editor-scroll{overflow:auto;flex:1;min-height:0;scrollbar-width:thin;scrollbar-color:#cfd5df transparent;scrollbar-gutter:auto}
+#features{padding:18px 20px 22px}.setting-block{padding:22px 0;border-bottom:1px solid #e5e8ed;margin:0 20px}.setting-block:last-child{border-bottom:0}
+.setting-block h2,.presets h2{font-size:14px;line-height:1.35;letter-spacing:-.24px;font-weight:660}
+.pair,#individual-corners{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pair{margin-top:14px}
+.field{display:flex;align-items:stretch;flex-direction:column;gap:7px;font-size:12px;color:#55606e;font-weight:540;min-width:0}
+.entry{display:flex;align-items:center;border:1px solid #d3d9e1;border-radius:6px;background:#fff;padding:0 10px;min-width:0;min-height:36px}
+.entry input{width:100%;min-width:0;color:var(--ink);font-size:14px;font-variant-numeric:tabular-nums;outline:none;border:0;background:transparent;padding:7px 0}
+.entry small{color:#7a8392;font-size:11px;font-weight:470;pointer-events:none}.entry:focus-within{border-color:var(--accent);box-shadow:0 0 0 2px #3659e918}.entry input:focus-visible{outline:none}
+.entry:has(input:invalid){border-color:#be6068}.block-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:13px}
+.link-toggle{position:relative;display:flex;align-items:center;gap:8px;font-size:11px;font-weight:550;color:#616a79;cursor:pointer}
+.link-toggle input{position:absolute;width:1px;height:1px;opacity:0}.switch-track{position:relative;width:27px;height:16px;border-radius:20px;background:#bdc5cf;transition:.15s}
+.switch-track:after{content:"";background:#fff;width:12px;height:12px;position:absolute;top:2px;left:2px;border-radius:50%;box-shadow:0 1px 2px #0002;transition:.15s}.link-toggle input:checked+.switch-track{background:var(--accent)}.link-toggle input:checked+.switch-track:after{transform:translateX(11px)}.link-toggle input:focus-visible+.switch-track{outline:2px solid var(--accent);outline-offset:2px}
+.corner-styles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.corner-styles button{border-radius:6px;border:1px solid #dae0e6;display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 3px;color:#606a77;font-size:12px}
+.corner-styles i[data-icon]>svg{width:17px;height:17px}.corner-styles button:hover{background:#f5f6fb}.corner-styles button[aria-pressed=true]{background:var(--soft);color:#3153d7;border-color:#a4b4f5}
+.radius-field{margin-top:15px}.hint{color:#738090;font-size:11.5px;line-height:1.5;margin-top:9px}.edge-block .block-head{margin-bottom:8px}
+.edge-row{display:flex;align-items:center;gap:10px;width:100%;min-height:39px;border-bottom:1px solid #edf0f3;padding:2px 1px;text-align:left;font-size:12px;font-weight:540}.edge-row:last-child{border-bottom:0}
+.edge-row:hover{background:#f6f8ff}.edge-glyph{width:22px;height:22px;display:grid;place-items:center;color:#647491}.edge-glyph svg{width:20px;height:20px}
+.edge-summary{margin-left:auto;color:#687489;font-size:11.5px;font-weight:450}.edge-arrow{color:#8993a2}.edge-arrow svg{width:13px;height:13px}
+.draft-column{gap:14px}.drawing-panel{flex:1}.drawing-head{height:54px;border-bottom:1px solid var(--line);padding:0 19px}.drawing-head h2{font-size:16px}
+.live-state{display:flex;align-items:center;gap:6px;color:#316950;font-size:11.5px;font-weight:580}.live-state b{width:7px;height:7px;background:#3d9b72;border-radius:50%}.live-state.hold{color:#976629}.live-state.hold b{background:#b07b3b}
+#viewport{position:relative;flex:1;min-height:0;min-width:0;display:flex}
+.presets{padding:13px 16px 14px;flex:none}.preset-head{margin-bottom:9px}.presets h2{font-size:12.5px;color:#555f70;letter-spacing:0}
+#preset-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.preset{display:flex;align-items:center;text-align:left;gap:10px;min-height:50px;border:1px solid #dce1e8;border-radius:6px;background:#fff;padding:5px 10px;color:#3f4b5e;font-size:12px;font-weight:570;line-height:1.3;min-width:0}
+.preset:hover{background:#f6f8fd;border-color:#b6c5df}.preset[aria-pressed=true]{background:#f1f4ff;border-color:#a9bafc;color:#2e4ec3}.preset svg{stroke:currentColor;fill:none;width:35px;height:32px;flex:none}.preset span{overflow-wrap:break-word}
+#issues{margin:0 12px 12px;padding:10px 12px;background:#fff2ec;color:#903c21;font-size:12px;line-height:1.5;border:1px solid #f1c3ad;border-radius:7px;max-height:24%;overflow:auto}
+#issues strong{display:block;margin-bottom:3px}#issues ul{padding:0;margin:0;margin-left:15px}#issues li:only-child{list-style:none;margin-left:-15px}
+dialog{width:min(470px,calc(100vw - 32px));max-height:85vh;padding:23px;border:1px solid #d4dae4;border-radius:13px;color:var(--ink);box-shadow:0 18px 80px #18264130}
+dialog::backdrop{background:#15213752}.dialog-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:17px}.dialog-head h2{font-size:20px;letter-spacing:-.55px}.icon-btn{width:29px;height:29px}.dialog-copy{font-size:13px;line-height:1.55;color:#566274}.dialog-copy p+p{margin-top:13px}.dialog-copy strong{color:#313d51}
+#dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:21px}#dialog-actions .primary{border-radius:7px;padding:0 15px}
+#toast{position:fixed;z-index:21;bottom:20px;left:50%;transform:translateX(-50%);border-radius:7px;background:#222d43;color:#fff;box-shadow:0 3px 15px #17213523;padding:10px 16px;font-size:12px}
+@media(min-width:1600px){.workspace{gap:24px;padding-top:28px;padding-bottom:30px}.setting-block{padding:25px 0}}
+@media(max-width:960px){.workspace{grid-template-columns:292px minmax(0,1fr);gap:12px;padding:14px}.appbar{padding:0 17px}.panel-head{padding:0 15px}.setting-block{margin:0 15px}.sections{margin-left:13px;margin-right:13px}#features{padding-left:15px;padding-right:15px}.preset{padding:5px 6px;gap:5px;font-size:11px}.preset svg{width:27px;height:28px}.presets{padding:11px}}
+@media(max-width:699px){.appbar{height:55px;gap:8px;padding:0 11px}.brand{font-size:21px;gap:6px}.app-caption{display:none}#brandmark{width:29px;height:29px}.top-actions{gap:5px}.top-actions .quiet-btn,.top-actions .button{width:32px;padding:0}.top-actions .quiet-btn span,.top-actions .button span{display:none}.top-actions .primary{padding:0 9px;gap:5px}.export-arrow{width:23px}.top-actions .button,.top-actions .quiet-btn,.top-actions .primary,.export-arrow{height:33px}.workspace{height:calc(100vh - 55px);height:calc(100dvh - 55px);min-height:515px;grid-template-columns:1fr;grid-template-rows:minmax(220px,39%) minmax(0,1fr);grid-template-areas:"draw" "edit";gap:8px;padding:8px}.draft-column{grid-area:draw}.inspector{grid-area:edit}.presets{display:none}.panel{border-radius:9px}.drawing-head{height:33px}.drawing-head h2,.panel-head h1{font-size:14px}.panel-head i[data-icon]>svg{width:16px;height:16px}.inspector>.panel-head{display:none}.sections{margin:8px 9px 0;min-height:34px}.setting-block{padding:14px 0}.corner-styles button{padding:7px 3px}#features{padding-top:12px}}
+@media(max-height:680px) and (min-width:700px){.appbar{height:54px}.workspace{height:calc(100vh - 54px);min-height:435px;padding-top:10px;padding-bottom:10px}.draft-column{gap:8px}.drawing-head,.inspector .panel-head{height:42px}.presets{padding:8px 12px}.preset-head{display:none}.preset{min-height:39px}.setting-block{padding:15px 0}}
+
+.sf-editor {
+  color: var(--ink, #202733);
+  font-size: 13px;
+}
+.sf-section {
+  border-bottom: 1px solid #e5e8ed;
+  padding: 18px 0;
+}
+.sf-section:first-child {padding-top: 1px}
+.sf-section:last-child {border-bottom: 0}
+.sf-section h3, .sf-disclose {
+  font-size: 14px;
+  font-weight: 660;
+  color: var(--ink);
+  line-height: 1.35;
+  letter-spacing: -.24px;
+}
+.sf-section h3 {margin: 0 0 13px}
+.sf-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 10px;
+}
+.sf-field, .sf-box, .sf-select {min-width: 0}
+.sf-field {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 540;
+  color: #55606e;
+}
+.sf-fields + .sf-help {margin-top: 9px}
+.sf-spacing {display: contents}
+.sf-box, .sf-select {
+  height: 36px;
+  display: flex;
+  align-items: center;
+  position: relative;
+  border: 1px solid #d3d9e1;
+  border-radius: 6px;
+  overflow: hidden;
+  background-color: white;
+}
+.sf-box {padding: 0 10px}
+.sf-box:focus-within, .sf-select:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px #3659e918;
+}
+.sf-box input:focus-visible, .sf-select select:focus-visible {outline: 0}
+.sf-box:has(input:invalid) {border-color: #be6068}
+.sf-box input, .sf-select select {
+  color: var(--ink);
+  border: 0;
+  background: transparent;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  outline: 0;
+  font-size: 14px;
+  font-weight: 450;
+  font-variant-numeric: tabular-nums;
+}
+.sf-select select {appearance: none; padding: 0 25px 0 10px; cursor: pointer}
+.sf-select svg {width: 16px; position: absolute; right: 7px; pointer-events: none; color: #697586}
+.sf-box input::placeholder {font-size: 12px; color: #737f92; opacity: 1}
+.sf-unit {font-size: 11px; color: #7a8392; font-weight: 470; pointer-events: none}
+.sf-sides {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+.sf-sides button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  background: white;
+  min-height: 34px;
+  padding: 5px 1px;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 550;
+  border: 1px solid #d8dfe7;
+  border-radius: 6px;
+  color: #5b677a;
+}
+.sf-sides button svg {width: 14px; height: 14px; flex: none}
+.sf-sides button[aria-pressed="true"] {
+  border-color: #a4b4f5;
+  color: #3153d7;
+  background: var(--soft, #eef2ff);
+}
+.sf-sides button:hover:not([aria-pressed="true"]), .sf-add:hover, .sf-delete:hover {background: #f2f5fb}
+.sf-toggle {
+  display: flex;
+  position: relative;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 26px;
+  font-size: 12px;
+  font-weight: 560;
+  color: #4c5768;
+  cursor: pointer;
+}
+.sf-toggle input {position: absolute; opacity: 0; width: 1px; height: 1px}
+.sf-switch {position: relative; flex: none; width: 27px; height: 16px; background: #bdc5cf; border-radius: 20px}
+.sf-switch::after {
+  content: "";
+  display: block;
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 1px 2px #0002;
+  transition: transform .12s ease;
+}
+.sf-toggle input:checked + .sf-switch {background: var(--accent)}
+.sf-toggle input:checked + .sf-switch::after {transform: translateX(11px)}
+.sf-toggle input:focus-visible + .sf-switch {outline: 2px solid var(--accent); outline-offset: 2px}
+.sf-help, .sf-empty {font-size: 11.5px; line-height: 1.45; color: #697586}
+.sf-toggle + .sf-help {margin: 2px 0 12px}
+.sf-sides + .sf-toggle, .sf-sides + .sf-fields, .sf-field + .sf-fields {margin-top: 12px}
+.sf-head, .sf-pick-row {display: flex; align-items: center; justify-content: space-between; gap: 8px}
+.sf-head {margin-bottom: 14px}
+.sf-head h3 {margin: 0}
+.sf-pick-row {align-items: flex-end}
+.sf-pick-row .sf-field {flex: 1}
+.sf-add, .sf-delete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 1px solid #d3d9e1;
+  border-radius: 6px;
+  background: white;
+  color: #4e5d74;
+}
+.sf-add {padding: 5px 7px; font-size: 11.5px; font-weight: 550}
+.sf-add svg {width: 13px; height: 13px}
+.sf-delete {width: 36px; height: 36px; flex: none}
+.sf-delete svg {width: 16px; height: 16px}
+.sf-disclose {display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 0; text-align: left}
+.sf-disclose svg {width: 17px; height: 17px; color: #6a7688; transition: transform .15s}
+.sf-disclose[aria-expanded="true"] svg {transform: rotate(180deg)}
+.sf-detail {display: grid; gap: 12px; padding-top: 14px}
+@media (max-width: 699px) {
+  .sf-section {padding: 14px 0}
+}
+
+.sp-preview {
+  --sp-paper: #f1f3f4;
+  --sp-ink: #273443;
+  --sp-dimension: #546b91;
+  --sp-perf: #8858ab;
+  --sp-ruler: 24px;
+  --sp-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  box-sizing: border-box;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  color: var(--sp-ink);
+}
+.sp-preview *, .sp-preview *::before, .sp-preview *::after { box-sizing: border-box; }
+.sp-preview [hidden] { display: none !important; }
+.sp-board {
+  position: relative;
+  isolation: isolate;
+  flex: 1 1 auto;
+  min-height: 120px;
+  overflow: hidden;
+  border-bottom: 1px solid #cdd2d7;
+  background: var(--sp-paper);
+}
+.sp-stage {
+  position: absolute;
+  top: var(--sp-ruler);
+  right: 0;
+  bottom: 0;
+  left: var(--sp-ruler);
+  overflow: hidden;
+  outline: none;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.sp-stage:focus-visible { box-shadow: inset 0 0 0 2px #6982e3; }
+.sp-stage.sp-dragging { cursor: grabbing; }
+.sp-drawing { width: 100%; height: 100%; display: block; overflow: hidden; }
+.sp-unit, .sp-top-rule, .sp-left-rule {
+  position: absolute;
+  z-index: 1;
+  background: #eceff1;
+  color: #65717d;
+}
+.sp-unit {
+  display: grid;
+  place-items: center;
+  left: 0;
+  top: 0;
+  width: var(--sp-ruler);
+  height: var(--sp-ruler);
+  border-bottom: 1px solid #d1d6da;
+  border-right: 1px solid #d1d6da;
+  font: 9px var(--sp-mono);
+}
+.sp-top-rule {
+  left: var(--sp-ruler);
+  top: 0;
+  width: calc(100% - var(--sp-ruler));
+  height: var(--sp-ruler);
+  border-bottom: 1px solid #cfd4d9;
+}
+.sp-left-rule {
+  left: 0;
+  top: var(--sp-ruler);
+  height: calc(100% - var(--sp-ruler));
+  width: var(--sp-ruler);
+  border-right: 1px solid #cfd4d9;
+}
+.sp-top-rule path, .sp-left-rule path { fill: none; stroke: #98a4ad; stroke-width: 1; }
+.sp-top-rule text, .sp-left-rule text { fill: #6c7781; font: 9px var(--sp-mono); }
+.sp-minor-grid, .sp-major-grid { fill: none; stroke-width: 1; }
+.sp-minor-grid { stroke: #e1e5e8; }
+.sp-major-grid { stroke: #d4dadd; }
+.sp-sheet { filter: drop-shadow(0px 2px 2px rgba(29, 41, 54, .10)); }
+.sp-outline { fill: #fff; stroke: var(--sp-ink); stroke-width: 1.75px; stroke-linejoin: round; }
+.sp-seams path { fill: none; stroke: var(--sp-perf); stroke-width: 1.75px; stroke-linecap: butt; }
+.sp-dimensions path { fill: none; stroke: var(--sp-dimension); stroke-width: .9; }
+.sp-dimensions text {
+  fill: var(--sp-dimension);
+  font: 11px var(--sp-mono);
+  font-variant-numeric: tabular-nums;
+  stroke: var(--sp-paper);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+.sp-layers, .sp-view-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  position: absolute;
+  z-index: 2;
+  padding: 3px;
+  background: #fff;
+  border: 1px solid #cfd4d9;
+  border-radius: 7px;
+  box-shadow: 0 1px 3px #1922370d;
+}
+.sp-layers { left: calc(var(--sp-ruler) + 12px); top: calc(var(--sp-ruler) + 12px); }
+.sp-view-tools { right: 12px; bottom: 12px; }
+.sp-preview button {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  min-width: 27px;
+  min-height: 26px;
+  height: 26px;
+  margin: 0;
+  padding: 0 5px;
+  border: 0;
+  border-radius: 4px;
+  box-shadow: none;
+  background: transparent;
+  color: #485464;
+  cursor: pointer;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 550;
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.sp-preview button > span { margin-left: 5px; }
+.sp-layers button { padding: 0 7px; }
+.sp-layers button[aria-pressed=true] { background: #edf1f9; color: #415c97; }
+.sp-preview button:hover { background: #e9edf3; color: #2c467f; }
+.sp-layers button[aria-pressed=true]:hover { background: #e1e8f7; }
+.sp-preview button:focus-visible { outline: 2px solid #526ed2; outline-offset: 1px; }
+.sp-preview button:disabled { color: #afb5bd; cursor: default; background: transparent; }
+.sp-zoom-value {
+  display: inline-block;
+  text-align: center;
+  min-width: 37px;
+  color: #354254;
+  font: 11px var(--sp-mono);
+  font-variant-numeric: tabular-nums;
+}
+.sp-toolbar-line { display: block; width: 1px; height: 15px; margin: 0 3px; background: #d9dde2; }
+.sp-invalid {
+  position: absolute;
+  left: calc(var(--sp-ruler) + 12px);
+  bottom: 12px;
+  color: #825019;
+  background: #fff4d9;
+  border: 1px solid #e5c786;
+  border-radius: 4px;
+  padding: 4px 7px;
+  font-size: 11px;
+  font-weight: 550;
+}
+.sp-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 16px;
+  color: #5f6975;
+  font-size: 11px;
+  line-height: 1.35;
+}
+.sp-key, .sp-key span { display: flex; align-items: center; }
+.sp-key { flex-wrap: wrap; }
+.sp-key span + span { margin-left: 17px; }
+.sp-key span { white-space: nowrap; }
+.sp-key i { display: inline-block; margin-right: 6px; width: 18px; height: 0; border-top: 2px solid var(--sp-ink); }
+.sp-key .sp-perf-sample { border-color: var(--sp-perf); border-top-style: dashed; }
+.sp-key .sp-score-sample { border-color: var(--sp-perf); }
+.sp-extent { text-align: right; font: 10px var(--sp-mono); font-variant-numeric: tabular-nums; }
+.sp-narrow .sp-layers button span, .sp-narrow .sp-view-tools button span { display: none; }
+.sp-narrow .sp-layers button { min-width: 28px; padding: 0 5px; }
+.sp-narrow .sp-view-tools { flex-direction: column; gap: 1px; right: 6px; bottom: 6px; padding: 2px; }
+.sp-narrow .sp-view-tools button { padding: 0 3px; }
+.sp-narrow .sp-view-tools [data-tool=plus] { order: 1; }
+.sp-narrow .sp-zoom-value { order: 2; min-width: 28px; padding: 1px 0; font-size: 9px; }
+.sp-narrow .sp-view-tools [data-tool=minus] { order: 3; }
+.sp-narrow .sp-toolbar-line { order: 4; width: 17px; height: 1px; margin: 1px 0; }
+.sp-narrow .sp-view-tools [data-tool=fit] { order: 5; }
+@media (max-width: 520px) {
+  .sp-preview { --sp-ruler: 21px; }
+  .sp-layers { left: calc(var(--sp-ruler) + 7px); top: calc(var(--sp-ruler) + 7px); }
+  .sp-view-tools { right: 7px; bottom: 7px; }
+  .sp-invalid { left: calc(var(--sp-ruler) + 7px); bottom: 7px; }
+  .sp-footer { align-items: flex-start; padding: 7px 9px; }
+  .sp-key span + span { margin-left: 10px; }
+  .sp-layers button span { display: none; }
+}
+
+#viewport>.sp-preview{height:auto;width:100%}
+#viewport .sp-board{border:0;border-bottom:1px solid var(--line);border-radius:0;min-height:0}
+#viewport .sp-footer{padding:0 17px;min-height:39px}
+@media(max-width:699px){#viewport .sp-footer{padding:0 10px;min-height:24px;font-size:10px}#viewport .sp-layers{top:calc(var(--sp-ruler) + 5px);left:calc(var(--sp-ruler) + 6px)}#viewport .sp-layers button span{display:none}#viewport .sp-view-tools{bottom:5px;right:5px}}
+
+@media(max-width:699px){#card-settings .presets{display:block;border-radius:0;border:0;border-top:1px solid var(--line);padding:14px}#card-settings .preset{gap:4px;line-height:1.25;padding:5px;font-size:10px}}
+.sp-seams .sp-score{stroke:#436dc2}
+.sp-key .sp-score-sample{border-color:#436dc2}
+
+.legacy-spacing .brand #brandmark{margin-right:9px}
+.legacy-spacing .app-caption{margin-left:18px}
+.legacy-spacing .top-actions> *+*{margin-left:9px}
+.legacy-spacing .quiet-btn>i,.legacy-spacing .button>i,.legacy-spacing .primary>i,.legacy-spacing .panel-head>div>i{margin-right:7px}
+.legacy-spacing .sections i,.legacy-spacing .corner-styles i,.legacy-spacing .edge-glyph,.legacy-spacing .live-state b{margin-right:5px}
+.legacy-spacing .preset svg{margin-right:8px}
+.legacy-spacing .draft-column>.presets{margin-top:14px}
+.legacy-spacing .field>.entry,.legacy-spacing .sf-field>.sf-box,.legacy-spacing .sf-field>.sf-select{margin-top:5px}
+.legacy-spacing .link-toggle .switch-track{margin-left:5px}
+.legacy-spacing .sf-select select{-webkit-appearance:none}
+@media(max-width:699px){.legacy-spacing .top-actions> *+*{margin-left:4px}.legacy-spacing .top-actions .button>i,.legacy-spacing .top-actions .quiet-btn>i{margin:0}.legacy-spacing .brand #brandmark{margin-right:5px}}
+</style></head>
+<body>
+<header class="appbar">
+  <div class="brand"><span id="brandmark" aria-hidden="true"></span><span>Stampform</span></div><span class="app-caption">SVG card designer</span>
+  <div class="top-actions">
+    <button id="guide" class="quiet-btn" aria-label="Quick guide" title="Quick guide"><i data-icon="book"></i><span>Guide</span></button>
+    <button id="open" class="button" aria-label="Open SVG" title="Open a Stampform SVG"><i data-icon="folder"></i><span>Open SVG</span></button>
+    <div class="export-group"><button id="export" class="primary"><i data-icon="download"></i><span>Export SVG</span></button><button class="export-arrow" id="export-options" aria-label="Export options" aria-expanded="false"><i data-icon="chevron"></i></button>
+      <div class="popup" id="export-menu" hidden><button data-export="full"><i data-icon="layers"></i>Outline and seams</button><button data-export="outline"><i data-icon="outline"></i>Outline only</button></div>
+    </div>
+  </div><input type="file" id="open-file" accept=".svg,image/svg+xml" hidden>
+</header>
+<main class="workspace">
+  <aside class="inspector panel">
+    <header class="panel-head"><div><i data-icon="adjust"></i><h1>Design settings</h1></div></header>
+    <nav class="sections" aria-label="Settings sections">
+      <button data-section="card" aria-pressed="true"><i data-icon="card"></i>Card</button>
+      <button data-section="scallops" aria-pressed="false"><i data-icon="scallops"></i>Scallops</button>
+      <button data-section="tabs" aria-pressed="false"><i data-icon="tab"></i>Tabs</button>
+    </nav>
+    <div class="editor-scroll" id="editor-scroll">
+      <div id="card-settings">
+        <section class="setting-block"><h2>Body dimensions</h2><div class="pair">
+          <label class="field"><span>Width</span><span class="entry"><input id="width" type="number" step="any" min=".001" max="10000" required inputmode="decimal"><small>mm</small></span></label>
+          <label class="field"><span>Height</span><span class="entry"><input id="height" type="number" step="any" min=".001" max="10000" required inputmode="decimal"><small>mm</small></span></label>
+        </div></section>
+        <section class="setting-block">
+          <div class="block-head"><h2>Corners</h2><label class="link-toggle"><span>Link all</span><input id="linked" type="checkbox" role="switch"><span class="switch-track"></span></label></div>
+          <div id="shared-corner">
+            <div class="corner-styles" role="group" aria-label="Corner style"><button data-style="square"><i data-icon="squareCorner"></i>Square</button><button data-style="round"><i data-icon="roundCorner"></i>Round</button><button data-style="scoop"><i data-icon="scoopCorner"></i>Scoop</button></div>
+            <label class="field radius-field"><span>Corner radius</span><span class="entry"><input id="radius" type="number" step="any" required inputmode="decimal"><small>mm</small></span></label>
+          </div>
+          <div id="individual-corners" hidden></div>
+          <p class="hint" id="corner-hint">Use a negative radius for an inward scoop.</p>
+        </section>
+        <section class="setting-block edge-block"><div class="block-head"><h2>Edge layout</h2></div><div id="edges"></div></section>
+      </div>
+      <div id="features" hidden></div>
+    </div>
+    <div id="issues" role="status" hidden></div>
+  </aside>
+  <div class="draft-column">
+    <section class="panel drawing-panel"><header class="panel-head drawing-head"><div><i data-icon="drawing"></i><h2>Drawing preview</h2></div><span id="live-state" class="live-state"><b></b><span>Live</span></span></header><div id="viewport"></div></section>
+    <section class="presets panel" aria-labelledby="presets-heading"><div class="preset-head"><h2 id="presets-heading">Starting shapes</h2></div><div id="preset-list"></div></section>
+  </div>
+</main>
+<dialog id="dialog"><form method="dialog"><div class="dialog-head"><h2 id="dialog-title"></h2><button value="cancel" class="icon-btn" aria-label="Close dialog"><i data-icon="close"></i></button></div><div id="dialog-content"></div><div id="dialog-actions"></div></form></dialog>
+<div id="toast" role="status" hidden></div>
+<script>/* Clockwise contour geometry, in millimetres; all curves are native SVG elliptical arcs. */
+const StampGeo = (() => {
+  "use strict";
+  const EPS = 1e-8;
+  const MIN = 0.001;
+  const MAX = 10000;
+  const sides = ["top", "right", "bottom", "left"];
+  const cornerKeys = ["tl", "tr", "br", "bl"];
+  const titles = {top:"Top", right:"Right", bottom:"Bottom", left:"Left",
+    tl:"Top left", tr:"Top right", br:"Bottom right", bl:"Bottom left"};
+  const invalid = errors => ({ok:false, errors, outline:"", seams:[], bounds:null});
+  const num = value => Number(value.toFixed(9)).toString();
+  const coord = p => num(p.x) + " " + num(p.y);
+  const equal = (p,q) => Math.abs(p.x-q.x) < EPS && Math.abs(p.y-q.y) < EPS;
+  const box = (p,q) => ({x0:Math.min(p.x,q.x), x1:Math.max(p.x,q.x),
+    y0:Math.min(p.y,q.y), y1:Math.max(p.y,q.y)});
+  const overlap = (a,b) => a.x0 <= b.x1+EPS && b.x0 <= a.x1+EPS &&
+    a.y0 <= b.y1+EPS && b.y0 <= a.y1+EPS;
+  const includes = (b,p) => p.x >= b.x0-EPS && p.x <= b.x1+EPS &&
+    p.y >= b.y0-EPS && p.y <= b.y1+EPS;
+  const union = (a,b) => ({x0:Math.min(a.x0,b.x0), x1:Math.max(a.x1,b.x1),
+    y0:Math.min(a.y0,b.y0), y1:Math.max(a.y1,b.y1)});
+
+  function validate(model) {
+    const errors = [];
+    const fail = msg => { if (errors.length < 12) errors.push(msg); };
+    function number(v,label,lo,hi) {
+      if (typeof v !== "number" || !Number.isFinite(v) || v < lo || v > hi) {
+        fail(label + " must be a number from " + lo + " to " + hi + ".");
+        return NaN;
+      }
+      return v;
+    }
+    if (!model || typeof model !== "object") return {errors:["A card design is required."]};
+    const w = number(model.width,"Card width (mm)",MIN,MAX);
+    const h = number(model.height,"Card height (mm)",MIN,MAX);
+    const corners = {};
+    for (const key of cornerKeys) {
+      corners[key] = number(model.corners?.[key] === undefined ? 0 : model.corners[key],titles[key]+" corner radius (mm)",-MAX,MAX);
+      if (corners[key] !== 0 && Math.abs(corners[key]) < MIN) fail(titles[key]+" corner radius must be zero or at least 0.001 mm in magnitude.");
+    }
+    const edges = {};
+    for (let i=0; i<4; i++) {
+      const side = sides[i], length = i % 2 ? h : w;
+      const start = Math.abs(corners[cornerKeys[i]]);
+      const end = length - Math.abs(corners[cornerKeys[(i+1)%4]]);
+      if (end < start-EPS) fail(titles[side]+" corner radii exceed the side length.");
+      edges[side] = {side, length, start, end, features:[]};
+    }
+    const patches = model.patches === undefined ? [] : model.patches;
+    const tabs = model.tabs === undefined ? [] : model.tabs;
+    if (!Array.isArray(patches) || !Array.isArray(tabs) || patches.length+tabs.length > 512)
+      return {errors:["Use a maximum of 512 patches and tabs combined."]};
+    let totalScallops = 0, totalCuts = 0;
+    for (const [kind, list] of [["patch",patches],["tab",tabs]]) {
+      const sideCounts = {top:0,right:0,bottom:0,left:0};
+      for (let i=0; i<list.length; i++) {
+        const v = list[i];
+        if (!v || !sides.includes(v.side)) { fail("Choose a side for "+kind+" "+(i+1)+"."); continue; }
+        const index = kind==="patch" ? ++sideCounts[v.side] : i+1;
+        const edge = edges[v.side], label = titles[v.side]+" "+kind+" "+index;
+        const pct = number(v.center === undefined ? 50 : v.center,label+" center (%)",0,100);
+        let f = {kind,label,side:v.side};
+        if (kind === "patch") {
+          f.count = number(v.count,label+" scallop count",1,5000);
+          if (Number.isFinite(f.count) && !Number.isInteger(f.count)) fail(label+" requires a whole number of scallops.");
+          f.diameter = number(v.diameter,label+" scallop width (mm)",MIN,MAX);
+          f.depth = number(v.depth === undefined ? f.diameter/2 : v.depth,label+" scallop depth (mm)",MIN,MAX);
+          f.gap = number(v.gap === undefined ? 0 : v.gap,label+" scallop gap (mm)",0,MAX);
+          f.direction = v.direction === undefined ? "in" : v.direction;
+          if (!["in","out"].includes(f.direction)) fail(label+" direction must be inward or outward.");
+          f.width = f.count*f.diameter+(f.count-1)*f.gap;
+          totalScallops += f.count;
+        } else {
+          f.width = number(v.width,label+" width (mm)",MIN,MAX);
+          f.depth = number(v.depth,label+" extension (mm)",MIN,MAX);
+          f.radius = number(v.radius === undefined ? 0 : v.radius,label+" tip radius (mm)",0,MAX);
+          if (f.radius > Math.min(f.depth,f.width/2)+EPS) fail(label+" tip radius exceeds its depth or half its width.");
+          f.seam = v.seam === undefined ? "perforated" : v.seam;
+          if (!["perforated","score","none"].includes(f.seam)) fail(label+" has an unknown seam type.");
+          if (f.seam === "perforated") {
+            f.cut = number(v.cut === undefined ? 2 : v.cut,label+" perforation cut length (mm)",MIN,MAX);
+            f.bridge = number(v.bridge === undefined ? 1 : v.bridge,label+" bridge length (mm)",MIN,MAX);
+            f.cuts = Math.floor((f.width+EPS)/(f.cut+f.bridge));
+            if (f.cuts < 1) fail(label+" needs room for at least one cut and one bridge.");
+            totalCuts += f.cuts;
+          }
+        }
+        const forward = v.side === "top" || v.side === "right";
+        const at = edge.start + (edge.end-edge.start)*(forward ? pct : 100-pct)/100;
+        f.start = at-f.width/2; f.end = at+f.width/2;
+        if (f.start < edge.start-EPS || f.end > edge.end+EPS)
+          fail(label+" extends beyond the straight part of the side. Move its center or reduce its width.");
+        edge.features.push(f);
+      }
+    }
+    if (totalScallops > 5000) fail("Use a maximum of 5,000 scallops across the card.");
+    if (totalCuts > 4096) fail("Use a maximum of 4,096 perforation cuts across the card.");
+    for (const edge of Object.values(edges)) {
+      edge.features.sort((a,b) => a.start-b.start);
+      for (let i=1; i<edge.features.length; i++) {
+        const a=edge.features[i-1], b=edge.features[i];
+        if (a.end > b.start+EPS) fail(a.label+" and "+b.label+" overlap. Change their positions or widths.");
+        else if (a.kind==="tab" && b.kind==="tab" && a.end>=b.start-EPS && a.radius<a.depth-EPS && b.radius<b.depth-EPS)
+          fail(a.label+" and "+b.label+" share an edge. Leave a gap or use one wider tab.");
+      }
+    }
+    return {errors,w,h,corners,edges};
+  }
+
+  function trace(spec) {
+    const {w,h,corners,edges} = spec;
+    // u follows clockwise travel; v increases into the card.
+    const point = (side,u,v=0) => {
+      switch (side) {
+        case "top": return {x:u,y:v};
+        case "right": return {x:w-v,y:u};
+        case "bottom": return {x:w-u,y:h-v};
+        default: return {x:v,y:h-u};
+      }
+    };
+    const start = point("top",edges.top.start);
+    let pen = start, group = "", label = "";
+    const cmd = ["M "+coord(start)], pieces = [], seams = [];
+    const describe = (g,l) => {group=g;label=l;};
+    function record(p,q,c) {
+      const seg = {p,q,c,group,label,box:box(p,q),id:pieces.length};
+      if (c) {
+        seg.rx = Math.max(Math.abs(p.x-c.x),Math.abs(q.x-c.x));
+        seg.ry = Math.max(Math.abs(p.y-c.y),Math.abs(q.y-c.y));
+      }
+      pieces.push(seg);
+    }
+    function line(q) {
+      if (equal(q,pen)) return;
+      cmd.push("L "+coord(q));
+      record(pen,q,null); pen=q;
+    }
+    function arc(q,c,rx,ry,sweep,mid) {
+      if (equal(q,pen)) return;
+      cmd.push("A "+num(rx)+" "+num(ry)+" 0 0 "+sweep+" "+coord(q));
+      if (mid) {record(pen,mid,c); record(mid,q,c);}
+      else record(pen,q,c);
+      pen=q;
+    }
+    for (let idx=0; idx<sides.length; idx++) {
+      const side=sides[idx], e=edges[side], P=(u,v=0)=>point(side,u,v);
+      for (const f of e.features) {
+        describe(side,titles[side]+" edge"); line(P(f.start));
+        describe(side,f.label);
+        if (f.kind==="patch") {
+          const r=f.diameter/2, d=f.direction==="in"?f.depth:-f.depth;
+          for (let i=0; i<f.count; i++) {
+            const s=f.start+i*(f.diameter+f.gap);
+            line(P(s));
+            arc(P(s+f.diameter),P(s+r),idx%2?f.depth:r,idx%2?r:f.depth,d>0?0:1,P(s+r,d));
+          }
+        } else {
+          const s=f.start, t=f.end, d=f.depth, r=f.radius;
+          line(P(s,-d+r));
+          if (r>0) arc(P(s+r,-d),P(s+r,-d+r),r,r,1);
+          line(P(t-r,-d));
+          if (r>0) arc(P(t,-d+r),P(t-r,-d+r),r,r,1);
+          line(P(t));
+          if (f.seam === "score") seams.push({side,type:"score",d:"M "+coord(P(s))+" L "+coord(P(t))});
+          if (f.seam === "perforated") {
+            const used=f.cuts*f.cut+(f.cuts-1)*f.bridge, margin=(f.width-used)/2, dash=[];
+            for (let j=0; j<f.cuts; j++) {
+              const a=s+margin+j*(f.cut+f.bridge);
+              dash.push("M "+coord(P(a))+" L "+coord(P(a+f.cut)));
+            }
+            seams.push({side,type:"perforated",d:dash.join(" ")});
+          }
+        }
+      }
+      describe(side,titles[side]+" edge"); line(P(e.end));
+      const next=(idx+1)%4, key=cornerKeys[next], r=Math.abs(corners[key]);
+      if (r>0) {
+        describe(key,titles[key]+" corner");
+        const q=point(sides[next],edges[sides[next]].start);
+        const convex=corners[key]>0, c=convex?P(e.length-r,r):P(e.length);
+        arc(q,c,r,r,convex?1:0);
+      }
+    }
+    // Let Z supply the straight closing edge. Curved closing edges keep their arc.
+    if (cmd.length>1 && cmd[cmd.length-1].startsWith("L ") && equal(pen,start)) cmd.pop();
+    cmd.push("Z");
+    return {outline:cmd.join(" "),seams,pieces};
+  }
+
+  // All validation primitives are axis-aligned lines or monotone quarter ellipses.
+  // Rational quarter-ellipse coordinates turn ellipse/ellipse intersection into a
+  // quartic in t on [0,1]. Derivative roots split it into monotone intervals and
+  // also catch tangencies; no tessellated approximation enters the exported SVG.
+  function roots01(coeff) {
+    const scale=Math.max(...coeff.map(Math.abs));
+    if (!scale) return [];
+    const a=coeff.map(v=>v/scale);
+    while (a.length>1 && Math.abs(a[a.length-1])<2e-15) a.pop();
+    if (a.length===1) return [];
+    if (a.length===2) {
+      const t=-a[0]/a[1];
+      return t>=-1e-13 && t<=1+1e-13?[Math.min(1,Math.max(0,t))]:[];
+    }
+    const der=a.slice(1).map((v,i)=>v*(i+1));
+    const points=[0,...roots01(der).filter(t=>t>0 && t<1),1];
+    const evalAt=t=>a.reduceRight((acc,c)=>acc*t+c,0);
+    const values=points.map(evalAt), out=[];
+    for (let i=0; i<points.length; i++) {
+      if (Math.abs(values[i])<2e-14) out.push(points[i]);
+      if (!i || values[i]*values[i-1]>=0) continue;
+      let lo=points[i-1], hi=points[i];
+      for (let k=0; k<55; k++) {
+        const mid=(lo+hi)/2;
+        if (evalAt(mid)*values[i-1]>0) lo=mid; else hi=mid;
+      }
+      out.push((lo+hi)/2);
+    }
+    return out;
+  }
+  function ellipsePoint(a,t) {
+    const t2=t*t, k=(1-t2)/(1+t2), l=2*t/(1+t2);
+    return {x:a.c.x+(a.p.x-a.c.x)*k+(a.q.x-a.c.x)*l,
+      y:a.c.y+(a.p.y-a.c.y)*k+(a.q.y-a.c.y)*l};
+  }
+  function arcCross(a,b,hit) {
+    // Identical supporting ellipse: quarters either coincide or share endpoints.
+    if (equal(a.c,b.c) && Math.abs(a.rx-b.rx)<EPS && Math.abs(a.ry-b.ry)<EPS)
+      return [a.p,a.q,ellipsePoint(a,0.5)].some(hit);
+    const poly=[-1,0,-2,0,-1];
+    for (const [axis,r] of [["x",b.rx],["y",b.ry]]) {
+      const offset=(a.c[axis]-b.c[axis])/r;
+      const v0=(a.p[axis]-a.c[axis])/r, v1=(a.q[axis]-a.c[axis])/r;
+      const v=[offset+v0,2*v1,offset-v0];
+      for (let i=0;i<3;i++) for (let j=0;j<3;j++) poly[i+j]+=v[i]*v[j];
+    }
+    return roots01(poly).some(t => {
+      const p=ellipsePoint(a,t);
+      // Check against the original ellipse as well as the expanded polynomial.
+      // This avoids cancellation producing spurious contacts for very eccentric arcs.
+      const residual=Math.abs(Math.hypot((p.x-b.c.x)/b.rx,(p.y-b.c.y)/b.ry)-1);
+      return residual <= 1e-8 && hit(p);
+    });
+  }
+  function intersects(a,b,n) {
+    if (!overlap(a.box,b.box)) return false;
+    const ab=(a.id+1)%n===b.id, ba=(b.id+1)%n===a.id;
+    if (ab || ba) {
+      // A shared extremal coordinate identifies one endpoint of every monotone arc.
+      // This resolves tangent joins exactly, even for very flat ellipses.
+      for (const axis of ["x","y"]) {
+        const lo=axis+"0", hi=axis+"1";
+        if (Math.min(a.box[hi],b.box[hi])-Math.max(a.box[lo],b.box[lo])<=EPS &&
+          (a.box[hi]-a.box[lo]>EPS || b.box[hi]-b.box[lo]>EPS)) return false;
+      }
+    }
+    const hit=p => includes(a.box,p) && includes(b.box,p) &&
+      !(ab && equal(p,a.q)) && !(ba && equal(p,b.q));
+    if (a.c && b.c) return arcCross(a,b,hit);
+    if (!!a.c !== !!b.c) {
+      const line=a.c?b:a, arc=a.c?a:b;
+      const vertical=Math.abs(line.p.x-line.q.x)<EPS, axis=vertical?"x":"y", other=vertical?"y":"x";
+      const r=vertical?arc.rx:arc.ry, ro=vertical?arc.ry:arc.rx;
+      const v=(line.p[axis]-arc.c[axis])/r;
+      if (Math.abs(v)>1+1e-12) return false;
+      const d=ro*Math.sqrt(Math.max(0,1-v*v));
+      return [d,-d].some(delta => hit({[axis]:line.p[axis],[other]:arc.c[other]+delta}));
+    }
+    const va=Math.abs(a.p.x-a.q.x)<EPS, vb=Math.abs(b.p.x-b.q.x)<EPS;
+    if (va!==vb) return hit({x:(va?a:b).p.x,y:(va?b:a).p.y});
+    const fixed=va?"x":"y", along=va?"y":"x";
+    if (Math.abs(a.p[fixed]-b.p[fixed])>EPS) return false;
+    const lo=Math.max(a.box[along+"0"],b.box[along+"0"]), hi=Math.min(a.box[along+"1"],b.box[along+"1"]);
+    return hi-lo>EPS || hit({[fixed]:a.p[fixed],[along]:(hi+lo)/2});
+  }
+
+  function tree(items) {
+    const bounds=items.reduce((b,item)=>union(b,item.box),items[0].box);
+    if (items.length<=6) return {bounds,items};
+    // Partition in the direction in which segment centers spread furthest.
+    let xmin=Infinity,xmax=-Infinity,ymin=Infinity,ymax=-Infinity;
+    for (const {box:b} of items) {
+      const x=b.x0+b.x1,y=b.y0+b.y1;
+      xmin=Math.min(xmin,x);xmax=Math.max(xmax,x);ymin=Math.min(ymin,y);ymax=Math.max(ymax,y);
+    }
+    const axis=xmax-xmin>=ymax-ymin?"x":"y", lo=axis+"0",hi=axis+"1";
+    items.sort((a,b)=>(a.box[lo]+a.box[hi])-(b.box[lo]+b.box[hi]));
+    const m=items.length>>1;
+    return {bounds,children:[tree(items.slice(0,m)),tree(items.slice(m))]};
+  }
+  function checkPair(a,b,count) {
+    if (!overlap(a.bounds,b.bounds)) return null;
+    if (a.children) {
+      for (const child of a.children) {const hit=checkPair(child,b,count); if (hit) return hit;}
+    } else if (b.children) {
+      for (const child of b.children) {const hit=checkPair(a,child,count); if (hit) return hit;}
+    } else {
+      for (const x of a.items) for (const y of b.items) if (intersects(x,y,count)) return [x.label,y.label];
+    }
+    return null;
+  }
+  function signedArea(pieces) {
+    // Exact line and quarter-ellipse Green integrals. A simple loop with reversed
+    // winding can arise when diagonal, deeply concave corners consume the whole card.
+    const origin=pieces[0].p;
+    let sum=0, correction=0;
+    for (const {p,q,c} of pieces) {
+      let twice;
+      if (c) {
+        const cross=(p.x-c.x)*(q.y-c.y)-(p.y-c.y)*(q.x-c.x);
+        twice=(c.x-origin.x)*(q.y-p.y)-(c.y-origin.y)*(q.x-p.x)+(Math.PI/2)*cross;
+      } else twice=(p.x-origin.x)*(q.y-origin.y)-(p.y-origin.y)*(q.x-origin.x);
+      const increment=twice-correction, next=sum+increment;
+      correction=(next-sum)-increment;
+      sum=next;
+    }
+    return sum/2;
+  }
+  function build(model) {
+    const spec=validate(model);
+    if (spec.errors.length) return invalid(spec.errors);
+    const {outline,seams,pieces}=trace(spec);
+    const groups=new Map();
+    for (const p of pieces) {
+      if (!groups.has(p.group)) groups.set(p.group,[]);
+      groups.get(p.group).push(p);
+    }
+    // Features on a single side occupy disjoint longitudinal intervals, validated above.
+    const trees=Array.from(groups.values(),tree);
+    for (let i=0;i<trees.length;i++) for (let j=i+1;j<trees.length;j++) {
+      const conflict=checkPair(trees[i],trees[j],pieces.length);
+      if (conflict) return invalid([conflict[0]+" and "+conflict[1]+" intersect or touch. Adjust their size or position."]);
+    }
+    if (signedArea(pieces)<=EPS*EPS) return invalid(["The corners or inward patches consume the entire card. Reduce their radii or depths."]);
+    // A seam belongs to the material along the body's original edge. A feature on
+    // a different side must not enter the tab through its otherwise open base.
+    for (const side of sides) for (const f of spec.edges[side].features) {
+      if (f.kind!=="tab") continue;
+      const toP=t=>side==="top"?{x:t,y:0}:side==="bottom"?{x:spec.w-t,y:spec.h}:
+        side==="right"?{x:spec.w,y:t}:{x:0,y:spec.h-t};
+      const p=toP(f.start), q=toP(f.end);
+      const segment={p,q,box:box(p,q),id:-3,c:null};
+      const oppositeEnds=pieces.filter(item=>item.group!==side && overlap(item.box,segment.box));
+      for (const other of oppositeEnds) {
+        // A tab may end at the geometric corner of its side.
+        const adjusted={...segment};
+        const length=f.width;
+        const ux=(q.x-p.x)/length, uy=(q.y-p.y)/length;
+        const trim=Math.min(4*EPS,length*0.1);
+        adjusted.p={x:p.x+ux*trim,y:p.y+uy*trim};
+        adjusted.q={x:q.x-ux*trim,y:q.y-uy*trim};
+        adjusted.box=box(adjusted.p,adjusted.q);
+        if (intersects(adjusted,other,pieces.length))
+          return invalid([other.label+" reaches the base of "+f.label+". Reduce its depth or move the tab."]);
+      }
+    }
+    const b=trees.reduce((b,t)=>union(b,t.bounds),trees[0].bounds);
+    return {ok:true, errors:[], outline, seams, bounds:{x:b.x0,y:b.y0,width:b.x1-b.x0,height:b.y1-b.y0}};
+  }
+  return Object.freeze({build});
+})();
+if (typeof globalThis !== "undefined") globalThis.StampGeo=StampGeo;
+
+/* Feature configuration, inheritance, and the editor for a single card. */
+const StampFeatures = (() => {
+  "use strict";
+  const sides = ["top", "right", "bottom", "left"];
+  const sideNames = {top: "Top", right: "Right", bottom: "Bottom", left: "Left"};
+  const geometryKeys = ["count", "diameter", "depth", "gap", "direction", "profile"];
+  const own = (object, key) => Object.prototype.hasOwnProperty.call(object || {}, key);
+  const validNumber = value => typeof value === "number" && Number.isFinite(value);
+  const round = n => Math.round(n * 1000) / 1000;
+
+  function defaults() {
+    const shared = {count: 12, diameter: 3.4, depth: 1.7, gap: 0.55, direction: "in", profile: "semicircle"};
+    const edges = {};
+    for (const side of sides) {
+      edges[side] = {
+        enabled: side !== "right",
+        quantity: side === "left" ? 2 : 1,
+        center: 50,
+        spacing: null,
+        overrides: side === "left" ? {...shared, count: 6} : {},
+        patches: []
+      };
+    }
+    return {shared, sides: edges, tabs: [newTab("right", 50)]};
+  }
+
+  function newTab(side, center) {
+    return {side, center, width: 14, depth: 15, radius: 0, seam: "perforated", cut: 2, bridge: 1};
+  }
+
+  function pickGeometry(source) {
+    const result = {};
+    for (const key of geometryKeys) {
+      if (own(source, key)) result[key] = source[key];
+    }
+    return result;
+  }
+
+  function groupCenter(edge, index) {
+    const origin = own(edge, "center") ? edge.center : 50;
+    const spacing = edge.spacing == null ? 100 / edge.quantity : edge.spacing;
+    return origin + (index - (edge.quantity - 1) / 2) * spacing;
+  }
+
+  function resolve(config) {
+    const patches = [];
+    for (const side of sides) {
+      const edge = config.sides[side];
+      if (!edge.enabled || !Number.isInteger(edge.quantity) || edge.quantity > 64) continue;
+      const edgeGeometry = {...config.shared, ...pickGeometry(edge.overrides)};
+      for (let i = 0; i < edge.quantity; i++) {
+        const patch = edge.patches[i] || {};
+        const center = own(patch, "center") ? patch.center : groupCenter(edge, i);
+        const shape = {...edgeGeometry, ...pickGeometry(patch)};
+        const depth = shape.profile === "semicircle" ? shape.diameter / 2 : shape.depth;
+        patches.push({count: shape.count, diameter: shape.diameter, depth, gap: shape.gap, direction: shape.direction, side, center});
+      }
+    }
+    return {patches, tabs: config.tabs.map(tab => ({...tab}))};
+  }
+
+  function validate(config) {
+    const errors = [];
+    for (const side of sides) {
+      const edge = config.sides[side];
+      if (!edge.enabled) continue;
+      if (!Number.isInteger(edge.quantity) || edge.quantity < 1 || edge.quantity > 64) {
+        errors.push(sideNames[side] + " patch count must be a whole number from 1 to 64.");
+      }
+      if (!validNumber(edge.center) || edge.center < 0 || edge.center > 100) {
+        errors.push(sideNames[side] + " group center must be between 0 and 100%.");
+      }
+      if (edge.spacing != null && (!validNumber(edge.spacing) || edge.spacing <= 0 || edge.spacing > 100)) {
+        errors.push(sideNames[side] + " patch spacing must be greater than 0 and at most 100%.");
+      }
+    }
+    const {patches, tabs} = resolve(config);
+    for (const patch of patches) {
+      const label = sideNames[patch.side] + " patch";
+      for (const key of ["count", "diameter", "depth", "gap", "center"]) {
+        if (!validNumber(patch[key])) errors.push(label + " needs a value for " + key + ".");
+      }
+    }
+    tabs.forEach((tab, i) => {
+      const keys = ["center", "width", "depth", "radius"];
+      if (tab.seam === "perforated") keys.push("cut", "bridge");
+      for (const key of keys) {
+        if (!validNumber(tab[key])) errors.push("Tab " + (i + 1) + " needs a value for " + key + ".");
+      }
+    });
+    return [...new Set(errors)];
+  }
+
+  const icon = {
+    top: '<path d="M4 6h12M10 16v-6m-3 3 3-3 3 3"/>',
+    right: '<path d="M14 4v12M4 10h6m-3-3 3 3-3 3"/>',
+    bottom: '<path d="M4 14h12M10 4v6m-3-3 3 3 3-3"/>',
+    left: '<path d="M6 4v12M16 10h-6m3-3-3 3 3 3"/>',
+    plus: '<path d="M10 4v12M4 10h12"/>',
+    trash: '<path d="M3.5 5.5h13M7 5.5V3.8h6v1.7M5.4 5.5l.8 11h7.6l.8-11M8.5 8v5.5m3-5.5v5.5"/>',
+    down: '<path d="m6 8 4 4 4-4"/>'
+  };
+  function svg(name) {
+    return '<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">' + icon[name] + '</svg>';
+  }
+  function esc(value) {
+    return String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+  }
+  function input(path, title, value, options = {}) {
+    const {unit = "", min = 0, max = 10000, step = "any", placeholder = "", help = "", required = true} = options;
+    const val = validNumber(value) ? value : "";
+    return '<label class="sf-field"><span>' + esc(title) + '</span><span class="sf-box"><input type="number" inputmode="decimal" data-number="' + path + '" aria-label="' + esc(title) + '" value="' + val + '" min="' + min + '" max="' + max + '" step="' + step + '"' + (required ? " required" : "") + ' placeholder="' + esc(placeholder) + '"' + (help ? ' title="' + esc(help) + '"' : "") + '>' + (unit ? '<span class="sf-unit">' + esc(unit) + '</span>' : "") + '</span></label>';
+  }
+  function select(path, title, current, options) {
+    return '<label class="sf-field"><span>' + esc(title) + '</span><span class="sf-select"><select aria-label="' + esc(title) + '" data-select="' + path + '">' +
+      options.map(([key, label]) => '<option value="' + esc(key) + '"' + (String(current) === String(key) ? " selected" : "") + '>' + esc(label) + '</option>').join("") + '</select>' + svg("down") + '</span></label>';
+  }
+  function toggle(target, title, checked) {
+    return '<label class="sf-toggle"><span>' + esc(title) + '</span><input type="checkbox" data-toggle="' + target + '"' + (checked ? " checked" : "") + '><span class="sf-switch" aria-hidden="true"></span></label>';
+  }
+  function edgeBar(current, target) {
+    return '<div class="sf-sides" role="group" aria-label="Select edge">' + sides.map(side =>
+      '<button type="button" data-action="' + target + '" data-value="' + side + '" aria-pressed="' + (side === current) + '">' + svg(side) + sideNames[side] + '</button>'
+    ).join("") + '</div>';
+  }
+  function geometryFields(prefix, geo) {
+    return '<div class="sf-fields">' +
+      input(prefix + ".count", "Scallops per patch", geo.count, {min: 1, max: 5000, step: 1}) +
+      select(prefix + ".direction", "Direction", geo.direction, [["in", "Inward"], ["out", "Outward"]]) +
+      input(prefix + ".diameter", "Scallop width", geo.diameter, {unit:"mm", min: 0.001}) +
+      input(prefix + ".gap", "Gap between scallops", geo.gap, {unit:"mm"}) +
+      select(prefix + ".profile", "Profile", geo.profile || "ellipse", [["semicircle","Semicircle"],["ellipse","Half ellipse"]]) +
+      (geo.profile !== "semicircle" ? input(prefix + ".depth", "Scallop depth", geo.depth, {unit:"mm", min: 0.001}) : "") + '</div>';
+  }
+
+  function create(mount, initialConfig, onChange = () => {}, getCard = () => null) {
+    let config = initialConfig;
+    let section = "scallops";
+    let selectedSide = "top", selectedTab = 0, selectedPatch = 0;
+    let advanced = false;
+    const abort = new AbortController();
+    mount.classList.add("sf-editor");
+    const edge = () => config.sides[selectedSide];
+    function patch() {
+      if (!edge().patches[selectedPatch]) edge().patches[selectedPatch] = {};
+      return edge().patches[selectedPatch];
+    }
+    function sideGeometry() {
+      return {...config.shared, ...pickGeometry(edge().overrides)};
+    }
+    function hasOverride(record) {
+      return geometryKeys.some(key => own(record, key));
+    }
+    function patchOptions(quantity) {
+      return Array.from({length: quantity}, (_, i) => [i, "Patch " + (i + 1)]);
+    }
+    function individualFields(e) {
+      if (!Number.isInteger(e.quantity) || e.quantity < 1 || e.quantity > 64) return "";
+      selectedPatch = Math.min(selectedPatch, e.quantity - 1);
+      const record = e.patches[selectedPatch] || {};
+      const customPosition = own(record, "center");
+      const customShape = hasOverride(record);
+      return '<div class="sf-subhead"><button type="button" class="sf-disclose" data-action="advanced" aria-expanded="' + advanced + '">' +
+        '<span>Individual patch settings</span>' + svg("down") + '</button></div>' +
+        (advanced ? '<div class="sf-detail">' +
+          (e.quantity > 1 ? select("pick.patch", "Edit patch", selectedPatch, patchOptions(e.quantity)) : "") +
+          toggle("patchPosition", "Set individual position", customPosition) +
+          (customPosition ? input("patch.center", "Patch center", record.center, {unit: "%", max: 100}) : "") +
+          toggle("patchGeometry", "Set individual geometry", customShape) +
+          (customShape ? geometryFields("patch", {...sideGeometry(), ...pickGeometry(record)}) : "") + '</div>' : "");
+    }
+    function scallopsUI() {
+      const e = edge();
+      const local = hasOverride(e.overrides);
+      const n = e.quantity;
+      return '<section class="sf-section"><h3>Card edge</h3>' + edgeBar(selectedSide, "edge") +
+        toggle("enabled", "Enable scallops", e.enabled) + '</section>' +
+        (e.enabled ? '<section class="sf-section"><h3>Patch layout</h3><div class="sf-fields">' +
+          input("edge.quantity", "Number of patches", n, {min: 1, max: 64, step: 1}) +
+          input("edge.center", "Group center", e.center, {unit: "%", max: 100}) +
+          '<span class="sf-spacing">' + spacingField(e) + '</span></div>' +
+          '<p class="sf-help">Positions run from the ' + (selectedSide === "top" || selectedSide === "bottom" ? "left" : "top") + ' end of the straight edge.</p></section>' +
+          '<section class="sf-section"><h3>Scallop geometry</h3>' +
+          toggle("edgeGeometry", "Use shared settings", !local) +
+          '<p class="sf-help">' + (local ? "Edits apply to the " + selectedSide + " edge." : "Edits apply to all edges using shared settings.") + '</p>' +
+          geometryFields(local ? "side" : "shared", sideGeometry()) + '</section>' +
+          '<section class="sf-section sf-advanced">' + individualFields(e) + '</section>' : "");
+    }
+    function spacingField(e) {
+      return e.quantity > 1 ? input("edge.spacing", "Center spacing", e.spacing, {unit: "%", min: 0.001, max: 100, placeholder: "Auto · " + round(100 / e.quantity), required: false, help: "Clear to space the patch centers evenly."}) : "";
+    }
+    function tabsUI() {
+      const tab = config.tabs[selectedTab];
+      const options = config.tabs.map((item, i) => [i, "Tab " + (i + 1) + " · " + (sideNames[item.side] || "Edge")]);
+      const patchCount = Object.values(config.sides).reduce((total, side) => total + (side.enabled && Number.isInteger(side.quantity) ? side.quantity : 0), 0);
+      const limit = config.tabs.length + patchCount >= 512 ? ' disabled title="Maximum of 512 patches and tabs"' : '';
+      return '<section class="sf-section"><div class="sf-head"><h3>Tear-off tabs</h3><button type="button" class="sf-add" data-action="addTab"' + limit + '>' + svg("plus") + 'Add tab</button></div>' +
+        (tab ? '<div class="sf-pick-row">' + select("pick.tab", "Selected tab", selectedTab, options) +
+          '<button type="button" class="sf-delete" data-action="deleteTab" aria-label="Remove selected tab" title="Remove selected tab">' + svg("trash") + '</button></div></section>' +
+          '<section class="sf-section"><h3>Tab placement</h3>' + edgeBar(tab.side, "tabEdge") + '<div class="sf-fields">' +
+          input("tab.center", "Center position", tab.center, {unit: "%", max: 100}) + '</div><p class="sf-help">Measured from the ' + (tab.side === "top" || tab.side === "bottom" ? "left" : "top") + ' end of the straight edge.</p></section>' +
+          '<section class="sf-section"><h3>Tab shape</h3><div class="sf-fields">' +
+          input("tab.width", "Width along edge", tab.width, {unit: "mm", min: 0.001}) +
+          input("tab.depth", "Extension", tab.depth, {unit: "mm", min: 0.001}) +
+          input("tab.radius", "Outer corner radius", tab.radius, {unit: "mm"}) + '</div></section>' +
+          '<section class="sf-section"><h3>Tab seam</h3>' + select("tab.seam", "Seam type", tab.seam, [["perforated", "Perforated"], ["score", "Solid score line"], ["none", "None"]]) +
+          (tab.seam === "perforated" ? '<div class="sf-fields">' + input("tab.cut", "Cut length", tab.cut, {unit: "mm", min: 0.001}) + input("tab.bridge", "Bridge length", tab.bridge, {unit: "mm", min: 0.001}) + '</div>' : "") + '</section>' :
+          '<p class="sf-empty">Add a tab to place it on a card edge.</p></section>');
+    }
+    function render() {
+      mount.innerHTML = section === "tabs" ? tabsUI() : scallopsUI();
+    }
+    function announce() {
+      onChange(config);
+    }
+    function update(path, value) {
+      const [area, key] = path.split(".");
+      if (area === "shared") config.shared[key] = value;
+      if (area === "edge") edge()[key] = value;
+      if (area === "side") edge().overrides[key] = value;
+      if (area === "patch") patch()[key] = value;
+      if (area === "tab") config.tabs[selectedTab][key] = value;
+    }
+    function chooseNewTab() {
+      const effective = resolve(config);
+      const preferred = config.tabs[selectedTab]?.side || "right";
+      const ranked = [preferred, ...sides.filter(side => side !== preferred)];
+      const card = getCard();
+      const mmBased = card && validNumber(card.width) && validNumber(card.height);
+      const endCorners = {top: ["tl","tr"], right: ["tr","br"], bottom: ["bl","br"], left: ["tl","bl"]};
+      const template = newTab(preferred, 50);
+      let best = null;
+      for (const side of ranked) {
+        let length = 100;
+        if (mmBased) {
+          length = (side === "top" || side === "bottom") ? card.width : card.height;
+          for (const corner of endCorners[side]) length -= Math.abs(card.corners?.[corner] || 0);
+        }
+        if (!(length > 0)) continue;
+        const occupied = [];
+        function addInterval(item, width) {
+          if (item.side !== side || !validNumber(item.center) || !validNumber(width) || width <= 0) return;
+          const center = item.center * length / 100;
+          if (center - width / 2 >= length || center + width / 2 <= 0) return;
+          occupied.push([Math.max(0, center - width / 2), Math.min(length, center + width / 2)]);
+        }
+        for (const patch of effective.patches) addInterval(patch, patch.count * patch.diameter + (patch.count - 1) * patch.gap);
+        for (const tab of effective.tabs) addInterval(tab, tab.width);
+        occupied.sort((a, b) => a[0] - b[0]);
+        occupied.push([length, length]);
+        let freeStart = 0, largestOnSide = null;
+        for (const [start, end] of occupied) {
+          const size = start - freeStart;
+          if (size > 0 && (!largestOnSide || size > largestOnSide.size)) {
+            largestOnSide = {size, side, center: (freeStart + size / 2) * 100 / length};
+          }
+          freeStart = Math.max(freeStart, end);
+        }
+        if (largestOnSide) {
+          if (!best || largestOnSide.size > best.size) best = largestOnSide;
+          /* Prefer another tab on the same side whenever the full default tab fits. */
+          if (largestOnSide.size > template.width + 0.02) {
+            best = largestOnSide;
+            break;
+          }
+        }
+      }
+      if (!best) return template;
+      template.side = best.side;
+      template.center = Number(best.center.toFixed(9));
+      // On a crowded card, use a smaller default width if the new seam still fits.
+      if (mmBased && best.size < template.width + 0.02 && best.size >= template.cut + template.bridge + 0.02) {
+        template.width = Math.min(template.width, Math.floor((best.size - 0.02) * 1000) / 1000);
+      }
+      return template;
+    }
+    mount.addEventListener("input", event => {
+      const field = event.target;
+      const path = field.dataset.number;
+      if (!path) return;
+      const next = field.validity.badInput ? NaN : (Number.isFinite(field.valueAsNumber) ? field.valueAsNumber : null);
+      update(path, next);
+      if (path === "edge.quantity") {
+        mount.querySelector(".sf-spacing").innerHTML = spacingField(edge());
+        mount.querySelector(".sf-advanced").innerHTML = individualFields(edge());
+      }
+      announce();
+    }, {signal: abort.signal});
+    mount.addEventListener("change", event => {
+      const field = event.target;
+      const path = field.dataset.select;
+      const action = field.dataset.toggle;
+      if (path === "pick.tab" || path === "pick.patch") {
+        if (path === "pick.tab") selectedTab = Number(field.value);
+        else selectedPatch = Number(field.value);
+        render();
+        mount.querySelector('[data-select="' + path + '"]')?.focus({preventScroll:true});
+        return;
+      }
+      if (path) update(path, field.value);
+      if (action === "enabled") edge().enabled = field.checked;
+      if (action === "edgeGeometry") edge().overrides = field.checked ? {} : {...config.shared};
+      if (action === "patchGeometry") {
+        const record = patch();
+        if (field.checked) Object.assign(record, sideGeometry());
+        else for (const key of geometryKeys) delete record[key];
+      }
+      if (action === "patchPosition") {
+        if (field.checked) patch().center = round(groupCenter(edge(), selectedPatch));
+        else delete patch().center;
+      }
+      if (path || action) {
+        announce();
+        render();
+        mount.querySelector(action ? '[data-toggle="' + action + '"]' : '[data-select="' + path + '"]')?.focus({preventScroll:true});
+      }
+    }, {signal: abort.signal});
+    mount.addEventListener("click", event => {
+      const button = event.target.closest("[data-action]");
+      if (!button) return;
+      const action = button.dataset.action, value = button.dataset.value;
+      if (action === "edge") {
+        selectedSide = value;
+        selectedPatch = 0;
+      } else if (action === "advanced") {
+        advanced = !advanced;
+      } else {
+        if (action === "tabEdge") config.tabs[selectedTab].side = value;
+        if (action === "addTab") {
+          config.tabs.push(chooseNewTab());
+          selectedTab = config.tabs.length - 1;
+        }
+        if (action === "deleteTab") {
+          config.tabs.splice(selectedTab, 1);
+          selectedTab = Math.max(0, Math.min(selectedTab, config.tabs.length - 1));
+        }
+        announce();
+      }
+      render();
+      const selector = '[data-action="' + action + '"]' + (value ? '[data-value="' + value + '"]' : "");
+      (mount.querySelector(selector) || mount.querySelector('[data-action="addTab"]'))?.focus({preventScroll:true});
+    }, {signal: abort.signal});
+    render();
+    return {
+      setConfig(next) {
+        config = next;
+        selectedTab = Math.max(0, Math.min(selectedTab, next.tabs.length - 1));
+        selectedPatch = 0;
+        render();
+      },
+      setSection(next) {
+        section = next === "tabs" ? "tabs" : "scallops";
+        render();
+      },
+      focusSide(side) {
+        if (!sides.includes(side)) return;
+        selectedSide = side;
+        selectedPatch = 0;
+        section = "scallops";
+        render();
+      },
+      focusTab(index) {
+        selectedTab = Math.max(0, Math.min(Number.isInteger(index) ? index : 0, config.tabs.length - 1));
+        section = "tabs";
+        render();
+      },
+      destroy() {
+        abort.abort();
+        mount.replaceChildren();
+        mount.classList.remove("sf-editor");
+      }
+    };
+  }
+  return {defaults, resolve, validate, create};
+})();
+globalThis.StampFeatures = StampFeatures;
+
+/* The camera uses screen pixels; the exported geometry always stays in millimetres. */
+(() => {
+  'use strict';
+
+  const ns = 'http://www.w3.org/2000/svg';
+  let instance = 0;
+
+  function svgNode(tag, attributes = {}) {
+    const node = document.createElementNS(ns, tag);
+    return set(node, attributes);
+  }
+
+  function set(node, attributes) {
+    for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+    return node;
+  }
+
+  function replaceContent(parent, child) {
+    parent.textContent = '';
+    parent.appendChild(child);
+  }
+
+  function number(value) {
+    return String(Number(value.toFixed(3)));
+  }
+
+  function stepNear(target) {
+    const decade = Math.pow(10, Math.floor(Math.log10(target)));
+    const mantissa = target / decade;
+    if (mantissa < Math.SQRT2) return decade;
+    if (mantissa < Math.sqrt(10)) return 2 * decade;
+    if (mantissa < Math.sqrt(50)) return 5 * decade;
+    return 10 * decade;
+  }
+
+  const icons = {
+    grid: '<rect x="3" y="3" width="14" height="14" rx="2"/><path d="M8 3v14m4-14v14M3 8h14M3 12h14"/>',
+    dimensions: '<path d="M3 5v10m14-10v10M3 10h14m-11-3-3 3 3 3m8-6 3 3-3 3"/>',
+    minus: '<path d="M4.5 10h11"/>',
+    plus: '<path d="M4.5 10h11M10 4.5v11"/>',
+    fit: '<path d="M3 7V3h4m6 0h4v4m0 6v4h-4m-6 0H3v-4"/>'
+  };
+
+  function icon(name) {
+    return '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + icons[name] + '</svg>';
+  }
+
+  function create(mount) {
+    const id = 'stamp-preview-' + (++instance);
+    const holder = document.createElement('div');
+    holder.className = 'sp-preview';
+    holder.innerHTML = `
+      <div class="sp-board">
+        <div class="sp-unit" title="Rulers in millimetres">mm</div>
+        <svg class="sp-top-rule" aria-hidden="true"></svg>
+        <svg class="sp-left-rule" aria-hidden="true"></svg>
+        <div class="sp-stage" tabindex="0" role="region" aria-label="Card drawing. Drag to pan, scroll to zoom. Use plus and minus to zoom, arrow keys to pan, or Home to fit.">
+          <svg class="sp-drawing" role="img" aria-label="Live card outline with dimensions">
+            <defs>
+              <pattern id="${id}-minor" patternUnits="userSpaceOnUse"><path class="sp-minor-grid"/></pattern>
+              <pattern id="${id}-major" patternUnits="userSpaceOnUse"><path class="sp-major-grid"/></pattern>
+            </defs>
+            <g class="sp-grids" aria-hidden="true">
+              <rect width="100%" height="100%" fill="url(#${id}-minor)"/>
+              <rect width="100%" height="100%" fill="url(#${id}-major)"/>
+            </g>
+            <g class="sp-sheet">
+              <g class="sp-world">
+                <path class="sp-outline" vector-effect="non-scaling-stroke"/>
+                <g class="sp-seams"></g>
+              </g>
+            </g>
+            <g class="sp-dimensions" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="sp-layers" role="group" aria-label="Drawing overlays">
+          <button type="button" data-tool="grid" aria-pressed="true" title="Toggle millimetre grid">${icon('grid')}<span>Grid</span></button>
+          <button type="button" data-tool="dimensions" aria-pressed="true" title="Toggle body dimensions">${icon('dimensions')}<span>Dimensions</span></button>
+        </div>
+        <div class="sp-view-tools" role="group" aria-label="Drawing view">
+          <button type="button" data-tool="minus" title="Zoom out" aria-label="Zoom out">${icon('minus')}</button>
+          <output class="sp-zoom-value" title="Zoom relative to fit">100%</output>
+          <button type="button" data-tool="plus" title="Zoom in" aria-label="Zoom in">${icon('plus')}</button>
+          <i class="sp-toolbar-line"></i>
+          <button type="button" data-tool="fit" title="Fit card in the drawing area">${icon('fit')}<span>Fit</span></button>
+        </div>
+        <div class="sp-invalid" role="status" hidden></div>
+      </div>
+      <div class="sp-footer">
+        <div class="sp-key" aria-label="Path legend">
+          <span><i class="sp-cut-sample"></i>Cut outline</span>
+          <span class="sp-perf-key"><i class="sp-perf-sample"></i>Perforation</span>
+          <span class="sp-score-key" hidden><i class="sp-score-sample"></i>Score</span>
+        </div>
+        <span class="sp-extent"></span>
+      </div>`;
+    replaceContent(mount, holder);
+
+    const find = selector => holder.querySelector(selector);
+    const board = find('.sp-board');
+    const stage = find('.sp-stage');
+    const drawing = find('.sp-drawing');
+    const outline = find('.sp-outline');
+    const seams = find('.sp-seams');
+    const dimensions = find('.sp-dimensions');
+    const topRule = find('.sp-top-rule');
+    const leftRule = find('.sp-left-rule');
+    const minor = find('#' + id + '-minor');
+    const major = find('#' + id + '-major');
+    const notice = find('.sp-invalid');
+    const controls = Object.fromEntries(Array.from(holder.querySelectorAll('[data-tool]'), el => [el.dataset.tool, el]));
+    const camera = {x: 0, y: 0, scale: 1, auto: true};
+    const visibility = {grid: true, dimensions: true};
+    const pointers = new Map();
+    let geometry = null;
+    let body = {width: 1, height: 1};
+    let fitScale = 1;
+    let pending = 0;
+    let destroyed = false;
+
+    function queueDraw() {
+      if (!pending && !destroyed) pending = requestAnimationFrame(paint);
+    }
+
+    function setPattern(pattern, size, x, y) {
+      const mod = (v, m) => ((v % m) + m) % m;
+      set(pattern, {width: size, height: size, x: mod(x, size), y: mod(y, size)});
+      set(pattern.firstElementChild, {d: 'M ' + size + ' .5 H .5 V ' + size});
+    }
+
+    function paintRule(rule, length, origin, scale, interval, horizontal) {
+      const thickness = horizontal ? rule.clientHeight : rule.clientWidth;
+      const tickStep = interval / 5;
+      const min = Math.ceil(-origin / (scale * tickStep));
+      const max = Math.floor((length - origin) / (scale * tickStep));
+      const fragment = document.createDocumentFragment();
+      let ticks = '';
+      for (let i = min; i <= max; i++) {
+        const position = origin + i * tickStep * scale;
+        const majorTick = i % 5 === 0;
+        const tickLength = majorTick ? 7 : 3.5;
+        ticks += horizontal
+          ? 'M' + position + ' ' + thickness + 'v-' + tickLength
+          : 'M' + thickness + ' ' + position + 'h-' + tickLength;
+        if (majorTick && position > 4 && position < length - 19) {
+          const label = svgNode('text');
+          if (horizontal) set(label, {x: position + 3, y: thickness - 8});
+          else set(label, {transform: 'translate(' + (thickness - 8) + ' ' + (position - 3) + ') rotate(-90)'});
+          label.textContent = number(i * tickStep);
+          fragment.appendChild(label);
+        }
+      }
+      fragment.appendChild(svgNode('path', {d: ticks}));
+      replaceContent(rule, fragment);
+    }
+
+    function dimensionLine(group, x1, x2, lineY, fromY, label, vertical) {
+      if (x2 - x1 < 15) return;
+      const labelHeight = 16;
+      const center = (x1 + x2) / 2;
+      const labelWidth = label.length * 6.6 + 9;
+      const fits = x2 - x1 >= labelWidth + 18;
+      // After a -90° rotation, moving left on screen means decreasing local Y.
+      const sign = lineY < fromY ? -1 : 1;
+      const cap = lineY + 4 * sign;
+      const from = fromY + 3 * sign;
+      const parts = [
+        'M' + x1 + ' ' + from + 'V' + cap,
+        'M' + x2 + ' ' + from + 'V' + cap,
+        'M' + (x1 - 2.5) + ' ' + (lineY + 2.5) + 'l5 -5',
+        'M' + (x2 - 2.5) + ' ' + (lineY + 2.5) + 'l5 -5'
+      ];
+      if (fits) {
+        parts.push('M' + x1 + ' ' + lineY + 'H' + (center - labelWidth/2));
+        parts.push('M' + (center + labelWidth/2) + ' ' + lineY + 'H' + x2);
+      } else {
+        parts.push('M' + x1 + ' ' + lineY + 'H' + x2);
+      }
+      const item = svgNode('g', vertical ? {transform:'rotate(-90)'} : {});
+      item.appendChild(svgNode('path', {d:parts.join(' ')}));
+      const text = svgNode('text', {x:center, y:fits ? lineY : lineY + labelHeight * sign * .65, dy:'.33em', 'text-anchor':'middle'});
+      text.textContent = label;
+      item.appendChild(text);
+      group.appendChild(item);
+    }
+
+    function paint() {
+      pending = 0;
+      if (destroyed) return;
+      const width = stage.clientWidth;
+      const height = stage.clientHeight;
+      if (width < 1 || height < 1) return;
+      board.classList.toggle('sp-narrow', width < 440);
+      const b = geometry ? geometry.bounds : {x:0, y:0, width:70, height:100};
+      const compact = height < 340;
+      const padLeft = width < 360 ? 40 : 52;
+      const padRight = width < 440 ? 44 : 42;
+      const padTop = height < 210 ? 30 : compact ? 43 : 62;
+      const padBottom = height < 210 ? 22 : compact ? 35 : 54;
+      fitScale = Math.max(.00001, Math.min(Math.max(24, width - padLeft - padRight) / b.width, Math.max(24, height - padTop - padBottom) / b.height));
+      if (camera.auto) {
+        camera.scale = fitScale;
+        camera.x = b.x + b.width / 2 - (padLeft - padRight) / (2 * fitScale);
+        camera.y = b.y + b.height / 2 - (padTop - padBottom) / (2 * fitScale);
+      }
+      const s = camera.scale;
+      const originX = width / 2 - camera.x * s;
+      const originY = height / 2 - camera.y * s;
+      const interval = stepNear(78 / s);
+      setPattern(minor, interval * s / 5, originX, originY);
+      setPattern(major, interval * s, originX, originY);
+      paintRule(topRule, width, originX, s, interval, true);
+      paintRule(leftRule, height, originY, s, interval, false);
+      set(find('.sp-world'), {transform: 'translate(' + originX + ' ' + originY + ') scale(' + s + ')'});
+      find('.sp-grids').style.display = visibility.grid ? '' : 'none';
+
+      const dimensionFragment = document.createDocumentFragment();
+      if (geometry && visibility.dimensions) {
+        const top = originY + b.y * s;
+        const left = originX + b.x * s;
+        const offset = compact ? 17 : 23;
+        dimensionLine(dimensionFragment, originX, originX + body.width * s, top - offset, top, number(body.width) + ' mm', false);
+        dimensionLine(dimensionFragment, -(originY + body.height * s), -originY, left - offset, left, number(body.height) + ' mm', true);
+      }
+      replaceContent(dimensions, dimensionFragment);
+      const ratio = camera.scale / fitScale;
+      find('.sp-zoom-value').value = Math.round(ratio * 100) + '%';
+      controls.minus.disabled = ratio <= .100001;
+      controls.plus.disabled = ratio >= 15.9999;
+    }
+
+    function fit() {
+      camera.auto = true;
+      queueDraw();
+    }
+
+    function setError(message) {
+      notice.hidden = !message;
+      notice.textContent = message ? (geometry ? 'Last valid outline' : 'Drawing unavailable') : '';
+      notice.title = message || '';
+      if (message) notice.setAttribute('aria-label', notice.textContent + '. ' + message);
+      else notice.removeAttribute('aria-label');
+    }
+
+    function update(geo, model) {
+      if (!geo || !geo.ok) {
+        setError((geo && geo.errors || ['Check the card parameters.']).join(' '));
+        return;
+      }
+      setError('');
+      geometry = geo;
+      body = {width: Number(model.width), height: Number(model.height)};
+      outline.setAttribute('d', geo.outline);
+      const fragment = document.createDocumentFragment();
+      const types = new Set();
+      for (const entry of geo.seams) {
+        types.add(entry.type);
+        fragment.appendChild(svgNode('path', {d: entry.d, 'vector-effect': 'non-scaling-stroke', class:entry.type === 'score' ? 'sp-score' : 'sp-perf'}));
+      }
+      replaceContent(seams, fragment);
+      find('.sp-perf-key').hidden = !types.has('perforated');
+      find('.sp-score-key').hidden = !types.has('score');
+      find('.sp-extent').textContent = 'Extent ' + number(geo.bounds.width) + ' × ' + number(geo.bounds.height) + ' mm';
+      drawing.setAttribute('aria-label', 'Card outline, body ' + number(body.width) + ' by ' + number(body.height) + ' millimetres.');
+      queueDraw();
+    }
+
+    function shift(dx, dy) {
+      camera.auto = false;
+      camera.x -= dx / camera.scale;
+      camera.y -= dy / camera.scale;
+      queueDraw();
+    }
+
+    function zoom(factor, x = stage.clientWidth / 2, y = stage.clientHeight / 2) {
+      const previous = camera.scale;
+      const next = Math.min(16 * fitScale, Math.max(.1 * fitScale, previous * factor));
+      camera.x += (x - stage.clientWidth / 2) * (1 / previous - 1 / next);
+      camera.y += (y - stage.clientHeight / 2) * (1 / previous - 1 / next);
+      camera.scale = next;
+      camera.auto = false;
+      queueDraw();
+    }
+
+    function point(event) {
+      const rect = stage.getBoundingClientRect();
+      return {x:event.clientX - rect.left, y:event.clientY - rect.top};
+    }
+
+    stage.addEventListener('pointerdown', event => {
+      if (event.pointerType === 'mouse' && event.button !== 0) return;
+      stage.focus({preventScroll:true});
+      stage.setPointerCapture(event.pointerId);
+      pointers.set(event.pointerId, point(event));
+      stage.classList.add('sp-dragging');
+    });
+
+    stage.addEventListener('pointermove', event => {
+      const old = pointers.get(event.pointerId);
+      if (!old) return;
+      const next = point(event);
+      pointers.set(event.pointerId, next);
+      if (pointers.size === 1) {
+        shift(next.x - old.x, next.y - old.y);
+      } else if (pointers.size === 2) {
+        const other = Array.from(pointers.entries()).find(([key]) => key !== event.pointerId)[1];
+        const oldSpan = Math.hypot(other.x - old.x, other.y - old.y);
+        const newSpan = Math.hypot(other.x - next.x, other.y - next.y);
+        if (oldSpan > .01 && newSpan > .01) {
+          zoom(newSpan / oldSpan, (other.x + old.x) / 2, (other.y + old.y) / 2);
+          shift((next.x - old.x) / 2, (next.y - old.y) / 2);
+        }
+      }
+    });
+
+    function release(event) {
+      pointers.delete(event.pointerId);
+      if (!pointers.size) stage.classList.remove('sp-dragging');
+    }
+    stage.addEventListener('pointerup', release);
+    stage.addEventListener('pointercancel', release);
+    stage.addEventListener('lostpointercapture', release);
+    stage.addEventListener('dblclick', fit);
+    stage.addEventListener('wheel', event => {
+      event.preventDefault();
+      const focus = point(event);
+      const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? stage.clientHeight : 1);
+      zoom(Math.exp(-Math.max(-200, Math.min(200, delta)) * .0018), focus.x, focus.y);
+    }, {passive:false});
+    stage.addEventListener('keydown', event => {
+      switch (event.key) {
+      case '+': case '=': zoom(1.25); break;
+      case '-': case '_': zoom(.8); break;
+      case 'Home': case '0': fit(); break;
+      case 'ArrowLeft': shift(25, 0); break;
+      case 'ArrowRight': shift(-25, 0); break;
+      case 'ArrowUp': shift(0, 25); break;
+      case 'ArrowDown': shift(0, -25); break;
+      default: return;
+      }
+      event.preventDefault();
+    });
+
+    for (const key of ['grid', 'dimensions']) {
+      controls[key].addEventListener('click', () => {
+        visibility[key] = !visibility[key];
+        controls[key].setAttribute('aria-pressed', String(visibility[key]));
+        queueDraw();
+      });
+    }
+    controls.minus.addEventListener('click', () => zoom(.8));
+    controls.plus.addEventListener('click', () => zoom(1.25));
+    controls.fit.addEventListener('click', fit);
+
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(queueDraw) : null;
+    if (observer) observer.observe(stage);
+    else window.addEventListener('resize', queueDraw);
+    queueDraw();
+    return {
+      update, fit, setError,
+      destroy() {
+        destroyed = true;
+        if (observer) observer.disconnect();
+        else window.removeEventListener('resize', queueDraw);
+        if (pending) cancelAnimationFrame(pending);
+        holder.remove();
+      }
+    };
+  }
+
+  globalThis.StampPreview = {create};
+})();
+
+/* A 1:1, millimetre SVG. Project metadata is data; importing it never renders the supplied SVG. */
+const StampIO = (() => {
+  "use strict";
+  const namespace = "http://www.w3.org/2000/svg";
+  const metadataId = "stampform-project";
+  const sides = ["top", "right", "bottom", "left"];
+  const shapeKeys = ["count", "diameter", "depth", "gap", "direction", "profile"];
+  const has = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
+  const xml = value => String(value).replace(/[&<>"]/g, ch => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;"})[ch]);
+  const mm = n => Number(n.toFixed(9)).toString();
+
+  function svg(model, geo, outlineOnly = false) {
+    if (!geo || !geo.ok) throw new Error("Correct the design before exporting.");
+    const {x, y, width, height} = geo.bounds;
+    const lines = [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<svg xmlns="' + namespace + '" version="1.1" width="' + mm(width) + 'mm" height="' + mm(height) +
+        'mm" viewBox="' + [x, y, width, height].map(mm).join(" ") + '" overflow="visible">',
+      '  <title>Stampform card</title>',
+      '  <metadata id="' + metadataId + '">' + xml(JSON.stringify(model)) + '</metadata>'
+    ];
+    function path(id, color, data) {
+      lines.push('  <path id="' + id + '" fill="none" stroke="' + color +
+        '" stroke-width="0.1" stroke-linecap="butt" stroke-linejoin="round" d="' + xml(data) + '"/>');
+    }
+    path("cut-outline", "#000000", geo.outline);
+    if (!outlineOnly) {
+      geo.seams.forEach((seam, i) => {
+        const score = seam.type === "score";
+        path((score ? "score-" : "perforation-") + (i + 1), score ? "#0000ff" : "#ff00ff", seam.d);
+      });
+    }
+    lines.push("</svg>", "");
+    return lines.join("\n");
+  }
+
+  function invalid() { throw new Error("This SVG contains incomplete or unsupported Stampform settings."); }
+  function fields(object, allowed, required = allowed) {
+    if (!object || typeof object !== "object" || Array.isArray(object) ||
+        Object.keys(object).some(key => !allowed.includes(key)) ||
+        required.some(key => !has(object, key))) invalid();
+  }
+  // Inactive controls can retain a blank number. Active values and aggregate limits
+  // are checked by the same validators used when editing the card.
+  function draftNumber(value) {
+    if (value !== null && !Number.isFinite(value)) invalid();
+  }
+  function shape(record, required = false, includeCenter = false) {
+    const keys = includeCenter ? [...shapeKeys, "center"] : shapeKeys;
+    fields(record, keys, required ? shapeKeys : []);
+    for (const [key, value] of Object.entries(record)) {
+      if (key === "direction") { if (!["in", "out"].includes(value)) invalid(); }
+      else if (key === "profile") { if (!["semicircle", "ellipse"].includes(value)) invalid(); }
+      else draftNumber(value);
+    }
+  }
+  function validateModel(model) {
+    fields(model, ["version", "width", "height", "linked", "corners", "features"]);
+    if (model.version !== 1) throw new Error("This Stampform project version is unsupported.");
+    if (typeof model.linked !== "boolean") invalid();
+    const keys = ["tl", "tr", "br", "bl"];
+    fields(model.corners, keys);
+    if (![model.width, model.height, ...keys.map(k => model.corners[k])].every(Number.isFinite)) invalid();
+    if (model.linked && keys.some(k => model.corners[k] !== model.corners.tl)) invalid();
+    const config = model.features;
+    fields(config, ["shared", "sides", "tabs"]);
+    shape(config.shared, true);
+    fields(config.sides, sides);
+    for (const side of sides) {
+      const edge = config.sides[side];
+      fields(edge, ["enabled", "quantity", "center", "spacing", "overrides", "patches"]);
+      if (typeof edge.enabled !== "boolean" || !Array.isArray(edge.patches) || edge.patches.length > 64) invalid();
+      [edge.quantity, edge.center, edge.spacing].forEach(draftNumber);
+      shape(edge.overrides);
+      for (const patch of edge.patches) if (patch !== null) shape(patch, false, true);
+    }
+    if (!Array.isArray(config.tabs) || config.tabs.length > 512) invalid();
+    for (const tab of config.tabs) {
+      const values = ["center", "width", "depth", "radius", "cut", "bridge"];
+      fields(tab, ["side", "seam", ...values]);
+      if (!sides.includes(tab.side) || !["none", "score", "perforated"].includes(tab.seam)) invalid();
+      values.forEach(key => draftNumber(tab[key]));
+    }
+    const issues = StampFeatures.validate(config);
+    if (issues.length) throw new Error(issues[0]);
+    const geo = StampGeo.build({
+      width:model.width, height:model.height, corners:model.corners, ...StampFeatures.resolve(config)
+    });
+    if (!geo.ok) throw new Error(geo.errors[0]);
+    return model;
+  }
+
+  function read(text) {
+    if (typeof text !== "string" || text.length > 2 * 1024 * 1024) throw new Error("Open a Stampform SVG of up to 2 MB.");
+    if (/<!DOCTYPE/i.test(text)) throw new Error("SVG documents containing a document type declaration are unsupported.");
+    const doc = new DOMParser().parseFromString(text, "image/svg+xml");
+    const root = doc.documentElement;
+    if (doc.getElementsByTagName("parsererror").length || root.localName !== "svg" || root.namespaceURI !== namespace) {
+      throw new Error("This file is not a valid SVG.");
+    }
+    const metadata = Array.from(root.children).filter(el =>
+      el.localName === "metadata" && el.namespaceURI === namespace && el.id === metadataId);
+    if (metadata.length !== 1 || metadata[0].childElementCount) throw new Error("Choose an SVG exported by Stampform with its editable settings.");
+    let model;
+    try { model = JSON.parse(metadata[0].textContent); }
+    catch (_) { throw new Error("The embedded Stampform settings are unreadable."); }
+    return validateModel(model);
+  }
+
+  function download(filename, content) {
+    const url = URL.createObjectURL(new Blob([content], {type:"image/svg+xml;charset=utf-8"}));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    link.hidden = true;
+    document.body.append(link);
+    try { link.click(); }
+    finally { link.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); }
+  }
+  return {svg, read, download};
+})();
+
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  // Some embedded browsers implement grid gap before flex gap.
+  const gapProbe=document.createElement('div');
+  gapProbe.style.cssText='position:absolute;visibility:hidden;display:flex;flex-direction:column;row-gap:1px';
+  gapProbe.append(document.createElement('div'),document.createElement('div'));
+  document.body.append(gapProbe);
+  if(gapProbe.scrollHeight!==1) document.documentElement.classList.add('legacy-spacing');
+  gapProbe.remove();
+  const symbols = {
+    folder:'<path d="M3 6a1.5 1.5 0 0 1 1.5-1.5h4l2 2h6.8a1.5 1.5 0 0 1 1.5 1.5v1.5M3 7v8.6a1.5 1.5 0 0 0 1.5 1.5h11.8a1.5 1.5 0 0 0 1.5-1.1l1.4-5.8H6.2L4.6 16"/>',
+    book:'<path d="M10 5C7 3.5 4 3.7 2 4.7v11.7c2-1.1 5.2-1.3 8 .4 2.8-1.7 6-1.5 8-.4V4.7C16 3.7 13 3.5 10 5Zm0 0v11.8"/>',
+    download:'<path d="M10 2.8v9.5m-3.5-3.5L10 12.5l3.5-3.7M3 13v3.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V13"/>',
+    chevron:'<path d="m5 7.5 5 5 5-5"/>', arrow:'<path d="m8 5 5 5-5 5"/>',
+    adjust:'<path d="M3 6h3m5 0h6M3 14h7m5 0h2"/><circle cx="8.5" cy="6" r="2.5"/><circle cx="12.5" cy="14" r="2.5"/>',
+    card:'<rect x="4" y="2.8" width="12" height="14.4" rx="1.5"/>',
+    scallops:'<path d="M2 6h2a2 2 0 0 0 4 0h1a2 2 0 0 0 4 0h1a2 2 0 0 0 4 0v8H2z"/>',
+    tab:'<path d="M3 4h10v4h4v5h-4v3H3z"/><path d="M13 9.5v2" stroke-dasharray="1 1"/>',
+    squareCorner:'<path d="M4 16V4h12"/>',roundCorner:'<path d="M4 16v-5a7 7 0 0 1 7-7h5"/>',scoopCorner:'<path d="M4 16v-4a8 8 0 0 0 8-8h4"/>',
+    drawing:'<path d="M6 3H3v3m11-3h3v3M3 14v3h3m11-3v3h-3"/><rect x="6.5" y="6.5" width="7" height="7" rx=".5"/>',
+    outline:'<rect x="4" y="3" width="12" height="14" rx="2"/>',layers:'<path d="m10 3 8 4-8 4-8-4 8-4Zm-8 8 8 4 8-4m-16 4 8 4 8-4"/>',
+    close:'<path d="m5 5 10 10M5 15 15 5"/>'
+  };
+  function icon(name) {
+    return '<svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">' + symbols[name] + '</svg>';
+  }
+  document.querySelectorAll('i[data-icon]').forEach(el => {el.innerHTML = icon(el.dataset.icon);});
+  const logo = 'M7 3h3a1.5 1.5 0 0 0 3 0h3a1.5 1.5 0 0 0 3 0h3a1.5 1.5 0 0 0 3 0h4a2 2 0 0 1 2 2v3a1.5 1.5 0 0 0 0 3v3a1.5 1.5 0 0 0 0 3v3a1.5 1.5 0 0 0 0 3v4a2 2 0 0 1-2 2h-4a1.5 1.5 0 0 0-3 0h-3a1.5 1.5 0 0 0-3 0h-3a1.5 1.5 0 0 0-3 0H5a2 2 0 0 1-2-2v-4a1.5 1.5 0 0 0 0-3v-3a1.5 1.5 0 0 0 0-3v-3a1.5 1.5 0 0 0 0-3V5a2 2 0 0 1 2-2Z';
+  $('brandmark').innerHTML = '<svg viewBox="0 0 34 32"><path fill="#3659e9" d="'+logo+'"/><path d="M9 10h15m-15 5h9m-9 5h13" fill="none" stroke="white" stroke-width="2.15" stroke-linecap="round"/></svg>';
+  const corners = ['tl','tr','bl','br'];
+  const cornerNames = {tl:'Top left',tr:'Top right',bl:'Bottom left',br:'Bottom right'};
+  const sides = ['top','right','bottom','left'];
+  const sideNames = {top:'Top',right:'Right',bottom:'Bottom',left:'Left'};
+  const clone = obj => JSON.parse(JSON.stringify(obj));
+  const makeDefault = () => ({version:1, width:70, height:100, linked:true, corners:{tl:0,tr:0,br:0,bl:0}, features:StampFeatures.defaults()});
+  function makePresets() {
+    const sketch = makeDefault();
+    const stamp = makeDefault();
+    stamp.width = 80; stamp.height = 55;
+    stamp.features.tabs = [];
+    stamp.features.shared.count = 19;
+    for (const side of sides) {
+      const edge = stamp.features.sides[side];
+      edge.enabled = true; edge.quantity = 1;
+      edge.overrides = side === 'left' || side === 'right' ? {...stamp.features.shared,count:13} : {};
+    }
+    const ticket = makeDefault();
+    ticket.width = 90; ticket.height = 52;
+    ticket.corners = {tl:-4,tr:-4,br:-4,bl:-4};
+    for (const side of sides) ticket.features.sides[side].enabled = false;
+    Object.assign(ticket.features.tabs[0], {width:25,depth:12,radius:2});
+    return [
+      {name:'Reference card',design:sketch},
+      {name:'Postage stamp',design:stamp},
+      {name:'Tear-off ticket',design:ticket}
+    ];
+  }
+  const presets = makePresets();
+  const storageKey = 'stampform.design.v1';
+  let model = makeDefault();
+  try {
+    const saved = localStorage.getItem(storageKey);
+    if (saved) model = StampIO.read(saved);
+  } catch (_) { /* File URLs may have no browser storage. */ }
+  let activeSection = 'card', lastOutput, saveTimer, toastTimer;
+  let promptAction = null;
+  const preview = StampPreview.create($('viewport'));
+  const features = StampFeatures.create($('features'),model.features, changed => {
+    model.features = changed;
+    refresh();
+  }, () => model);
+  function build(design) {
+    const errors = StampFeatures.validate(design.features);
+    return errors.length ? {ok:false,errors,outline:'',seams:[],bounds:null}
+      : StampGeo.build({width:design.width,height:design.height,corners:design.corners,...StampFeatures.resolve(design.features)});
+  }
+  function sameDesign(a,b) {
+    if (a === b) return true;
+    if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return false;
+    const keys = Object.keys(a);
+    return keys.length === Object.keys(b).length && keys.every(k=>Object.prototype.hasOwnProperty.call(b,k) && sameDesign(a[k],b[k]));
+  }
+  function notice(message) {
+    clearTimeout(toastTimer);
+    $('toast').textContent = message; $('toast').hidden = false;
+    toastTimer = setTimeout(()=>{$('toast').hidden=true;},3400);
+  }
+  function setSection(id) {
+    activeSection = id;
+    $('card-settings').hidden = id !== 'card';
+    $('features').hidden = id === 'card';
+    document.querySelectorAll('[data-section]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.section===id)));
+    if (id !== 'card') features.setSection(id);
+    $('editor-scroll').scrollTop=0;
+  }
+  function edgeGlyph(side) {
+    const rotation = {top:0,right:90,bottom:180,left:270}[side];
+    return '<svg aria-hidden="true" viewBox="0 0 22 22"><g transform="rotate('+rotation+' 11 11)"><rect x="4.5" y="4.5" width="13" height="13" rx="1.3" fill="none" stroke="#c5ccd7"/><path d="M5 4.5h12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></g></svg>';
+  }
+  function initFields() {
+    for (const key of corners) {
+      const field=document.createElement('label');field.className='field';
+      field.innerHTML='<span>'+cornerNames[key]+'</span><span class="entry"><input type="number" step="any" required inputmode="decimal" data-corner="'+key+'"><small>mm</small></span>';
+      $('individual-corners').append(field);
+    }
+    for (const side of sides) {
+      const row = document.createElement('button');row.className='edge-row';row.dataset.edge=side;
+      row.innerHTML='<span class="edge-glyph">'+edgeGlyph(side)+'</span><span>'+sideNames[side]+'</span><span class="edge-summary"></span><span class="edge-arrow">'+icon('arrow')+'</span>';
+      $('edges').append(row);
+    }
+    presets.forEach((preset,index)=>{
+      const geo=build(preset.design);
+      const button=document.createElement('button');button.className='preset';button.dataset.preset=index;
+      if (geo.ok) {
+        const b=geo.bounds, pad=Math.max(b.width,b.height)*0.06;
+        const box=[b.x-pad,b.y-pad,b.width+2*pad,b.height+2*pad].join(' ');
+        const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
+        svg.setAttribute('viewBox',box);svg.setAttribute('aria-hidden','true');
+        const path=document.createElementNS(ns,'path');path.setAttribute('d',geo.outline);path.setAttribute('stroke-width',Math.max(b.width,b.height)*0.033);path.setAttribute('stroke-linejoin','round');svg.append(path);
+        for(const seam of geo.seams){const s=path.cloneNode(false);s.setAttribute('d',seam.d);svg.append(s);}
+        button.append(svg);
+      }
+      const label=document.createElement('span');label.textContent=preset.name;button.append(label);$('preset-list').append(button);
+    });
+  }
+  function syncFields() {
+    $('width').value=model.width; $('height').value=model.height; $('linked').checked=model.linked;
+    $('radius').value=model.corners.tl;
+    document.querySelectorAll('[data-corner]').forEach(el=>{el.value=model.corners[el.dataset.corner];});
+    syncCornerState();
+  }
+  function syncCornerState() {
+    $('shared-corner').hidden=!model.linked; $('individual-corners').hidden=model.linked;
+    const radius=model.corners.tl, mode=radius==null?'':radius>0?'round':radius<0?'scoop':'square';
+    document.querySelectorAll('[data-style]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.style===mode)));
+  }
+  function refresh() {
+    clearTimeout(saveTimer);
+    lastOutput=build(model);
+    document.querySelectorAll('.edge-row').forEach(row=>{
+      const side=row.dataset.edge, edge=model.features.sides[side], num=edge.enabled?edge.quantity:0;
+      const nTabs=model.features.tabs.filter(t=>t.side===side).length, labels=[];
+      if (num>0) labels.push(num+(num===1?' patch':' patches'));
+      if (nTabs) labels.push(nTabs+(nTabs===1?' tab':' tabs'));
+      row.querySelector('.edge-summary').textContent=labels.join(' · ') || 'Plain edge';
+    });
+    document.querySelectorAll('.preset').forEach((el,i)=>el.setAttribute('aria-pressed',String(sameDesign(model,presets[i].design))));
+    $('issues').hidden=lastOutput.ok;
+    if (!lastOutput.ok) {
+      const title=document.createElement('strong');title.textContent='Check dimensions';
+      const list=document.createElement('ul');
+      for(const message of lastOutput.errors) { const item=document.createElement('li');item.textContent=message;list.append(item); }
+      $('issues').textContent=''; $('issues').append(title,list);
+    } else {
+      saveTimer=setTimeout(()=>{
+        try{localStorage.setItem(storageKey, StampIO.svg(model,lastOutput));}catch(_){}
+      },300);
+    }
+    $('export').disabled=!lastOutput.ok; $('export-options').disabled=!lastOutput.ok;
+    $('live-state').classList.toggle('hold',!lastOutput.ok);
+    $('live-state').lastElementChild.textContent=lastOutput.ok?'Live':'Check settings';
+    preview.update(lastOutput,model);
+  }
+  function applyDesign(design) {
+    model=clone(design);features.setConfig(model.features);syncFields();refresh();preview.fit();setSection('card');
+  }
+  function showDialog(title,html,actionLabel,action) {
+    promptAction=action;
+    $('dialog-title').textContent=title; $('dialog-content').className='dialog-copy';
+    $('dialog-content').innerHTML=html;
+    $('dialog-actions').innerHTML=(action?'<button class="button" value="cancel">Cancel</button>':'')+
+      '<button class="primary" value="accept"></button>';
+    $('dialog-actions').lastElementChild.textContent=actionLabel;
+    $('dialog').returnValue=''; $('dialog').showModal();
+  }
+  $('dialog').addEventListener('close',()=>{
+    const action=promptAction;promptAction=null;
+    if($('dialog').returnValue==='accept' && action) action();
+  });
+  function replacing(label,apply) {
+    if (presets.some(p=>sameDesign(model,p.design))) return apply();
+    showDialog('Replace this design?','<p>Export the current SVG first if you want to keep a copy of its settings.</p>',label,apply);
+  }
+  function exportFile(onlyOutline) {
+    if(!lastOutput.ok)return;
+    const filename='stamp-card-'+model.width+'x'+model.height+(onlyOutline?'-outline':'')+'.svg';
+    StampIO.download(filename,StampIO.svg(model,lastOutput,onlyOutline));
+    notice(onlyOutline?'Outline SVG exported':'SVG exported');
+  }
+  function menu(open) {
+    $('export-menu').hidden=!open; $('export-options').setAttribute('aria-expanded',String(open));
+  }
+  document.querySelector('.sections').addEventListener('click',ev=>{
+    const button=ev.target.closest('[data-section]'); if(button) setSection(button.dataset.section);
+  });
+  $('card-settings').addEventListener('input',ev=>{
+    const field=ev.target;
+    if (field.type!=='number') return;
+    const value=Number.isFinite(field.valueAsNumber)?field.valueAsNumber:null;
+    if(field.id==='width'||field.id==='height')model[field.id]=value;
+    else if (field.id==='radius') { for(const key of corners)model.corners[key]=value;syncCornerState(); }
+    else if (field.dataset.corner)model.corners[field.dataset.corner]=value;
+    refresh();
+  });
+  $('linked').addEventListener('change',()=>{
+    model.linked=$('linked').checked;
+    if(model.linked) for(const key of corners)model.corners[key]=model.corners.tl;
+    syncFields();refresh();
+  });
+  document.querySelector('.corner-styles').addEventListener('click',ev=>{
+    const button=ev.target.closest('[data-style]'); if(!button)return;
+    const magnitude=Math.abs(model.corners.tl)||Math.min(4,Math.min(model.width||0,model.height||0)/8)||1;
+    const value=button.dataset.style==='square'?0:button.dataset.style==='scoop'?-magnitude:magnitude;
+    for(const key of corners)model.corners[key]=value;
+    syncFields();refresh();
+  });
+  $('edges').addEventListener('click',ev=>{
+    const button=ev.target.closest('[data-edge]');if(!button)return;
+    const side=button.dataset.edge, tabIndex=model.features.tabs.findIndex(t=>t.side===side);
+    if(!model.features.sides[side].enabled && tabIndex>=0) {
+      setSection('tabs');if(features.focusTab)features.focusTab(tabIndex);
+    }else{setSection('scallops');features.focusSide(side);}
+  });
+  $('preset-list').addEventListener('click',ev=>{
+    const button=ev.target.closest('[data-preset]');if(!button)return;
+    const preset=presets[Number(button.dataset.preset)];
+    if(!sameDesign(model,preset.design))replacing('Use shape',()=>applyDesign(preset.design));
+  });
+  $('guide').addEventListener('click',()=>showDialog('Quick guide',
+    '<p><strong>Design the card.</strong> Set the body size in millimetres. Link the corners for one radius, or unlink them to mix square, rounded and inward-scooped corners.</p>'+
+    '<p><strong>Place the features.</strong> Each side can have several scallop patches. Set one scallop per patch to place a single notch independently. Positions run left to right on horizontal edges and top to bottom on vertical edges, measured along the straight span between corners. Tabs share that span.</p>'+
+    '<p><strong>Offset the perimeter.</strong> Select the black closed outline. In LightBurn use Tools → Offset Shapes for a margin or Kerf Offset on the outline’s Line layer. In Illustrator use Object → Path → Offset Path. A round join is a good starting point for scallops. Large offsets can close small notches or consume narrow tabs.</p>'+
+    '<p><strong>Set up the seam.</strong> Magenta perforations contain physical gaps. Blue score lines are continuous. Assign the appropriate operation to each color and apply kerf compensation only to the perimeter.</p>'+
+    '<p><strong>Resume editing.</strong> Open an SVG exported by Stampform to restore its original settings. The export menu also offers an outline-only SVG.</p>', 'Done'));
+  $('export').addEventListener('click',()=>exportFile(false));
+  $('export-options').addEventListener('click',()=>menu($('export-menu').hidden));
+  $('export-menu').addEventListener('click',ev=>{const button=ev.target.closest('[data-export]');if(button){menu(false);exportFile(button.dataset.export==='outline');}});
+  document.addEventListener('click',ev=>{if(!ev.target.closest('.export-group'))menu(false);});
+  document.addEventListener('keydown',ev=>{if(ev.key==='Escape')menu(false);});
+  $('open').addEventListener('click',()=>$('open-file').click());
+  $('open-file').addEventListener('change',async ev=>{
+    const file=ev.target.files[0];ev.target.value='';if(!file)return;
+    try{
+      if(file.size>2*1024*1024)throw new Error('This SVG exceeds the 2 MB project limit.');
+      const design=StampIO.read(await file.text());
+      const checked=build(design);if(!checked.ok)throw new Error(checked.errors[0]);
+      replacing('Open design',()=>{applyDesign(design);notice('Design opened');});
+    }catch(error){
+      showDialog('Could not open SVG','<p></p>','Close');
+      $('dialog-content').firstElementChild.textContent=error.message;
+    }
+  });
+  // Keep the same starter library reachable inside the inspector on small screens.
+  const compactLayout=window.matchMedia('(max-width:699px)');
+  const presetPanel=document.querySelector('.presets');
+  function placePresets() {
+    (compactLayout.matches ? $('card-settings') : document.querySelector('.draft-column')).append(presetPanel);
+  }
+  if(compactLayout.addEventListener) compactLayout.addEventListener('change',placePresets);
+  else compactLayout.addListener(placePresets);
+  placePresets();initFields();syncFields();refresh();
+})();
+</script>
+</body></html>
