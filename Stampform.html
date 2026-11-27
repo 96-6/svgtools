@@ -214,6 +214,23 @@ dialog::backdrop{background:#15213752}.dialog-head{display:flex;align-items:cent
   .sf-section {padding: 14px 0}
 }
 
+.sf-fit {height:36px;align-self:end;align-self:flex-end;display:inline-flex;align-items:center;justify-content:center;color:#3454bd;background:#f5f7ff;border:1px solid #c8d2f5;border-radius:6px;font:inherit;font-size:12px}
+.sf-fit:hover {background:#ebefff}
+#feature-tools {flex:none;display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:6px 13px;border-top:1px solid var(--line);background:#fbfcfe}
+#feature-tools button {padding:5px 7px;border-radius:5px;color:#3854a1;font-size:12px;font-weight:550}
+#feature-tools button:hover {background:#edf2ff}
+
+.sf-add-controls {display:inline-flex;align-items:stretch}
+.sf-add-controls .sf-add {border-radius:6px 0 0 6px}
+.sf-add-edge {display:flex;align-items:center;justify-content:center;padding:0 4px;min-width:23px;border:1px solid #d3d9e1;border-left:0;border-radius:0 6px 6px 0;color:#4e5d74;background:#fff}
+.sf-add-edge svg {width:13px;height:13px}
+.sf-add-edge:hover,.sf-tab-destinations button:hover {background:var(--soft)}
+.sf-tab-destinations {padding:8px;margin:0 0 12px;border:1px solid var(--line);border-radius:6px;background:#f7f8fb}
+.sf-tab-destinations>span {display:block;font-size:11px;color:#667182;margin-bottom:5px}
+.sf-tab-destinations>div {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+.sf-tab-destinations button {display:flex;align-items:center;justify-content:center;min-height:31px;background:white;border:1px solid var(--line);border-radius:4px;font-size:11px}
+.sf-tab-destinations svg {width:13px;height:13px;margin-right:3px}
+
 .sp-preview {
   --sp-paper: #f1f3f4;
   --sp-ink: #273443;
@@ -409,6 +426,55 @@ dialog::backdrop{background:#15213752}.dialog-head{display:flex;align-items:cent
   .sp-layers button span { display: none; }
 }
 
+.sf-spread {margin-top:12px; color:var(--ink,#263044);font-size:12px}
+.sf-spread > summary {display:flex;align-items:center;cursor:pointer;list-style:none;min-height:32px;padding:4px 8px;border:1px solid #d4dceb;border-radius:5px;color:#3c59a2;font-family:inherit;line-height:1.35;font-size:12px;font-weight:590}
+.sf-spread > summary::-webkit-details-marker {display:none}
+.sf-spread > summary:focus-visible {outline:2px solid var(--accent,#3659e9);outline-offset:2px}
+.sf-spread > summary:hover {background:#f3f6fc}
+.sf-spread summary svg {width:15px;height:15px;margin-right:6px;flex:none}
+.sf-spread summary .sf-spread-arrow {margin:0 0 0 auto}
+.sf-spread[open] summary .sf-spread-arrow {transform:rotate(180deg)}
+.sf-spread[open] > summary {background:#f7f8fb;border-radius:5px 5px 0 0}
+.sf-spread-body {padding:10px;border:1px solid #d4dceb;border-top:0;border-radius:0 0 5px 5px}
+.sf-spread-body p,.sf-spread-more span {color:#626f82;font-size:11.5px;line-height:1.45}
+.sf-spread-body fieldset {border:0;padding:0;margin:10px 0 4px;min-width:0}
+.sf-spread-body legend {font-size:12px;font-weight:600;padding:0;margin:0 0 5px}
+.sf-spread-targets {display:flex;flex-wrap:wrap;align-items:center}
+.sf-spread-targets label {display:inline-flex;align-items:center;min-height:26px;margin-right:12px;color:#44546b;cursor:pointer}
+.sf-spread-targets input {accent-color:var(--accent,#3659e9);width:14px;height:14px;margin:0 4px 0 0}
+.sf-spread-shortcuts {display:flex;flex-wrap:wrap;margin:0 0 9px}
+.sf-spread-shortcuts button,.sf-spread-more button {font:inherit;color:#3658ad;padding:3px 0;text-align:left}
+.sf-spread-shortcuts button:hover,.sf-spread-more button:hover {text-decoration:underline}
+.sf-spread-shortcuts button+button {margin-left:12px}
+.sf-spread-apply {display:block;width:100%;min-height:31px;border-radius:4px;border:1px solid #9eafe4;background:#edf2ff;color:#2e4da7;font-size:12px;font-weight:600}
+.sf-spread-apply:hover:not(:disabled) {background:#e1eaff}
+.sf-spread-more {display:flex;flex-direction:column;align-items:flex-start;border-top:1px solid #e2e7ef;margin-top:10px;padding-top:6px}
+.sf-spread-more span+button {margin-top:5px}
+.sf-spread-status:not([hidden]) {margin-top:8px}
+
+#feature-dialog {width:min(445px,calc(100vw - 26px));padding:22px;max-height:85vh;overflow-y:auto}
+#feature-dialog h2 {font-size:20px;letter-spacing:-.45px;font-weight:650;margin:0 0 9px}
+#feature-dialog p {margin:0}
+#feature-dialog .sd-reason {color:#535e70;font-size:13px;line-height:1.5;margin-bottom:16px;overflow-wrap:anywhere}
+#feature-dialog .sd-reason p + p {margin-top:4px}
+#feature-dialog .sd-option {display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:7px;padding:11px 12px;margin:8px 0;line-height:1.45;font-size:12.5px}
+#feature-dialog .sd-option > :first-child {min-width:0;overflow-wrap:anywhere}
+#feature-dialog .sd-option > .sd-button {flex-shrink:0;margin-left:10px}
+#feature-dialog .sd-correction {border-color:#c2cffa;background:#f5f7ff}
+#feature-dialog .sd-override {border-color:#e9d3c9;background:#fffaf6}
+#feature-dialog .sd-labels {padding-left:18px;margin:4px 0 0;max-height:19vh;overflow:auto}
+#feature-dialog .sd-labels li {padding:1px 0}
+#feature-dialog .sd-override p {font-weight:600;color:#79462e}
+#feature-dialog .sd-footer {display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;margin-top:16px}
+#feature-dialog .sd-button {appearance:none;min-height:34px;border:1px solid #cdd4df;background:#fff;color:#334053;border-radius:6px;padding:6px 10px;font-size:12px;font-weight:600;line-height:1.25}
+#feature-dialog .sd-button:hover {background:#f0f3f8}
+#feature-dialog [data-decision=correct] {background:var(--accent);border-color:var(--accent);color:#fff}
+#feature-dialog [data-decision=correct]:hover {background:#254bd6}
+#feature-dialog [data-decision=override] {border-color:#cc9e86;color:#8c4427}
+#feature-dialog [data-decision=override]:hover {background:#fff0e5}
+#feature-dialog [data-decision=edit] {margin-right:auto;border-color:transparent;color:#4a5b75}
+@media(max-width:460px){#feature-dialog{padding:16px}#feature-dialog .sd-option{padding:9px}#feature-dialog .sd-button{min-height:39px}}
+
 #viewport>.sp-preview{height:auto;width:100%}
 #viewport .sp-board{border:0;border-bottom:1px solid var(--line);border-radius:0;min-height:0}
 #viewport .sp-footer{padding:0 17px;min-height:39px}
@@ -469,6 +535,7 @@ dialog::backdrop{background:#15213752}.dialog-head{display:flex;align-items:cent
       <div id="features" hidden></div>
     </div>
     <div id="issues" role="status" hidden></div>
+    <div id="feature-tools" aria-label="Feature edit actions" hidden><button id="review-feature" type="button" hidden>Review conflict</button><button id="undo-feature" type="button">Undo feature edit</button></div>
   </aside>
   <div class="draft-column">
     <section class="panel drawing-panel"><header class="panel-head drawing-head"><div><i data-icon="drawing"></i><h2>Drawing preview</h2></div><span id="live-state" class="live-state"><b></b><span>Live</span></span></header><div id="viewport"></div></section>
@@ -487,7 +554,11 @@ const StampGeo = (() => {
   const cornerKeys = ["tl", "tr", "br", "bl"];
   const titles = {top:"Top", right:"Right", bottom:"Bottom", left:"Left",
     tl:"Top left", tr:"Top right", br:"Bottom right", bl:"Bottom left"};
-  const invalid = errors => ({ok:false, errors, outline:"", seams:[], bounds:null});
+  function invalid(errors, first=null, second=null) {
+    const result={ok:false,errors,outline:"",seams:[],bounds:null};
+    if(first && second)result.featureContact=[first,second];
+    return result;
+  }
   const num = value => Number(value.toFixed(9)).toString();
   const coord = p => num(p.x) + " " + num(p.y);
   const equal = (p,q) => Math.abs(p.x-q.x) < EPS && Math.abs(p.y-q.y) < EPS;
@@ -536,10 +607,11 @@ const StampGeo = (() => {
       for (let i=0; i<list.length; i++) {
         const v = list[i];
         if (!v || !sides.includes(v.side)) { fail("Choose a side for "+kind+" "+(i+1)+"."); continue; }
-        const index = kind==="patch" ? ++sideCounts[v.side] : i+1;
+        const ordinal = ++sideCounts[v.side];
+        const index = kind==="patch" ? (Number.isInteger(v.slotIndex) ? v.slotIndex+1 : ordinal) : i+1;
         const edge = edges[v.side], label = titles[v.side]+" "+kind+" "+index;
         const pct = number(v.center === undefined ? 50 : v.center,label+" center (%)",0,100);
-        let f = {kind,label,side:v.side};
+        let f = {kind,label,side:v.side,ref:{kind,side:v.side,index:index-1}};
         if (kind === "patch") {
           f.count = number(v.count,label+" scallop count",1,5000);
           if (Number.isFinite(f.count) && !Number.isInteger(f.count)) fail(label+" requires a whole number of scallops.");
@@ -599,11 +671,11 @@ const StampGeo = (() => {
       }
     };
     const start = point("top",edges.top.start);
-    let pen = start, group = "", label = "";
+    let pen = start, group = "", label = "", featureRef = null;
     const cmd = ["M "+coord(start)], pieces = [], seams = [];
-    const describe = (g,l) => {group=g;label=l;};
+    const describe = (g,l,ref=null) => {group=g;label=l;featureRef=ref;};
     function record(p,q,c) {
-      const seg = {p,q,c,group,label,box:box(p,q),id:pieces.length};
+      const seg = {p,q,c,group,label,ref:featureRef,box:box(p,q),id:pieces.length};
       if (c) {
         seg.rx = Math.max(Math.abs(p.x-c.x),Math.abs(q.x-c.x));
         seg.ry = Math.max(Math.abs(p.y-c.y),Math.abs(q.y-c.y));
@@ -626,7 +698,7 @@ const StampGeo = (() => {
       const side=sides[idx], e=edges[side], P=(u,v=0)=>point(side,u,v);
       for (const f of e.features) {
         describe(side,titles[side]+" edge"); line(P(f.start));
-        describe(side,f.label);
+        describe(side,f.label,f.ref);
         if (f.kind==="patch") {
           const r=f.diameter/2, d=f.direction==="in"?f.depth:-f.depth;
           for (let i=0; i<f.count; i++) {
@@ -774,7 +846,7 @@ const StampGeo = (() => {
     } else if (b.children) {
       for (const child of b.children) {const hit=checkPair(a,child,count); if (hit) return hit;}
     } else {
-      for (const x of a.items) for (const y of b.items) if (intersects(x,y,count)) return [x.label,y.label];
+      for (const x of a.items) for (const y of b.items) if (intersects(x,y,count)) return [x,y];
     }
     return null;
   }
@@ -808,7 +880,10 @@ const StampGeo = (() => {
     const trees=Array.from(groups.values(),tree);
     for (let i=0;i<trees.length;i++) for (let j=i+1;j<trees.length;j++) {
       const conflict=checkPair(trees[i],trees[j],pieces.length);
-      if (conflict) return invalid([conflict[0]+" and "+conflict[1]+" intersect or touch. Adjust their size or position."]);
+      if (conflict) {
+        const [a,b]=conflict;
+        return invalid([a.label+" and "+b.label+" intersect or touch. Adjust their size or position."],a.ref,b.ref);
+      }
     }
     if (signedArea(pieces)<=EPS*EPS) return invalid(["The corners or inward patches consume the entire card. Reduce their radii or depths."]);
     // A seam belongs to the material along the body's original edge. A feature on
@@ -830,7 +905,7 @@ const StampGeo = (() => {
         adjusted.q={x:q.x-ux*trim,y:q.y-uy*trim};
         adjusted.box=box(adjusted.p,adjusted.q);
         if (intersects(adjusted,other,pieces.length))
-          return invalid([other.label+" reaches the base of "+f.label+". Reduce its depth or move the tab."]);
+          return invalid([other.label+" reaches the base of "+f.label+". Reduce its depth or move the tab."],other.ref,f.ref);
       }
     }
     const b=trees.reduce((b,t)=>union(b,t.bounds),trees[0].bounds);
@@ -892,13 +967,25 @@ const StampFeatures = (() => {
       const edgeGeometry = {...config.shared, ...pickGeometry(edge.overrides)};
       for (let i = 0; i < edge.quantity; i++) {
         const patch = edge.patches[i] || {};
+        if (patch.disabled === true) continue;
         const center = own(patch, "center") ? patch.center : groupCenter(edge, i);
         const shape = {...edgeGeometry, ...pickGeometry(patch)};
         const depth = shape.profile === "semicircle" ? shape.diameter / 2 : shape.depth;
-        patches.push({count: shape.count, diameter: shape.diameter, depth, gap: shape.gap, direction: shape.direction, side, center});
+        patches.push({count: shape.count, diameter: shape.diameter, depth, gap: shape.gap, direction: shape.direction, side, center, slotIndex:i});
       }
     }
     return {patches, tabs: config.tabs.map(tab => ({...tab}))};
+  }
+
+  function activeCount(edge) {
+    if (!edge.enabled || !Number.isInteger(edge.quantity) || edge.quantity < 1 || edge.quantity > 64) return 0;
+    return edge.quantity - edge.patches.slice(0,edge.quantity).filter(p=>p && p.disabled === true).length;
+  }
+
+  function copy(value) {
+    if (Array.isArray(value)) return value.map(copy);
+    if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([k,v])=>[k,copy(v)]));
+    return value;
   }
 
   function validate(config) {
@@ -975,11 +1062,12 @@ const StampFeatures = (() => {
       (geo.profile !== "semicircle" ? input(prefix + ".depth", "Scallop depth", geo.depth, {unit:"mm", min: 0.001}) : "") + '</div>';
   }
 
-  function create(mount, initialConfig, onChange = () => {}, getCard = () => null) {
+  function create(mount, initialConfig, onChange = () => {}, getCard = () => null, ui = {}) {
     let config = initialConfig;
     let section = "scallops";
     let selectedSide = "top", selectedTab = 0, selectedPatch = 0;
-    let advanced = false;
+    let advanced = false, deciding = false;
+    let numericEdit = null, lastEdit = null, draft = null;
     const abort = new AbortController();
     mount.classList.add("sf-editor");
     const edge = () => config.sides[selectedSide];
@@ -994,7 +1082,7 @@ const StampFeatures = (() => {
       return geometryKeys.some(key => own(record, key));
     }
     function patchOptions(quantity) {
-      return Array.from({length: quantity}, (_, i) => [i, "Patch " + (i + 1)]);
+      return Array.from({length: quantity}, (_, i) => [i, "Patch " + (i + 1) + (edge().patches[i]?.disabled ? " · removed" : "")]);
     }
     function individualFields(e) {
       if (!Number.isInteger(e.quantity) || e.quantity < 1 || e.quantity > 64) return "";
@@ -1006,10 +1094,12 @@ const StampFeatures = (() => {
         '<span>Individual patch settings</span>' + svg("down") + '</button></div>' +
         (advanced ? '<div class="sf-detail">' +
           (e.quantity > 1 ? select("pick.patch", "Edit patch", selectedPatch, patchOptions(e.quantity)) : "") +
+          toggle("patchEnabled", "Include this patch", record.disabled !== true) +
+          (record.disabled ? '<p class="sf-help">Enable this patch to restore its original position and settings.</p>' :
           toggle("patchPosition", "Set individual position", customPosition) +
           (customPosition ? input("patch.center", "Patch center", record.center, {unit: "%", max: 100}) : "") +
           toggle("patchGeometry", "Set individual geometry", customShape) +
-          (customShape ? geometryFields("patch", {...sideGeometry(), ...pickGeometry(record)}) : "") + '</div>' : "");
+          (customShape ? geometryFields("patch", {...sideGeometry(), ...pickGeometry(record)}) : "")) + '</div>' : "");
     }
     function scallopsUI() {
       const e = edge();
@@ -1034,13 +1124,15 @@ const StampFeatures = (() => {
     function tabsUI() {
       const tab = config.tabs[selectedTab];
       const options = config.tabs.map((item, i) => [i, "Tab " + (i + 1) + " · " + (sideNames[item.side] || "Edge")]);
-      const patchCount = Object.values(config.sides).reduce((total, side) => total + (side.enabled && Number.isInteger(side.quantity) ? side.quantity : 0), 0);
+      const patchCount = Object.values(config.sides).reduce((total, side) => total + activeCount(side), 0);
       const limit = config.tabs.length + patchCount >= 512 ? ' disabled title="Maximum of 512 patches and tabs"' : '';
-      return '<section class="sf-section"><div class="sf-head"><h3>Tear-off tabs</h3><button type="button" class="sf-add" data-action="addTab"' + limit + '>' + svg("plus") + 'Add tab</button></div>' +
+      const destinations=sides.map(side=>'<button type="button" data-action="addTabOn" data-value="'+side+'">'+svg(side)+sideNames[side]+'</button>').join("");
+      return '<section class="sf-section"><div class="sf-head"><h3>Tear-off tabs</h3><div class="sf-add-controls"><button type="button" class="sf-add" data-action="addTab"' + limit + '>' + svg("plus") + 'Add tab</button><button type="button" class="sf-add-edge" data-action="newTabEdges" aria-expanded="false" aria-label="Choose where to add a tab" title="Add tab on a specific edge"'+limit+'>'+svg("down")+'</button></div></div>'+
+        '<div class="sf-tab-destinations" hidden><span>Add tab on edge</span><div>'+destinations+'</div></div>' +
         (tab ? '<div class="sf-pick-row">' + select("pick.tab", "Selected tab", selectedTab, options) +
           '<button type="button" class="sf-delete" data-action="deleteTab" aria-label="Remove selected tab" title="Remove selected tab">' + svg("trash") + '</button></div></section>' +
           '<section class="sf-section"><h3>Tab placement</h3>' + edgeBar(tab.side, "tabEdge") + '<div class="sf-fields">' +
-          input("tab.center", "Center position", tab.center, {unit: "%", max: 100}) + '</div><p class="sf-help">Measured from the ' + (tab.side === "top" || tab.side === "bottom" ? "left" : "top") + ' end of the straight edge.</p></section>' +
+          input("tab.center", "Center position", tab.center, {unit: "%", max: 100}) + '<button type="button" class="sf-fit" data-action="fitTab" title="Try the midpoint, then other free gaps on this edge">Fit in gap</button></div><p class="sf-help">Measured from the ' + (tab.side === "top" || tab.side === "bottom" ? "left" : "top") + ' end of the straight edge.</p></section>' +
           '<section class="sf-section"><h3>Tab shape</h3><div class="sf-fields">' +
           input("tab.width", "Width along edge", tab.width, {unit: "mm", min: 0.001}) +
           input("tab.depth", "Extension", tab.depth, {unit: "mm", min: 0.001}) +
@@ -1051,9 +1143,94 @@ const StampFeatures = (() => {
     }
     function render() {
       mount.innerHTML = section === "tabs" ? tabsUI() : scallopsUI();
+      StampSpread.mount(mount, {section, side:selectedSide, tabIndex:selectedTab, features:config}, (proposal,intent)=>{
+        if (deciding) return;
+        const before = snapshot();
+        config = proposal;
+        finishEdit(before,intent);
+      });
     }
     function announce() {
       onChange(config);
+      historyState();
+    }
+    function historyState() {
+      if (ui.history) ui.history({
+        undo:!!lastEdit || !!draft,
+        draft:!!draft,
+        label:draft ? "Cancel draft" : "Undo feature edit"
+      });
+    }
+    function snapshot() {
+      return {config:copy(config), selectedTab, selectedPatch, selectedSide, section, advanced};
+    }
+    function restore(state) {
+      config=copy(state.config);
+      selectedTab=state.selectedTab;
+      selectedPatch=state.selectedPatch;
+      selectedSide=state.selectedSide;
+      advanced=state.advanced;
+    }
+    function focusControl(selector) {
+      const field=selector && mount.querySelector(selector);
+      if (field) field.focus({preventScroll:true});
+    }
+    function feedback(message) { if (message && ui.notice) ui.notice(message); }
+    function editIntent(path) {
+      if (path.startsWith("tab.")) return {incoming:[{kind:"tab",index:selectedTab}]};
+      if (path.startsWith("patch.") || path.startsWith("patchPosition") || path.startsWith("patchGeometry") || path==="patchEnabled")
+        return {incoming:[{kind:"patch",side:selectedSide,index:selectedPatch}]};
+      return {};
+    }
+    function finishEdit(before, intent={}, focus="", repaint=true) {
+      if (deciding) return;
+      numericEdit=null;
+      const origin=draft ? draft.origin : before;
+      const actualIntent={selectedTab,...intent};
+      const suggestion=StampChange.plan(getCard(),origin.config,config,actualIntent);
+      if (suggestion.status==="valid") {
+        lastEdit=origin; draft=null;
+        config=suggestion.config;
+        if (Number.isInteger(suggestion.selectedTab)) selectedTab=suggestion.selectedTab;
+        if (repaint) render();
+        announce();
+        feedback(intent.appliedMessage || suggestion.message);
+        if (repaint) focusControl(focus);
+        return;
+      }
+      const proposal=snapshot();
+      deciding=true;
+      // While the choice is pending keep the invalid proposal out of saved settings.
+      announce();
+      StampDecision.open(suggestion, {allowEdit:true,description:intent.label || "",returnFocus:()=>focusControl(focus)}, choice=>{
+        deciding=false;
+        if (choice==="cancel") {
+          restore(origin); draft=null;
+        } else if (choice==="edit") {
+          restore(proposal); draft={origin,intent:actualIntent,focus};
+        } else {
+          const option=choice==="correct" ? suggestion.correction : suggestion.override;
+          restore(proposal); config=copy(option.config);
+          if (Number.isInteger(option.selectedTab)) selectedTab=option.selectedTab;
+          lastEdit=origin; draft=null;
+          feedback(choice==="correct" ? option.label : "Override applied. Undo is available.");
+        }
+        render(); announce();
+        if (choice==="edit") {
+          const preferred=focus && mount.querySelector(focus);
+          if (preferred && preferred.matches('input[type=number]')) preferred.focus();
+          else focusControl(section==="tabs" ? '[data-number="tab.center"]' : '[data-number="edge.center"]');
+        } else focusControl(focus);
+      });
+    }
+    function undo() {
+      const state=draft ? draft.origin : lastEdit;
+      if (!state || deciding) return;
+      const wasDraft=!!draft;
+      restore(state);
+      numericEdit=null; draft=null;
+      if (!wasDraft) lastEdit=null;
+      render(); announce(); feedback(wasDraft ? "Draft canceled" : "Feature edit undone");
     }
     function update(path, value) {
       const [area, key] = path.split(".");
@@ -1117,74 +1294,109 @@ const StampFeatures = (() => {
       return template;
     }
     mount.addEventListener("input", event => {
-      const field = event.target;
-      const path = field.dataset.number;
-      if (!path) return;
-      const next = field.validity.badInput ? NaN : (Number.isFinite(field.valueAsNumber) ? field.valueAsNumber : null);
-      update(path, next);
-      if (path === "edge.quantity") {
-        mount.querySelector(".sf-spacing").innerHTML = spacingField(edge());
-        mount.querySelector(".sf-advanced").innerHTML = individualFields(edge());
+      const field=event.target, path=field.dataset.number;
+      if (!path || deciding) return;
+      if (!numericEdit || numericEdit.path!==path) numericEdit={path,before:snapshot()};
+      const next=field.validity.badInput ? NaN : (Number.isFinite(field.valueAsNumber) ? field.valueAsNumber : null);
+      update(path,next);
+      if (path==="edge.quantity") {
+        mount.querySelector(".sf-spacing").innerHTML=spacingField(edge());
+        mount.querySelector(".sf-advanced").innerHTML=individualFields(edge());
       }
       announce();
-    }, {signal: abort.signal});
-    mount.addEventListener("change", event => {
-      const field = event.target;
-      const path = field.dataset.select;
-      const action = field.dataset.toggle;
-      if (path === "pick.tab" || path === "pick.patch") {
-        if (path === "pick.tab") selectedTab = Number(field.value);
-        else selectedPatch = Number(field.value);
-        render();
-        mount.querySelector('[data-select="' + path + '"]')?.focus({preventScroll:true});
-        return;
+    }, {signal:abort.signal});
+    function commitNumber(field) {
+      const path=field.dataset.number;
+      if (!numericEdit || numericEdit.path!==path || deciding) return;
+      finishEdit(numericEdit.before,editIntent(path),'[data-number="'+path+'"]',false);
+    }
+    mount.addEventListener("keydown", event=>{
+      if (event.key==="Enter" && event.target.dataset.number) {
+        event.preventDefault();commitNumber(event.target);
       }
-      if (path) update(path, field.value);
-      if (action === "enabled") edge().enabled = field.checked;
-      if (action === "edgeGeometry") edge().overrides = field.checked ? {} : {...config.shared};
-      if (action === "patchGeometry") {
-        const record = patch();
-        if (field.checked) Object.assign(record, sideGeometry());
+    }, {signal:abort.signal});
+    mount.addEventListener("change", event => {
+      if (deciding) return;
+      const field=event.target, path=field.dataset.select, action=field.dataset.toggle;
+      if (field.dataset.number) { commitNumber(field);return; }
+      if (path==="pick.tab" || path==="pick.patch") {
+        if (path==="pick.tab") selectedTab=Number(field.value);
+        else selectedPatch=Number(field.value);
+        render();focusControl('[data-select="'+path+'"]');return;
+      }
+      if (!path && !action) return;
+      const before=snapshot();
+      if (path) update(path,field.value);
+      if (action==="enabled") edge().enabled=field.checked;
+      if (action==="edgeGeometry") edge().overrides=field.checked ? {} : {...config.shared};
+      if (action==="patchEnabled") {
+        if (field.checked) delete patch().disabled;
+        else patch().disabled=true;
+      }
+      if (action==="patchGeometry") {
+        const record=patch();
+        if (field.checked) Object.assign(record,sideGeometry());
         else for (const key of geometryKeys) delete record[key];
       }
-      if (action === "patchPosition") {
-        if (field.checked) patch().center = round(groupCenter(edge(), selectedPatch));
+      if (action==="patchPosition") {
+        if (field.checked) patch().center=round(groupCenter(edge(),selectedPatch));
         else delete patch().center;
       }
-      if (path || action) {
-        announce();
-        render();
-        mount.querySelector(action ? '[data-toggle="' + action + '"]' : '[data-select="' + path + '"]')?.focus({preventScroll:true});
-      }
-    }, {signal: abort.signal});
+      const focus=action ? '[data-toggle="'+action+'"]' : '[data-select="'+path+'"]';
+      finishEdit(before,editIntent(path || action),focus);
+    }, {signal:abort.signal});
     mount.addEventListener("click", event => {
-      const button = event.target.closest("[data-action]");
-      if (!button) return;
-      const action = button.dataset.action, value = button.dataset.value;
-      if (action === "edge") {
-        selectedSide = value;
-        selectedPatch = 0;
-      } else if (action === "advanced") {
-        advanced = !advanced;
-      } else {
-        if (action === "tabEdge") config.tabs[selectedTab].side = value;
-        if (action === "addTab") {
-          config.tabs.push(chooseNewTab());
-          selectedTab = config.tabs.length - 1;
-        }
-        if (action === "deleteTab") {
-          config.tabs.splice(selectedTab, 1);
-          selectedTab = Math.max(0, Math.min(selectedTab, config.tabs.length - 1));
-        }
-        announce();
+      const button=event.target.closest("[data-action]");
+      if (!button || deciding) return;
+      const action=button.dataset.action, value=button.dataset.value;
+      const selector='[data-action="'+action+'"]'+(value ? '[data-value="'+value+'"]' : "");
+      if (action==="edge" || action==="advanced") {
+        if (action==="edge") { selectedSide=value;selectedPatch=0; }
+        else advanced=!advanced;
+        render();focusControl(selector);return;
       }
-      render();
-      const selector = '[data-action="' + action + '"]' + (value ? '[data-value="' + value + '"]' : "");
-      (mount.querySelector(selector) || mount.querySelector('[data-action="addTab"]'))?.focus({preventScroll:true});
-    }, {signal: abort.signal});
+      if (action==="newTabEdges") {
+        const picker=mount.querySelector(".sf-tab-destinations");
+        picker.hidden=!picker.hidden;
+        button.setAttribute("aria-expanded",String(!picker.hidden));
+        return;
+      }
+      if (!["tabEdge","addTab","addTabOn","deleteTab","fitTab"].includes(action)) return;
+      const before=snapshot();
+      if (action==="tabEdge") {
+        if (config.tabs[selectedTab].side===value) return;
+        config.tabs[selectedTab].side=value;
+      } else if (action==="addTab") {
+        config.tabs.push(chooseNewTab());selectedTab=config.tabs.length-1;
+      } else if (action==="addTabOn") {
+        const tab=newTab(value,50);
+        selectedTab=config.tabs.length;
+        config.tabs.push(tab);
+        const center=StampPlace.tabCenter(getCard(),config,selectedTab,value,50);
+        if (center!==null) tab.center=center;
+      } else if (action==="deleteTab") {
+        config.tabs.splice(selectedTab,1);selectedTab=Math.max(0,Math.min(selectedTab,config.tabs.length-1));
+      } else {
+        const t=config.tabs[selectedTab];
+        const center=StampPlace.tabCenter(getCard(),config,selectedTab,t.side,50);
+        if (center==null) {
+          feedback("No free gap fits this tab at its current width.");
+          return;
+        }
+        if (center===t.center) {feedback("This tab already fits at "+round(center)+"%.");return;}
+        t.center=center;
+      }
+      const intent=action==="deleteTab" ? {incoming:[]} : {incoming:[{kind:"tab",index:selectedTab}]};
+      if (action==="fitTab") intent.appliedMessage="Tab fitted at "+round(config.tabs[selectedTab].center)+"%.";
+      finishEdit(before,intent,action==="addTabOn" ? '[data-action="newTabEdges"]' : selector);
+    }, {signal:abort.signal});
     render();
     return {
+      undo,
+      reviewDraft() { if (draft && !deciding) finishEdit(draft.origin,draft.intent,draft.focus); },
+      clearHistory() { lastEdit=null;draft=null;numericEdit=null;historyState(); },
       setConfig(next) {
+        lastEdit=null;draft=null;numericEdit=null;historyState();
         config = next;
         selectedTab = Math.max(0, Math.min(selectedTab, next.tabs.length - 1));
         selectedPatch = 0;
@@ -1213,9 +1425,659 @@ const StampFeatures = (() => {
       }
     };
   }
-  return {defaults, resolve, validate, create};
+  return {defaults, resolve, validate, activeCount, create};
 })();
 globalThis.StampFeatures = StampFeatures;
+
+/* Placement uses the inspector's left-to-right or top-to-bottom edge coordinates. */
+const StampPlace = (() => {
+  "use strict";
+  const EPS = 1e-8; // Same linear tolerance as the contour builder, in mm.
+  const ends = {top:["tl","tr"], right:["tr","br"], bottom:["bl","br"], left:["tl","bl"]};
+  const labelSide = {top:"Top", right:"Right", bottom:"Bottom", left:"Left"};
+
+  function span(card, side) {
+    if (!card || !ends[side]) return NaN;
+    const length = side === "top" || side === "bottom" ? card.width : card.height;
+    if (!Number.isFinite(length)) return NaN;
+    const radii = ends[side].map(key => {
+      const r = card.corners && card.corners[key];
+      return r === undefined ? 0 : Number.isFinite(r) ? Math.abs(r) : NaN;
+    });
+    return length - radii[0] - radii[1];
+  }
+
+  function entries(card, config, resolved = StampFeatures.resolve(config)) {
+    const slots = {};
+    for (const side of Object.keys(ends)) {
+      slots[side] = [];
+      const edge = config.sides[side];
+      if (!edge.enabled || !Number.isInteger(edge.quantity) || edge.quantity > 64) continue;
+      for (let i = 0; i < edge.quantity; i++) {
+        if (edge.patches[i]?.disabled !== true) slots[side].push(i);
+      }
+    }
+    const ordinals = {top:0, right:0, bottom:0, left:0};
+    function entry(item, kind, index, resolvedIndex, width) {
+      const center = item.center === undefined ? 50 : item.center;
+      const length = span(card, item.side);
+      if (!Number.isFinite(width) || width <= 0) return null;
+      const midpoint = Number.isFinite(center) && Number.isFinite(length) && length > 0 ? center * length / 100 : NaN;
+      return {
+        kind, side:item.side, index, resolvedIndex, center, width,
+        start:midpoint - width / 2, end:midpoint + width / 2,
+        flank:kind === "tab" && (item.radius || 0) < item.depth - EPS,
+        label:labelSide[item.side] + " " + kind + " " + (index + 1)
+      };
+    }
+    const list = [];
+    resolved.patches.forEach((p, i) => {
+      const slot = slots[p.side][ordinals[p.side]++];
+      const index = Number.isInteger(p.slotIndex) ? p.slotIndex : slot;
+      if (index === undefined) return;
+      const width = p.count * p.diameter + (p.count - 1) * p.gap;
+      const e = entry(p, "patch", index, i, width);
+      if (e) list.push(e);
+    });
+    resolved.tabs.forEach((tab, i) => {
+      const e = entry(tab, "tab", i, i, tab.width);
+      if (e) list.push(e);
+    });
+    return list;
+  }
+
+  function collide(a, b) {
+    const overlap = Math.min(a.end, b.end) - Math.max(a.start, b.start);
+    // At a common endpoint two straight tab flanks would retrace the same cut.
+    return overlap > EPS || (overlap >= -EPS && a.flank && b.flank);
+  }
+
+  function pairs(card, config) {
+    const list = entries(card, config), result = [];
+    for (const side of Object.keys(ends)) {
+      const sorted = list.filter(e => e.side === side && Number.isFinite(e.start)).sort((a,b) => a.start - b.start);
+      for (let i = 0; i < sorted.length; i++) {
+        for (let j = i + 1; j < sorted.length && sorted[j].start <= sorted[i].end + EPS; j++) {
+          if (collide(sorted[i], sorted[j])) result.push([sorted[i], sorted[j]]);
+        }
+      }
+    }
+    return result;
+  }
+
+  function sameRef(a, b) {
+    return a.kind === b.kind && a.index === b.index && (a.kind === "tab" || a.side === b.side);
+  }
+
+  function candidateCenters(card, list, source, side, preferred) {
+    const length = span(card, side);
+    if (!source || !Number.isFinite(length) || length <= 0 || source.width > length + EPS) return [];
+    const occupied = list.filter(e => e.side === side && !sameRef(e,source) && Number.isFinite(e.start))
+      .sort((a,b) => a.start - b.start);
+    const radius = source.width / 2;
+    const values = [];
+    function suggest(percent) {
+      if (!Number.isFinite(percent) || percent < 0 || percent > 100) return;
+      const mid = percent * length / 100;
+      const placed = {start:mid - radius,end:mid + radius,flank:source.flank};
+      if (placed.start < -EPS || placed.end > length + EPS || occupied.some(e => collide(placed,e))) return;
+      if (!values.some(p => Math.abs(p - percent) * length / 100 <= EPS)) values.push(percent);
+    }
+    suggest(preferred);
+    suggest(50);
+    // The union of the occupied spans can include overlaps in a proposal that is
+    // still being edited. Enumerate the actual gaps before testing center positions.
+    const gaps = [];
+    let start = 0;
+    function addGap(end) {
+      if (end - start >= source.width - EPS) gaps.push({start,end,mid:(start+end)/2});
+    }
+    for (const item of occupied) {
+      if (item.end < 0 || item.start > length) continue;
+      addGap(Math.min(length,item.start));
+      start = Math.max(start,Math.min(length,item.end));
+    }
+    addGap(length);
+    const near = Number.isFinite(preferred) ? preferred * length / 100 : length / 2;
+    gaps.sort((a,b) => Math.abs(a.mid-near) - Math.abs(b.mid-near) || (b.end-b.start) - (a.end-a.start));
+    const fromMm = x => suggest(Number((x * 100 / length).toFixed(12)));
+    for (const gap of gaps) fromMm(gap.mid);
+    // Extra positions help when a deep feature elsewhere on the card crosses a
+    // gap's midpoint. The main contour builder validates the 2-D geometry.
+    for (const gap of gaps) {
+      const width = gap.end - gap.start - source.width;
+      if (width <= EPS) continue;
+      for (const fraction of [0.25,0.75,0,1]) fromMm(gap.start + radius + width*fraction);
+    }
+    return values;
+  }
+
+  function tabCenters(card,config,index,side,preferred=50) {
+    const list = entries(card,config);
+    return candidateCenters(card,list,list.find(e => e.kind === "tab" && e.index === index),side,preferred);
+  }
+
+  function fitOnSide(card,config,ref,side,preferred) {
+    const effective = StampFeatures.resolve(config);
+    const list = entries(card,config,effective);
+    const source = list.find(e => sameRef(e,ref));
+    if (!source) return null;
+    const options = candidateCenters(card,list,source,side,preferred);
+    const item = (source.kind === "tab" ? effective.tabs : effective.patches)[source.resolvedIndex];
+    // resolve() produces independent geometry records. Trying a placement here
+    // must never mutate the editable configuration held by the inspector.
+    item.side = side;
+    for (const center of options) {
+      item.center = center;
+      if (StampGeo.build({width:card.width,height:card.height,corners:card.corners,...effective}).ok) return center;
+    }
+    return null;
+  }
+
+  function fit(card,config,ref,preferred=50) {
+    return fitOnSide(card,config,ref,ref.side,preferred);
+  }
+  function tabCenter(card,config,index,side,preferred=50) {
+    return fitOnSide(card,config,{kind:"tab",index},side,preferred);
+  }
+  return Object.freeze({span,entries,pairs,tabCenters,tabCenter,fit});
+})();
+globalThis.StampPlace = StampPlace;
+
+/* Stage feature edits and test each resolution against the complete closed contour. */
+const StampChange = (() => {
+  'use strict';
+  const key = ref => ref.kind === 'tab' ? 'tab:' + ref.index : ref.side + ':patch:' + ref.index;
+  const sideName = side => side.charAt(0).toUpperCase() + side.slice(1);
+  const describe = ref => sideName(ref.side) + ' ' + ref.kind + ' ' + (ref.index+1);
+
+  function checked(card, config) {
+    const errors = StampFeatures.validate(config);
+    if (errors.length) return {ok:false,errors};
+    return StampGeo.build({width:card.width,height:card.height,corners:card.corners,...StampFeatures.resolve(config)});
+  }
+
+  // Resolve inheritance before comparing. Editing a shared width can affect
+  // several sides while a locally overridden patch on one of those sides stays put.
+  function effective(card,config) {
+    const resolved = StampFeatures.resolve(config);
+    const map = new Map();
+    for (const ref of StampPlace.entries(card,config,resolved)) {
+      const shapes = ref.kind==='tab' ? resolved.tabs : resolved.patches;
+      map.set(key(ref),{ref,shape:shapes[ref.resolvedIndex]});
+    }
+    return map;
+  }
+
+  function changedFeatures(card,before,after) {
+    const old = effective(card,before);
+    const incoming = [];
+    for (const [id,entry] of effective(card,after)) {
+      const previous = old.get(id)?.shape, current = entry.shape;
+      if (!previous || Object.keys(current).some(field=>!Object.is(current[field],previous[field]))) {
+        incoming.push(entry.ref);
+      }
+    }
+    return incoming;
+  }
+
+  // Tabs can be removed by splicing. Generated patch slots keep their indices:
+  // disabling one must not recalculate the auto spacing of the remaining ones.
+  function removeUnderlying(config, removals, selectedTab) {
+    const next = {...config,sides:{...config.sides},tabs:[...config.tabs]};
+    const removedTabs = new Set();
+    for (const ref of removals) {
+      if (ref.kind === 'tab') {
+        removedTabs.add(ref.index);
+      } else {
+        if (next.sides[ref.side] === config.sides[ref.side]) {
+          const old = config.sides[ref.side];
+          next.sides[ref.side] = {...old,patches:[...old.patches]};
+        }
+        const slots = next.sides[ref.side].patches;
+        slots[ref.index] = {...slots[ref.index],disabled:true};
+      }
+    }
+    next.tabs = next.tabs.filter((tab,i)=>!removedTabs.has(i));
+    let selected = selectedTab;
+    if (Number.isInteger(selected)) {
+      const preceding = [...removedTabs].filter(index=>index<selected).length;
+      selected = Math.max(0,Math.min(next.tabs.length-1,selected-preceding));
+    }
+    return {config:next,selectedTab:selected};
+  }
+
+  function overrideOption(card,config,pairs,incoming,protectedKeys,selectedTab) {
+    if (!pairs.length) return null;
+    const remove = new Map();
+    function addVictim(a,b) {
+      const aNew=incoming.has(key(a)), bNew=incoming.has(key(b));
+      if (aNew===bNew) return false;
+      const victim=aNew ? b : a;
+      if (protectedKeys.has(key(victim))) return false;
+      remove.set(key(victim),victim);
+      return true;
+    }
+    if (!pairs.every(([a,b])=>addVictim(a,b))) return null;
+
+    // Removing same-edge overlaps can expose further contacts between deep
+    // features on different sides. Use the contour's actual hit identities.
+    // Rebuild from the original proposal so tab ordinals in the dialog stay stable.
+    while (true) {
+      const victims=[...remove.values()];
+      const option=removeUnderlying(config,victims,selectedTab);
+      const geometry=checked(card,option.config);
+      if (geometry.ok) {
+        const removed=victims.map(describe);
+        return {...option,removed,label:'Remove '+removed.join(', ')+'.'};
+      }
+      if (!geometry.featureContact) return null;
+      const surviving=[];
+      for (let i=0;i<config.tabs.length;i++) if (!remove.has('tab:'+i)) surviving.push(i);
+      const contact=geometry.featureContact.map(ref=>ref.kind==='tab' ? {...ref,index:surviving[ref.index]} : ref);
+      const size=remove.size;
+      if (!addVictim(...contact) || remove.size===size) return null;
+    }
+  }
+
+  function withCenter(config,ref,center) {
+    if (ref.kind === 'tab') {
+      const tabs = config.tabs.slice();
+      tabs[ref.index] = {...tabs[ref.index],center};
+      return {...config,tabs};
+    }
+    const old = config.sides[ref.side], patches = [...old.patches];
+    patches[ref.index] = {...patches[ref.index],center};
+    return {...config,sides:{...config.sides,[ref.side]:{...old,patches}}};
+  }
+
+  function location(ref,center) {
+    // The editable value retains its full precision. The dialog just describes it.
+    return describe(ref) + ' to ' + Number(center.toFixed(4)) + '%';
+  }
+
+  function correctionOption(card,config,pairs,incoming,protectedKeys,selectedTab,preserveIncoming) {
+    const widths = {};
+    for (const entry of StampPlace.entries(card,config)) {
+      widths[entry.side] = (widths[entry.side] || 0) + entry.width;
+    }
+    // Repositioning cannot make the features narrower.
+    if (Object.keys(widths).some(side=>widths[side]>StampPlace.span(card,side)+1e-8)) return null;
+    const movableTabs = new Map();
+    for (const pair of pairs) {
+      const tabs = pair.filter(ref=>ref.kind==='tab' && !protectedKeys.has(key(ref)) && !(preserveIncoming && incoming.has(key(ref))));
+      const preferred = tabs.find(ref=>incoming.has(key(ref))) || tabs[0];
+      if (preferred) movableTabs.set(key(preferred),preferred);
+    }
+    // A tab can overrun a corner even when it does not intersect a patch.
+    if (!pairs.length && !preserveIncoming) {
+      for (const ref of incoming.values()) {
+        if (ref.kind==='tab' && !protectedKeys.has(key(ref))) movableTabs.set(key(ref),ref);
+      }
+    }
+    const movable = [...movableTabs.values()];
+    // Use the preferred valid gap first. Limit backtracking in densely populated
+    // designs; a proposed batch correction always has to pass a full validation.
+    let alternatives = 0, contourChecks = 0;
+    function placeTabs(current,i,moves) {
+      if (i===movable.length) {
+        if (!moves.length || ++contourChecks>16 || !checked(card,current).ok) return null;
+        return {config:current,selectedTab,count:moves.length,label:'Move '+moves.join(', ')+'.'};
+      }
+      const ref = movable[i], tab = current.tabs[ref.index];
+      if (!tab || !Number.isFinite(tab.center) || !Number.isFinite(tab.width) || tab.width<=0) return null;
+      const centers = StampPlace.tabCenters(card,current,ref.index,tab.side,tab.center);
+      for (let j=0;j<centers.length;j++) {
+        if ((j>0 && ++alternatives>32) || contourChecks>=16) break;
+        const center=centers[j];
+        const changed=Math.abs(center-tab.center)>1e-9;
+        const updated=changed ? withCenter(current,ref,center) : current;
+        const labels=changed ? [...moves,location(ref,center)] : moves;
+        const result=placeTabs(updated,i+1,labels);
+        if (result) return result;
+      }
+      return null;
+    }
+    const placed = movable.length ? placeTabs(config,0,[]) : null;
+    if (placed) return placed;
+
+    // For a single pattern edit a patch-specific center preserves neighboring
+    // patches. Do not silently re-space a copied collection or a shared group.
+    if (preserveIncoming || incoming.size!==1) return null;
+    const ref = [...incoming.values()][0];
+    if (ref.kind!=='patch' || protectedKeys.has(key(ref))) return null;
+    const here = StampPlace.entries(card,config).find(entry=>key(entry)===key(ref));
+    if (!here || !Number.isFinite(here.center)) return null;
+    const center = StampPlace.fit(card,config,ref,here.center);
+    if (!Number.isFinite(center) || Math.abs(center-here.center)<=1e-9) return null;
+    const proposed = withCenter(config,ref,center);
+    if (!checked(card,proposed).ok) return null;
+    return {config:proposed,selectedTab,count:1,label:'Move '+location(ref,center)+'.'};
+  }
+
+  function plan(card,before,candidate,options={}) {
+    const original = checked(card,candidate);
+    const selectedTab = options.selectedTab ?? null;
+    const result = {status:original.ok?'valid':'invalid', errors:original.errors,
+      config:candidate,selectedTab,conflicts:[],correction:null,override:null};
+    if (original.ok) return result;
+    const refs = options.incoming || changedFeatures(card,before,candidate);
+    const incoming = new Map(refs.map(ref=>{
+      const normalized = ref.kind==='tab' ? {...ref,side:candidate.tabs[ref.index]?.side} : ref;
+      return [key(normalized),normalized];
+    }));
+    if (!incoming.size) return result;
+    const protectedKeys = new Set((options.protected || []).map(key));
+    const contacts = StampPlace.pairs(card,candidate);
+    if (original.featureContact) contacts.push(original.featureContact);
+    const pairs = contacts.filter(pair=>pair.some(ref=>incoming.has(key(ref))));
+    result.override = overrideOption(card,candidate,pairs,incoming,protectedKeys,selectedTab);
+    if (options.correct!==false) {
+      result.correction = correctionOption(card,candidate,pairs,incoming,protectedKeys,selectedTab,options.preserveIncoming);
+    }
+    result.conflicts = [...new Set(pairs.flatMap(pair=>pair.map(describe)))];
+    if (pairs.length || result.correction) result.status='conflict';
+    if (options.autoPlace && result.correction) {
+      return {...result,status:'valid',errors:[],config:result.correction.config,
+        selectedTab:result.correction.selectedTab,message:result.correction.label};
+    }
+    return result;
+  }
+  return Object.freeze({plan});
+})();
+if (typeof globalThis!=='undefined') globalThis.StampChange=StampChange;
+
+/* Copy editable features between edges, keeping all proposed edits in a single transaction. */
+const StampSpread = (() => {
+  'use strict';
+  const sides = ['top', 'right', 'bottom', 'left'];
+  const opposite = {top:'bottom', right:'left', bottom:'top', left:'right'};
+  const name = {top:'Top', right:'Right', bottom:'Bottom', left:'Left'};
+  const clone = value => {
+    if (Array.isArray(value)) return value.map(clone);
+    if (value && typeof value === 'object') {
+      return Object.fromEntries(Object.entries(value).map(([key,item]) => [key,clone(item)]));
+    }
+    return value;
+  };
+  function equal(a,b) {
+    if (Object.is(a,b)) return true;
+    if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return false;
+    const keys = Object.keys(a);
+    return keys.length === Object.keys(b).length && keys.every(key =>
+      Object.prototype.hasOwnProperty.call(b,key) && equal(a[key],b[key]));
+  }
+  function activePatches(edge,side) {
+    if (!edge.enabled || !Number.isInteger(edge.quantity) || edge.quantity < 1 || edge.quantity > 64) return [];
+    const refs = [];
+    for (let index = 0; index < edge.quantity; index++) {
+      if (!edge.patches[index]?.disabled) refs.push({kind:'patch',side,index});
+    }
+    return refs;
+  }
+  const tabRef = index => ({kind:'tab',index});
+
+  // The caller commits the returned candidate only after resolving any physical conflicts.
+  function prepare(config,context,action,choices = []) {
+    const tabs = context.section === 'tabs';
+    const primary = tabs ? config.tabs[context.tabIndex] : null;
+    const side = tabs ? primary?.side : context.side;
+    if (!sides.includes(side)) return null;
+    const targets = sides.filter(s => s !== side && choices.includes(s));
+    const next = clone(config);
+    const intent = {incoming:[], protected:[], selectedTab:context.tabIndex, correct:!tabs, preserveIncoming:true, label:'', appliedMessage:''};
+    if (action === 'copy') {
+      if (!targets.length) return null;
+      const targetsLabel = targets.map(s=>name[s]).join(', ');
+      intent.label = 'Copy ' + (tabs?'tab':'scallop layout') + ' to ' + targetsLabel;
+      intent.appliedMessage = (tabs?'Tab copied to ':'Scallop layout copied to ') + targetsLabel + '.';
+      if (tabs) {
+        intent.protected.push(tabRef(context.tabIndex));
+        for (const destination of targets) {
+          const copy = {...primary,side:destination};
+          // A repeated copy updates a tab at the same relative center, preserving unrelated tabs.
+          let index = next.tabs.findIndex(t => t.side === destination &&
+            Number.isFinite(t.center) && Number.isFinite(copy.center) && Math.abs(t.center - copy.center) <= 1e-8);
+          if (index < 0) { index = next.tabs.length; next.tabs.push(copy); }
+          else next.tabs[index] = copy;
+          intent.incoming.push(tabRef(index));
+        }
+      } else {
+        intent.protected = activePatches(config.sides[side], side);
+        for (const destination of targets) {
+          next.sides[destination] = clone(config.sides[side]);
+          intent.incoming.push(...activePatches(next.sides[destination],destination));
+        }
+      }
+    } else if (action === 'match' && tabs) {
+      intent.label = 'Match all tab settings';
+      intent.appliedMessage = 'All tabs use the selected shape and seam.';
+      intent.protected.push(tabRef(context.tabIndex));
+      next.tabs.forEach((old,index) => {
+        if (index === context.tabIndex) return;
+        next.tabs[index] = {...primary,side:old.side,center:old.center};
+        intent.incoming.push(tabRef(index));
+      });
+    } else if (action === 'space') {
+      intent.label = 'Distribute centers on the ' + side + ' edge';
+      intent.appliedMessage = (tabs?'Tab':'Scallop patch') + ' centers are evenly spaced on the ' + side + ' edge.';
+      let entries;
+      if (tabs) {
+        entries = next.tabs.map((t,index)=>({ref:tabRef(index),side:t.side,center:t.center}))
+          .filter(e=>e.side===side);
+      } else {
+        const edge = next.sides[side];
+        const refs = activePatches(edge,side);
+        const resolved = StampFeatures.resolve(config).patches.filter(p=>p.side===side);
+        entries = refs.map((ref,i)=>({ref,center:resolved[i]?.center}));
+      }
+      if (entries.length < 2) return null;
+      entries.sort((a,b)=>(a.center-b.center) || (a.ref.index-b.ref.index));
+      if (!tabs) {
+        next.sides[side].center = 50;
+        next.sides[side].spacing = null;
+      }
+      entries.forEach(({ref},position)=>{
+        const center = (position+0.5)*100/entries.length;
+        intent.incoming.push(ref);
+        if (tabs) next.tabs[ref.index].center = center;
+        else {
+          const edge = next.sides[side];
+          if (entryUsesGroupCenter(ref.index,edge.quantity,position,entries.length)) {
+            if (edge.patches[ref.index]) delete edge.patches[ref.index].center;
+          } else {
+            edge.patches[ref.index] = {...edge.patches[ref.index],center};
+          }
+        }
+      });
+    } else return null;
+    if (equal(config,next)) return null;
+    return {features:next,intent};
+  }
+  function entryUsesGroupCenter(index,slots,position,activeCount) {
+    return (2*index+1)*activeCount === (2*position+1)*slots;
+  }
+  function mount(container,context,submit) {
+    const config = context.features, tabs = context.section === 'tabs';
+    const side = tabs ? config.tabs[context.tabIndex]?.side : context.side;
+    const first = container.querySelector('.sf-section');
+    if (!first || !sides.includes(side)) return;
+    const panel = document.createElement('details');
+    panel.className = 'sf-spread';
+    panel.setAttribute('data-spread','');
+    const edgeCount = () => tabs ? config.tabs.filter(t=>t.side===side).length : activePatches(config.sides[side],side).length;
+    const current = tabs ? 'tab' : 'pattern';
+    const targets = sides.filter(s=>s!==side);
+    const sideChecks = targets.map(s => '<label><input type="checkbox" data-spread-target="'+s+'"'+
+      (opposite[side]===s?' checked':'')+'><span>'+name[s]+'</span></label>').join('');
+    const description = tabs ?
+      'Copy the tab at the same relative position. A tab already at that position receives the source settings.' :
+      (config.sides[side].enabled ? 'Replace each selected pattern with this layout and its individual patch settings.' :
+        'Copy this disabled layout and switch off scallops on the selected edges.');
+    let extra = '';
+    if (tabs && config.tabs.length > 1) extra +=
+      '<button type="button" data-spread-action="match">Match shape and seam on all tabs</button><span>Each tab keeps its edge and center.</span>';
+    extra += '<button type="button" data-spread-action="space"'+(edgeCount()<2?' hidden':'')+'>Space the '+(tabs?'tabs':'patches')+
+      ' evenly on this edge</button>';
+    const copyIcon = '<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="7.5" y="7.5" width="9" height="9" rx="1.5"/><path d="M12 5.5v-2h-8.5V12h2"/></svg>';
+    const chevron = '<svg class="sf-spread-arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m6 8 4 4 4-4"/></svg>';
+    panel.innerHTML = '<summary>'+copyIcon+'Copy '+current+' to edges…'+chevron+'</summary>'+
+      '<div class="sf-spread-body"><p>'+description+'</p><fieldset><legend>Destination edges</legend>'+
+      '<div class="sf-spread-targets">'+sideChecks+'</div></fieldset>'+
+      '<div class="sf-spread-shortcuts"><button type="button" data-spread-select="opposite">Opposite edge</button>'+
+      '<button type="button" data-spread-select="all">All other edges</button></div>'+
+      '<button type="button" class="sf-spread-apply" data-spread-action="copy">Copy to selected edges</button>'+
+      (extra?'<div class="sf-spread-more">'+extra+'</div>':'')+
+      '<p class="sf-spread-status" role="status" hidden></p></div>';
+    first.appendChild(panel);
+    const inputs = Array.from(panel.querySelectorAll('[data-spread-target]'));
+    const status = panel.querySelector('[role="status"]');
+    const apply = panel.querySelector('[data-spread-action="copy"]');
+    function updateSelection() {
+      apply.disabled = !inputs.some(input=>input.checked);
+      status.hidden = true;
+    }
+    function syncActions() {
+      const space = panel.querySelector('[data-spread-action="space"]');
+      space.hidden = edgeCount()<2;
+      space.parentElement.hidden = space.hidden && (!tabs || config.tabs.length<2);
+    }
+    syncActions();
+    panel.addEventListener('toggle',syncActions);
+    panel.addEventListener('focusin',syncActions);
+    panel.addEventListener('change',updateSelection);
+    panel.addEventListener('click',event=>{
+      const button = event.target.closest('button');
+      if (!button) return;
+      if (button.dataset.spreadSelect) {
+        inputs.forEach(input=>{input.checked = button.dataset.spreadSelect==='all' || input.dataset.spreadTarget===opposite[side];});
+        updateSelection();
+        return;
+      }
+      const result = prepare(config,context,button.dataset.spreadAction,
+        inputs.filter(input=>input.checked).map(input=>input.dataset.spreadTarget));
+      if (!result) {
+        status.textContent = button.dataset.spreadAction==='space' ? 'The centers are already evenly spaced.' : 'These settings already match.';
+        status.hidden = false;
+        return;
+      }
+      submit(result.features,result.intent);
+    });
+  }
+  return Object.freeze({prepare,mount});
+})();
+globalThis.StampSpread = StampSpread;
+
+/* Present complete, validated edit alternatives before applying a feature change. */
+const StampDecision = (() => {
+  "use strict";
+
+  function element(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  }
+
+  function button(choice, label) {
+    const control = element("button", "sd-button", label);
+    control.type = "button";
+    control.dataset.decision = choice;
+    return control;
+  }
+
+  function open(plan, options, onChoice) {
+    const opener = document.activeElement;
+    const dialog = element("dialog");
+    dialog.id = "feature-dialog";
+    dialog.setAttribute("aria-labelledby", "decision-title");
+    dialog.setAttribute("aria-describedby", "decision-reason");
+    const conflicting = plan.conflicts || [];
+    const heading = element("h2", "", options.title || (conflicting.length ? "Features overlap" : "Check feature settings"));
+    heading.id = "decision-title";
+    dialog.append(heading);
+
+    const reason = element("div", "sd-reason");
+    reason.id = "decision-reason";
+    if (options.description) reason.append(element("p", "", options.description));
+    if (conflicting.length === 2) {
+      reason.append(element("p", "", conflicting.join(" and ") + " intersect."));
+    } else if (conflicting.length) {
+      reason.append(element("p", "", "These features overlap."));
+      const list = element("ul", "sd-labels");
+      for (const label of conflicting) list.append(element("li", "", label));
+      reason.append(list);
+    } else {
+      for (const message of plan.errors || []) reason.append(element("p", "", message));
+    }
+    dialog.append(reason);
+
+    let defaultControl;
+    if (plan.correction) {
+      const card = element("section", "sd-option sd-correction");
+      const text = element("p", "", plan.correction.label);
+      text.id = "decision-correction";
+      const correct = button("correct", plan.correction.count > 1 ? "Fit in free gaps" : "Fit in gap");
+      correct.setAttribute("aria-describedby", text.id);
+      card.append(text, correct);
+      dialog.append(card);
+      defaultControl = correct;
+    }
+    if (plan.override) {
+      const card = element("section", "sd-option sd-override");
+      const contents = element("div");
+      contents.id = "decision-to-remove";
+      const label = element("p", "", "Override removes");
+      const list = element("ul", "sd-labels");
+      list.id = "decision-removals";
+      for (const item of plan.override.removed) list.append(element("li", "", item));
+      contents.append(label, list);
+      const override = button("override", "Override");
+      override.setAttribute("aria-describedby", contents.id);
+      card.append(contents, override);
+      dialog.append(card);
+    }
+    const footer = element("div", "sd-footer");
+    const cancel = button("cancel", "Cancel");
+    if (options.allowEdit) {
+      const edit = button("edit", "Edit settings manually");
+      footer.append(edit);
+    }
+    footer.append(cancel);
+    dialog.append(footer);
+
+    let settled = false;
+    function finish(choice) {
+      if (settled) return;
+      settled = true;
+      if (dialog.open) dialog.close();
+      dialog.remove();
+      onChoice(choice);
+      if (document.activeElement === document.body) {
+        if (typeof options.returnFocus === "function") options.returnFocus(choice);
+        else if (opener && opener.isConnected) opener.focus({preventScroll:true});
+      }
+    }
+    dialog.addEventListener("click", event => {
+      const control = event.target.closest("[data-decision]");
+      if (control && dialog.contains(control)) finish(control.dataset.decision);
+    });
+    dialog.addEventListener("cancel", event => {
+      event.preventDefault();
+      finish("cancel");
+    });
+    // Treat browser-initiated dismissal in the same way as the Cancel button.
+    dialog.addEventListener("close", () => finish("cancel"));
+    const focusControl = defaultControl || cancel;
+    focusControl.autofocus = true;
+    document.body.append(dialog);
+    dialog.showModal();
+    focusControl.focus({preventScroll:true});
+  }
+
+  return {open};
+})();
+globalThis.StampDecision = StampDecision;
 
 /* The camera uses screen pixels; the exported geometry always stays in millimetres. */
 (() => {
@@ -1638,10 +2500,11 @@ const StampIO = (() => {
     if (value !== null && !Number.isFinite(value)) invalid();
   }
   function shape(record, required = false, includeCenter = false) {
-    const keys = includeCenter ? [...shapeKeys, "center"] : shapeKeys;
+    const keys = includeCenter ? [...shapeKeys, "center", "disabled"] : shapeKeys;
     fields(record, keys, required ? shapeKeys : []);
     for (const [key, value] of Object.entries(record)) {
-      if (key === "direction") { if (!["in", "out"].includes(value)) invalid(); }
+      if (key === "disabled") { if (typeof value !== "boolean") invalid(); }
+      else if (key === "direction") { if (!["in", "out"].includes(value)) invalid(); }
       else if (key === "profile") { if (!["semicircle", "ellipse"].includes(value)) invalid(); }
       else draftNumber(value);
     }
@@ -1783,7 +2646,16 @@ const StampIO = (() => {
   const features = StampFeatures.create($('features'),model.features, changed => {
     model.features = changed;
     refresh();
-  }, () => model);
+  }, () => model, {
+    notice,
+    history(state) {
+      $('feature-tools').hidden=!state.undo;
+      $('undo-feature').textContent=state.label;
+      $('review-feature').hidden=!state.draft;
+    }
+  });
+  $('undo-feature').addEventListener('click',()=>features.undo());
+  $('review-feature').addEventListener('click',()=>features.reviewDraft());
   function build(design) {
     const errors = StampFeatures.validate(design.features);
     return errors.length ? {ok:false,errors,outline:'',seams:[],bounds:null}
@@ -1853,7 +2725,7 @@ const StampIO = (() => {
     clearTimeout(saveTimer);
     lastOutput=build(model);
     document.querySelectorAll('.edge-row').forEach(row=>{
-      const side=row.dataset.edge, edge=model.features.sides[side], num=edge.enabled?edge.quantity:0;
+      const side=row.dataset.edge, edge=model.features.sides[side], num=StampFeatures.activeCount(edge);
       const nTabs=model.features.tabs.filter(t=>t.side===side).length, labels=[];
       if (num>0) labels.push(num+(num===1?' patch':' patches'));
       if (nTabs) labels.push(nTabs+(nTabs===1?' tab':' tabs'));
@@ -1911,6 +2783,7 @@ const StampIO = (() => {
   $('card-settings').addEventListener('input',ev=>{
     const field=ev.target;
     if (field.type!=='number') return;
+    features.clearHistory();
     const value=Number.isFinite(field.valueAsNumber)?field.valueAsNumber:null;
     if(field.id==='width'||field.id==='height')model[field.id]=value;
     else if (field.id==='radius') { for(const key of corners)model.corners[key]=value;syncCornerState(); }
@@ -1918,12 +2791,14 @@ const StampIO = (() => {
     refresh();
   });
   $('linked').addEventListener('change',()=>{
+    features.clearHistory();
     model.linked=$('linked').checked;
     if(model.linked) for(const key of corners)model.corners[key]=model.corners.tl;
     syncFields();refresh();
   });
   document.querySelector('.corner-styles').addEventListener('click',ev=>{
     const button=ev.target.closest('[data-style]'); if(!button)return;
+    features.clearHistory();
     const magnitude=Math.abs(model.corners.tl)||Math.min(4,Math.min(model.width||0,model.height||0)/8)||1;
     const value=button.dataset.style==='square'?0:button.dataset.style==='scoop'?-magnitude:magnitude;
     for(const key of corners)model.corners[key]=value;
@@ -1932,7 +2807,7 @@ const StampIO = (() => {
   $('edges').addEventListener('click',ev=>{
     const button=ev.target.closest('[data-edge]');if(!button)return;
     const side=button.dataset.edge, tabIndex=model.features.tabs.findIndex(t=>t.side===side);
-    if(!model.features.sides[side].enabled && tabIndex>=0) {
+    if(!StampFeatures.activeCount(model.features.sides[side]) && tabIndex>=0) {
       setSection('tabs');if(features.focusTab)features.focusTab(tabIndex);
     }else{setSection('scallops');features.focusSide(side);}
   });
@@ -1943,7 +2818,9 @@ const StampIO = (() => {
   });
   $('guide').addEventListener('click',()=>showDialog('Quick guide',
     '<p><strong>Design the card.</strong> Set the body size in millimetres. Link the corners for one radius, or unlink them to mix square, rounded and inward-scooped corners.</p>'+
-    '<p><strong>Place the features.</strong> Each side can have several scallop patches. Set one scallop per patch to place a single notch independently. Positions run left to right on horizontal edges and top to bottom on vertical edges, measured along the straight span between corners. Tabs share that span.</p>'+
+    '<p><strong>Place the features.</strong> Each side can have several scallop patches. Set one scallop per patch to place a single notch independently. Positions run left to right on horizontal edges and top to bottom on vertical edges, measured along the straight span between corners. Tabs share that span. Use the arrow beside Add tab to choose an edge directly.</p>'+
+    '<p><strong>Copy features across edges.</strong> Open Scallops or Tabs, select the source, then choose Copy to edges. Copy to the opposite edge, all other edges, or a selected set. Positions use the same percentage of each straight edge. Scallop widths and tab sizes stay in millimetres.</p>'+
+    '<p><strong>Resolve an overlap.</strong> Fit in gap keeps the features and tries the midpoint first when the requested position is occupied. Override removes the listed patches or tabs. Cancel returns to the previous design. A removed patch can also be re-enabled in Individual patch settings.</p>'+
     '<p><strong>Offset the perimeter.</strong> Select the black closed outline. In LightBurn use Tools → Offset Shapes for a margin or Kerf Offset on the outline’s Line layer. In Illustrator use Object → Path → Offset Path. A round join is a good starting point for scallops. Large offsets can close small notches or consume narrow tabs.</p>'+
     '<p><strong>Set up the seam.</strong> Magenta perforations contain physical gaps. Blue score lines are continuous. Assign the appropriate operation to each color and apply kerf compensation only to the perimeter.</p>'+
     '<p><strong>Resume editing.</strong> Open an SVG exported by Stampform to restore its original settings. The export menu also offers an outline-only SVG.</p>', 'Done'));
