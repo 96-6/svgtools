@@ -42,6 +42,8 @@ button{border:0;background:none}input[type=number]{appearance:textfield;-moz-app
 .edge-row:hover{background:#f6f8ff}.edge-glyph{width:22px;height:22px;display:grid;place-items:center;color:#647491}.edge-glyph svg{width:20px;height:20px}
 .edge-summary{margin-left:auto;color:#687489;font-size:11.5px;font-weight:450}.edge-arrow{color:#8993a2}.edge-arrow svg{width:13px;height:13px}
 .draft-column{gap:14px}.drawing-panel{flex:1}.drawing-head{height:54px;border-bottom:1px solid var(--line);padding:0 19px}.drawing-head h2{font-size:16px}
+.drawing-hint{margin-left:auto;margin-right:18px;color:#657188;font-size:11px}
+@media(max-width:850px){.drawing-hint{display:none}}
 .live-state{display:flex;align-items:center;gap:6px;color:#316950;font-size:11.5px;font-weight:580}.live-state b{width:7px;height:7px;background:#3d9b72;border-radius:50%}.live-state.hold{color:#976629}.live-state.hold b{background:#b07b3b}
 #viewport{position:relative;flex:1;min-height:0;min-width:0;display:flex}
 .presets{padding:13px 16px 14px;flex:none}.preset-head{margin-bottom:9px}.presets h2{font-size:12.5px;color:#555f70;letter-spacing:0}
@@ -313,6 +315,7 @@ dialog::backdrop{background:#15213752}.dialog-head{display:flex;align-items:cent
 .sp-sheet { filter: drop-shadow(0px 2px 2px rgba(29, 41, 54, .10)); }
 .sp-outline { fill: #fff; stroke: var(--sp-ink); stroke-width: 1.75px; stroke-linejoin: round; }
 .sp-seams path { fill: none; stroke: var(--sp-perf); stroke-width: 1.75px; stroke-linecap: butt; }
+.sp-seams .sp-perf { stroke-width: var(--sp-seam-pen, .35); }
 .sp-dimensions path { fill: none; stroke: var(--sp-dimension); stroke-width: .9; }
 .sp-dimensions text {
   fill: var(--sp-dimension);
@@ -495,6 +498,47 @@ dialog::backdrop{background:#15213752}.dialog-head{display:flex;align-items:cent
 .legacy-spacing .link-toggle .switch-track{margin-left:5px}
 .legacy-spacing .sf-select select{-webkit-appearance:none}
 @media(max-width:699px){.legacy-spacing .top-actions> *+*{margin-left:4px}.legacy-spacing .top-actions .button>i,.legacy-spacing .top-actions .quiet-btn>i{margin:0}.legacy-spacing .brand #brandmark{margin-right:5px}}
+
+.sp-feature-hit {
+  fill: transparent;
+  stroke: transparent;
+  stroke-width: 14px;
+  pointer-events: all;
+  outline: none;
+  cursor: grab;
+}
+@media (pointer: coarse) { .sp-feature-hit { stroke-width: 24px; } }
+.sp-feature-highlight, .sp-drag-feedback { pointer-events: none; }
+.sp-feature-highlight {
+  opacity: 0;
+  fill: rgba(54,89,233,.055);
+  stroke: #3659e9;
+  stroke-width: 2px;
+  stroke-linejoin: round;
+}
+.sp-feature:hover .sp-feature-highlight { opacity: .62; }
+.sp-feature.sp-selected .sp-feature-highlight, .sp-feature:focus-within .sp-feature-highlight { opacity: 1; }
+.sp-moving-feature .sp-feature.sp-selected .sp-feature-highlight { opacity: .32; }
+.sp-moving-feature, .sp-moving-feature .sp-feature-hit { cursor: grabbing; }
+.sp-feature-ghost {
+  fill: rgba(54,89,233,.13);
+  stroke: #3659e9;
+  stroke-width: 2.5px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.sp-snap-guide { stroke: #ba279c; stroke-width: 1.25px; }
+.sp-drag-hint {
+  position: absolute;
+  left: 0; top: 0;
+  max-width: calc(100% - 8px);
+  pointer-events: none;
+  border-radius: 4px;
+  background: #29334a;
+  color: #fff;
+  padding: 4px 7px;
+  font: 11px/1.35 var(--sp-mono);
+}
 </style></head>
 <body>
 <header class="appbar">
@@ -538,7 +582,7 @@ dialog::backdrop{background:#15213752}.dialog-head{display:flex;align-items:cent
     <div id="feature-tools" aria-label="Feature edit actions" hidden><button id="review-feature" type="button" hidden>Review conflict</button><button id="undo-feature" type="button">Undo feature edit</button></div>
   </aside>
   <div class="draft-column">
-    <section class="panel drawing-panel"><header class="panel-head drawing-head"><div><i data-icon="drawing"></i><h2>Drawing preview</h2></div><span id="live-state" class="live-state"><b></b><span>Live</span></span></header><div id="viewport"></div></section>
+    <section class="panel drawing-panel"><header class="panel-head drawing-head"><div><i data-icon="drawing"></i><h2>Drawing preview</h2></div><span class="drawing-hint">Drag to move · Double-click to edit</span><span id="live-state" class="live-state"><b></b><span>Live</span></span></header><div id="viewport"></div></section>
     <section class="presets panel" aria-labelledby="presets-heading"><div class="preset-head"><h2 id="presets-heading">Starting shapes</h2></div><div id="preset-list"></div></section>
   </div>
 </main>
@@ -601,7 +645,7 @@ const StampGeo = (() => {
     const tabs = model.tabs === undefined ? [] : model.tabs;
     if (!Array.isArray(patches) || !Array.isArray(tabs) || patches.length+tabs.length > 512)
       return {errors:["Use a maximum of 512 patches and tabs combined."]};
-    let totalScallops = 0, totalCuts = 0;
+    let totalScallops = 0;
     for (const [kind, list] of [["patch",patches],["tab",tabs]]) {
       const sideCounts = {top:0,right:0,bottom:0,left:0};
       for (let i=0; i<list.length; i++) {
@@ -632,9 +676,6 @@ const StampGeo = (() => {
           if (f.seam === "perforated") {
             f.cut = number(v.cut === undefined ? 2 : v.cut,label+" perforation cut length (mm)",MIN,MAX);
             f.bridge = number(v.bridge === undefined ? 1 : v.bridge,label+" bridge length (mm)",MIN,MAX);
-            f.cuts = Math.floor((f.width+EPS)/(f.cut+f.bridge));
-            if (f.cuts < 1) fail(label+" needs room for at least one cut and one bridge.");
-            totalCuts += f.cuts;
           }
         }
         const forward = v.side === "top" || v.side === "right";
@@ -646,7 +687,6 @@ const StampGeo = (() => {
       }
     }
     if (totalScallops > 5000) fail("Use a maximum of 5,000 scallops across the card.");
-    if (totalCuts > 4096) fail("Use a maximum of 4,096 perforation cuts across the card.");
     for (const edge of Object.values(edges)) {
       edge.features.sort((a,b) => a.start-b.start);
       for (let i=1; i<edge.features.length; i++) {
@@ -672,7 +712,7 @@ const StampGeo = (() => {
     };
     const start = point("top",edges.top.start);
     let pen = start, group = "", label = "", featureRef = null;
-    const cmd = ["M "+coord(start)], pieces = [], seams = [];
+    const cmd = ["M "+coord(start)], pieces = [], seams = [], features = [];
     const describe = (g,l,ref=null) => {group=g;label=l;featureRef=ref;};
     function record(p,q,c) {
       const seg = {p,q,c,group,label,ref:featureRef,box:box(p,q),id:pieces.length};
@@ -699,6 +739,7 @@ const StampGeo = (() => {
       for (const f of e.features) {
         describe(side,titles[side]+" edge"); line(P(f.start));
         describe(side,f.label,f.ref);
+        const firstCommand=cmd.length;
         if (f.kind==="patch") {
           const r=f.diameter/2, d=f.direction==="in"?f.depth:-f.depth;
           for (let i=0; i<f.count; i++) {
@@ -713,16 +754,24 @@ const StampGeo = (() => {
           line(P(t-r,-d));
           if (r>0) arc(P(t,-d+r),P(t-r,-d+r),r,r,1);
           line(P(t));
-          if (f.seam === "score") seams.push({side,type:"score",d:"M "+coord(P(s))+" L "+coord(P(t))});
-          if (f.seam === "perforated") {
-            const used=f.cuts*f.cut+(f.cuts-1)*f.bridge, margin=(f.width-used)/2, dash=[];
-            for (let j=0; j<f.cuts; j++) {
-              const a=s+margin+j*(f.cut+f.bridge);
-              dash.push("M "+coord(P(a))+" L "+coord(P(a+f.cut)));
+          if (f.seam !== "none") {
+            const seam={side,type:f.seam,d:"M "+coord(P(s))+" L "+coord(P(t))};
+            if (f.seam === "perforated") {
+              seam.cut=f.cut;
+              seam.bridge=f.bridge;
             }
-            seams.push({side,type:"perforated",d:dash.join(" ")});
+            seams.push(seam);
           }
         }
+        // Reuse the actual cut curves for picking. Only the tab's hit region closes
+        // across its base; it never becomes an additional exported cut.
+        const axis=idx%2 ? "y" : "x";
+        const a=P(f.start)[axis], b=P(f.end)[axis];
+        const ea=P(e.start)[axis], eb=P(e.end)[axis];
+        const d=["M "+coord(P(f.start)),...cmd.slice(firstCommand)].join(" ");
+        features.push({ref:f.ref,label:f.label,d:f.kind==="tab" ? d+" Z" : d,axis,
+          center:(a+b)/2,width:f.width,start:Math.min(a,b),end:Math.max(a,b),
+          edgeStart:Math.min(ea,eb),edgeEnd:Math.max(ea,eb),flank:f.kind==="tab" && f.radius<f.depth-EPS});
       }
       describe(side,titles[side]+" edge"); line(P(e.end));
       const next=(idx+1)%4, key=cornerKeys[next], r=Math.abs(corners[key]);
@@ -736,7 +785,7 @@ const StampGeo = (() => {
     // Let Z supply the straight closing edge. Curved closing edges keep their arc.
     if (cmd.length>1 && cmd[cmd.length-1].startsWith("L ") && equal(pen,start)) cmd.pop();
     cmd.push("Z");
-    return {outline:cmd.join(" "),seams,pieces};
+    return {outline:cmd.join(" "),seams,pieces,features};
   }
 
   // All validation primitives are axis-aligned lines or monotone quarter ellipses.
@@ -870,7 +919,7 @@ const StampGeo = (() => {
   function build(model) {
     const spec=validate(model);
     if (spec.errors.length) return invalid(spec.errors);
-    const {outline,seams,pieces}=trace(spec);
+    const {outline,seams,pieces,features}=trace(spec);
     const groups=new Map();
     for (const p of pieces) {
       if (!groups.has(p.group)) groups.set(p.group,[]);
@@ -909,7 +958,7 @@ const StampGeo = (() => {
       }
     }
     const b=trees.reduce((b,t)=>union(b,t.bounds),trees[0].bounds);
-    return {ok:true, errors:[], outline, seams, bounds:{x:b.x0,y:b.y0,width:b.x1-b.x0,height:b.y1-b.y0}};
+    return {ok:true, errors:[], outline, seams, features, bounds:{x:b.x0,y:b.y0,width:b.x1-b.x0,height:b.y1-b.y0}};
   }
   return Object.freeze({build});
 })();
@@ -1138,7 +1187,7 @@ const StampFeatures = (() => {
           input("tab.depth", "Extension", tab.depth, {unit: "mm", min: 0.001}) +
           input("tab.radius", "Outer corner radius", tab.radius, {unit: "mm"}) + '</div></section>' +
           '<section class="sf-section"><h3>Tab seam</h3>' + select("tab.seam", "Seam type", tab.seam, [["perforated", "Perforated"], ["score", "Solid score line"], ["none", "None"]]) +
-          (tab.seam === "perforated" ? '<div class="sf-fields">' + input("tab.cut", "Cut length", tab.cut, {unit: "mm", min: 0.001}) + input("tab.bridge", "Bridge length", tab.bridge, {unit: "mm", min: 0.001}) + '</div>' : "") + '</section>' :
+          (tab.seam === "perforated" ? '<div class="sf-fields">' + input("tab.cut", "Preview cut", tab.cut, {unit: "mm", min: 0.001}) + input("tab.bridge", "Preview skip", tab.bridge, {unit: "mm", min: 0.001}) + '</div><p class="sf-help">Exports a solid magenta line. In LightBurn, enable Perforation Mode on the magenta layer and enter the Cut and Skip lengths.</p>' : "") + '</section>' :
           '<p class="sf-empty">Add a tab to place it on a card edge.</p></section>');
     }
     function render() {
@@ -1174,6 +1223,44 @@ const StampFeatures = (() => {
     function focusControl(selector) {
       const field=selector && mount.querySelector(selector);
       if (field) field.focus({preventScroll:true});
+    }
+    function activeFeature(ref) {
+      if (!ref || !sides.includes(ref.side) || !Number.isInteger(ref.index) || ref.index < 0) return false;
+      if (ref.kind === "tab") return config.tabs[ref.index]?.side === ref.side;
+      const e = config.sides[ref.side];
+      return ref.kind === "patch" && e.enabled && ref.index < e.quantity && !e.patches[ref.index]?.disabled;
+    }
+    function selectFeature(ref) {
+      if (ref.kind === "tab") selectedTab = ref.index;
+      else {
+        selectedSide = ref.side;
+        selectedPatch = ref.index;
+        advanced = true;
+      }
+    }
+    function editFeature(ref) {
+      if (deciding || !activeFeature(ref)) return;
+      selectFeature(ref);
+      section = ref.kind === "tab" ? "tabs" : "scallops";
+      render();
+      const field = ref.kind === "tab" ? mount.querySelector('[data-number="tab.center"]')
+        : mount.querySelector('[data-number="patch.center"]') || mount.querySelector('[data-select="pick.patch"]')
+          || mount.querySelector('[data-toggle="patchPosition"]');
+      if (field) {
+        field.focus({preventScroll:true});
+        (field.closest("label") || field).scrollIntoView({block:"nearest", inline:"nearest"});
+      }
+    }
+    function moveFeature(ref, center) {
+      if (deciding || draft || !activeFeature(ref) || !Number.isFinite(center) || center < 0 || center > 100) return;
+      const tab = ref.kind === "tab";
+      const e = config.sides[ref.side];
+      const previous = tab ? config.tabs[ref.index].center : e.patches[ref.index]?.center ?? groupCenter(e,ref.index);
+      if (Math.abs(previous - center) < 1e-10) return;
+      const before = snapshot();
+      selectFeature(ref);
+      update(tab ? "tab.center" : "patch.center",center);
+      finishEdit(before,{incoming:[ref], previewRef:ref});
     }
     function feedback(message) { if (message && ui.notice) ui.notice(message); }
     function editIntent(path) {
@@ -1216,7 +1303,11 @@ const StampFeatures = (() => {
           feedback(choice==="correct" ? option.label : "Override applied. Undo is available.");
         }
         render(); announce();
-        if (choice==="edit") {
+        if (choice==="edit" && intent.previewRef) {
+          const ref=intent.previewRef;
+          if (ui.openSection) ui.openSection(ref.kind==="tab" ? "tabs" : "scallops");
+          editFeature(ref);
+        } else if (choice==="edit") {
           const preferred=focus && mount.querySelector(focus);
           if (preferred && preferred.matches('input[type=number]')) preferred.focus();
           else focusControl(section==="tabs" ? '[data-number="tab.center"]' : '[data-number="edge.center"]');
@@ -1287,8 +1378,8 @@ const StampFeatures = (() => {
       if (!best) return template;
       template.side = best.side;
       template.center = Number(best.center.toFixed(9));
-      // On a crowded card, use a smaller default width if the new seam still fits.
-      if (mmBased && best.size < template.width + 0.02 && best.size >= template.cut + template.bridge + 0.02) {
+      // Allow a smaller default tab while leaving a clearance on either side.
+      if (mmBased && best.size < template.width + 0.02 && best.size >= 0.021) {
         template.width = Math.min(template.width, Math.floor((best.size - 0.02) * 1000) / 1000);
       }
       return template;
@@ -1393,6 +1484,8 @@ const StampFeatures = (() => {
     render();
     return {
       undo,
+      editFeature,
+      moveFeature,
       reviewDraft() { if (draft && !deciding) finishEdit(draft.origin,draft.intent,draft.focus); },
       clearHistory() { lastEdit=null;draft=null;numericEdit=null;historyState(); },
       setConfig(next) {
@@ -2079,6 +2172,338 @@ const StampDecision = (() => {
 })();
 globalThis.StampDecision = StampDecision;
 
+/* Along-edge smart guides use physical card coordinates and a screen-space tolerance. */
+const StampSnap = (() => {
+  "use strict";
+  const EPS = 1e-8;
+  const capturePx = 7;
+  const releasePx = 11;
+
+  function move(geo, model, feature, requestedCenter, pxPerMm, previousGuide=null, bypass=false) {
+    const {axis, width, edgeStart, edgeEnd} = feature;
+    const half = width / 2;
+    const min = edgeStart + half, max = edgeEnd - half;
+    const clamp = value => Math.max(min, Math.min(max, value));
+    const free = clamp(requestedCenter);
+    function result(center, guide=null) {
+      const percent = 100 * (center - edgeStart) / (edgeEnd - edgeStart);
+      return {center, percent:Number(percent.toFixed(12)), guide};
+    }
+    if (bypass || !(pxPerMm > 0)) return result(free);
+    const candidates = [];
+    // A bound stops travel even with Alt. Distance for engaging magnets is measured
+    // from the pointer's requested position, so guides release beyond the card.
+    function offer(position, shift, label, key, priority) {
+      const center = position + shift;
+      if (center < min - EPS || center > max + EPS) return;
+      const distance = Math.abs(requestedCenter - center) * pxPerMm;
+      const locked = Boolean(previousGuide && previousGuide.key === key);
+      if (distance <= (locked ? releasePx : capturePx)) {
+        candidates.push({center:clamp(center), distance, priority, locked,
+          guide:{axis, position, label, key}});
+      }
+    }
+    const cardMid = (axis === "x" ? model.width : model.height) / 2;
+    const straightMid = (edgeStart + edgeEnd) / 2;
+    offer(cardMid, 0, "Card center", "card", 0);
+    if (Math.abs(straightMid - cardMid) > EPS)
+      offer(straightMid, 0, "Straight edge center", "straight", 2);
+    offer(edgeStart, half, "Straight edge start", "start", 4);
+    offer(edgeEnd, -half, "Straight edge end", "end", 4);
+
+    const sameSide = [];
+    for (const other of geo.features) {
+      if (other.axis !== axis || (other.ref.side === feature.ref.side &&
+          other.ref.kind === feature.ref.kind && other.ref.index === feature.ref.index)) continue;
+      const key = other.ref.kind + "-" + other.ref.side + "-" + other.ref.index;
+      if (other.ref.side === feature.ref.side) {
+        sameSide.push(other);
+        // Opposing ends of two tabs with straight flanks would retrace a cut.
+        if (!(feature.flank && other.flank)) {
+          offer(other.start, -half, other.label + " edge", key + "-before", 2);
+          offer(other.end, half, other.label + " edge", key + "-after", 2);
+        }
+      } else {
+        offer(other.center, 0, other.label + " center", key + "-center", 1);
+        // Align either end of the moving feature to either end on the far side.
+        offer(other.start, half, other.label + " edge", key + "-starts", 3);
+        offer(other.end, -half, other.label + " edge", key + "-ends", 3);
+        offer(other.start, -half, other.label + " edge", key + "-before", 4);
+        offer(other.end, half, other.label + " edge", key + "-after", 4);
+      }
+    }
+    if (sameSide.length) {
+      sameSide.sort((a,b) => a.start - b.start);
+      let start = edgeStart;
+      function gap(end, key) {
+        if (end - start >= width - EPS)
+          offer((start + end) / 2, 0, "Gap center", "gap-" + key, 2);
+      }
+      for (const other of sameSide) {
+        gap(other.start, other.ref.kind + other.ref.index);
+        start = other.end;
+      }
+      gap(edgeEnd, "last");
+    }
+    candidates.sort((a,b) => Number(b.locked) - Number(a.locked) || a.distance - b.distance || a.priority - b.priority);
+    for (const candidate of candidates) {
+      const lo = candidate.center - half, hi = candidate.center + half;
+      const blocked = sameSide.some(other => {
+        const shared = Math.min(hi, other.end) - Math.max(lo, other.start);
+        return shared > EPS || (shared >= -EPS && feature.flank && other.flank);
+      });
+      if (!blocked) return result(candidate.center, candidate.guide);
+    }
+    return result(free);
+  }
+
+  return Object.freeze({move});
+})();
+
+/* Preview-only feature picking and drag feedback. The editor owns all model changes. */
+const StampCanvasEdit = (() => {
+  "use strict";
+  const ns = "http://www.w3.org/2000/svg";
+  function svg(tag, attrs) {
+    const node = document.createElementNS(ns, tag);
+    for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, value);
+    return node;
+  }
+
+  function attach({drawing, world, stage, getScale, getSnapping = () => true, onEdit, onMove, resumePan}) {
+    const hits = svg("g", {class: "sp-feature-hits", role: "group", "aria-label": "Card features"});
+    const feedback = svg("g", {class: "sp-drag-feedback", "aria-hidden": "true"});
+    world.append(hits, feedback);
+    const hint = document.createElement("div");
+    hint.className = "sp-drag-hint";
+    hint.hidden = true;
+    stage.appendChild(hint);
+    const nodes = new Map();
+    let geo, model, selected, drag, lastTap, lastEdit, ghost, guideLine;
+
+    const key = ref => [ref.kind, ref.side, ref.index].join("-");
+    function select(id) {
+      for (const choice of [selected, id]) {
+        const item = nodes.get(choice);
+        if (!item) continue;
+        item.group.classList.toggle("sp-selected", choice === id);
+        item.hit.setAttribute("aria-pressed", String(choice === id));
+      }
+      selected = id;
+    }
+
+    function update(nextGeo, nextModel) {
+      end();
+      if (geo && nextGeo?.features?.length !== geo.features?.length) selected = null;
+      geo = nextGeo;
+      model = nextModel;
+      nodes.clear();
+      hits.textContent = "";
+      if (!geo || !geo.ok || !geo.features) { selected = null; return; }
+      const fragment = document.createDocumentFragment();
+      for (const feature of geo.features) {
+        const ref = feature.ref;
+        const id = key(ref);
+        const group = svg("g", {class: "sp-feature"});
+        const highlight = svg("path", {class: "sp-feature-highlight", d: feature.d,
+          "vector-effect": "non-scaling-stroke", "aria-hidden": "true"});
+        const hit = svg("path", {class: "sp-feature-hit", d: feature.d, "vector-effect": "non-scaling-stroke",
+          "data-kind": ref.kind, "data-side": ref.side, "data-index": ref.index, role: "button",
+          tabindex: "0", "aria-pressed": "false", "aria-label": feature.label + ". Press Enter to edit."});
+        const title = svg("title", {});
+        title.textContent = feature.label + " · Double-click to edit, drag to move. Hold Alt for free placement.";
+        hit.appendChild(title);
+        group.append(highlight, hit);
+        fragment.appendChild(group);
+        nodes.set(id, {feature, group, hit});
+      }
+      hits.appendChild(fragment);
+      select(nodes.has(selected) ? selected : null);
+    }
+
+    function picked(element) {
+      const hit = element.closest && element.closest(".sp-feature-hit");
+      return hit && hits.contains(hit) ? nodes.get(key(hit.dataset)) : null;
+    }
+
+    function edit(item) {
+      select(key(item.feature.ref));
+      onEdit(item.feature.ref);
+    }
+
+    function worldAxis(point, axis) {
+      const matrix = world.getScreenCTM();
+      if (!matrix) return NaN;
+      const p = drawing.createSVGPoint();
+      p.x = point.clientX; p.y = point.clientY;
+      return p.matrixTransform(matrix.inverse())[axis];
+    }
+
+    function end() {
+      const previous = drag;
+      if (!previous) return;
+      drag = null;
+      if (previous.hit.hasPointerCapture(previous.id)) previous.hit.releasePointerCapture(previous.id);
+      feedback.textContent = "";
+      ghost = guideLine = null;
+      hint.hidden = true;
+      stage.classList.remove("sp-moving-feature");
+      return previous;
+    }
+
+    function down(event) {
+      // Give two-finger gestures back to the camera, even when they start on a tab.
+      if (event.pointerType === "touch" && !event.isPrimary) {
+        if (drag && drag.touch) {
+          const previous = end();
+          lastTap = null;
+          if (resumePan) resumePan({pointerId: previous.id, pointerType: "touch", button: 0,
+            clientX: previous.last.clientX, clientY: previous.last.clientY});
+        }
+        return;
+      }
+      const item = picked(event.target);
+      if (drag || !item || event.button !== 0) return;
+      const f = item.feature;
+      const start = worldAxis(event, f.axis);
+      if (!Number.isFinite(start)) return;
+      event.stopPropagation();
+      select(key(f.ref));
+      item.hit.focus({preventScroll: true});
+      drag = {id: event.pointerId, touch: event.pointerType === "touch", feature: f, hit: item.hit,
+        start, downX: event.clientX, downY: event.clientY, last: event, moving: false, result: null};
+      item.hit.setPointerCapture(event.pointerId);
+    }
+
+    function showGuide(guide, scale) {
+      if (!guide) {
+        if (guideLine) guideLine.remove();
+        guideLine = null;
+        return;
+      }
+      if (!guideLine) {
+        guideLine = svg("line", {class: "sp-snap-guide", "vector-effect": "non-scaling-stroke"});
+        feedback.insertBefore(guideLine, ghost);
+      }
+      const b = geo.bounds, pad = 7 / scale, p = guide.position;
+      const coords = guide.axis === "x"
+        ? [p, b.y - pad, p, b.y + b.height + pad]
+        : [b.x - pad, p, b.x + b.width + pad, p];
+      ["x1", "y1", "x2", "y2"].forEach((name, i) => guideLine.setAttribute(name, coords[i]));
+    }
+
+    function drawDrag(event, bypass) {
+      drag.last = event;
+      const f = drag.feature;
+      const point = worldAxis(event, f.axis), scale = getScale();
+      if (!Number.isFinite(point) || !(scale > 0)) return;
+      if (!drag.moving) {
+        const travel = f.axis === "x" ? event.clientX - drag.downX : event.clientY - drag.downY;
+        if (Math.abs(travel) < (drag.touch ? 7 : 4)) return;
+        drag.moving = true;
+        lastTap = null;
+        stage.classList.add("sp-moving-feature");
+        ghost = svg("path", {class: "sp-feature-ghost", d: f.d, "vector-effect": "non-scaling-stroke"});
+        feedback.appendChild(ghost);
+      }
+      const requested = f.center + (point - drag.start);
+      const result = StampSnap.move(geo, model, f, requested, scale, drag.result?.guide, bypass || !getSnapping());
+      drag.result = result;
+      const delta = result.center - f.center;
+      ghost.setAttribute("transform", "translate(" + (f.axis === "x" ? delta : 0) + " " + (f.axis === "y" ? delta : 0) + ")");
+      showGuide(result.guide, scale);
+      hint.textContent = Number(result.percent.toFixed(2)) + "%" + (result.guide ? " · " + result.guide.label : "");
+      hint.hidden = false;
+      const rect = stage.getBoundingClientRect();
+      const left = Math.max(4, Math.min(rect.width - hint.offsetWidth - 4, event.clientX - rect.left + 13));
+      const y = event.clientY - rect.top;
+      const top = y >= hint.offsetHeight + 15 ? y - hint.offsetHeight - 10 : Math.min(y + 15, rect.height - hint.offsetHeight - 4);
+      hint.style.transform = "translate(" + Math.round(left) + "px," + Math.round(Math.max(4, top)) + "px)";
+    }
+
+    function move(event) {
+      if (!drag || drag.id !== event.pointerId) return;
+      event.stopPropagation();
+      drawDrag(event, event.altKey);
+    }
+
+    function up(event) {
+      if (!drag || drag.id !== event.pointerId) return;
+      event.stopPropagation();
+      drawDrag(event, event.altKey);
+      const previous = end();
+      const f = previous.feature;
+      if (previous.moving) {
+        // The modal or undo history sees just the final placement.
+        if (previous.result && Math.abs(previous.result.center - f.center) > 1e-8)
+          onMove(f.ref, previous.result.percent);
+      } else if (previous.touch) {
+        const id = key(f.ref), now = performance.now();
+        if (lastTap && lastTap.id === id && now - lastTap.time < 420 &&
+            Math.hypot(event.clientX - lastTap.x, event.clientY - lastTap.y) < 18) {
+          lastTap = null;
+          lastEdit = {id, time: now};
+          edit(nodes.get(id));
+        } else lastTap = {id, time: now, x: event.clientX, y: event.clientY};
+      }
+    }
+
+    function doubleClick(event) {
+      const item = picked(event.target);
+      if (!item) return;
+      event.stopPropagation();
+      event.preventDefault();
+      // Some touch browsers follow double-tap with a synthesized dblclick.
+      if (lastEdit && lastEdit.id === key(item.feature.ref) && performance.now() - lastEdit.time < 500) return;
+      edit(item);
+    }
+
+    function keyEdit(event) {
+      const item = picked(event.target);
+      if (!item || drag || (event.key !== "Enter" && event.key !== " ")) return;
+      event.preventDefault();
+      event.stopPropagation();
+      edit(item);
+    }
+
+    function keyboard(event) {
+      if (!drag) return;
+      if (event.key === "Escape" && event.type === "keydown") {
+        event.preventDefault();
+        event.stopPropagation();
+        end();
+      } else if (event.key === "Alt" && drag.moving) {
+        event.preventDefault();
+        drawDrag(drag.last, event.type === "keydown");
+      }
+    }
+
+    function cancel(event) {
+      if (drag && drag.id === event.pointerId) end();
+    }
+    // Capture on the drawing so the background pan code still receives all unhandled gestures.
+    drawing.addEventListener("pointerdown", down, true);
+    hits.addEventListener("pointermove", move);
+    hits.addEventListener("pointerup", up);
+    hits.addEventListener("pointercancel", cancel);
+    hits.addEventListener("lostpointercapture", cancel);
+    hits.addEventListener("dblclick", doubleClick);
+    hits.addEventListener("keydown", keyEdit);
+    window.addEventListener("keydown", keyboard, true);
+    window.addEventListener("keyup", keyboard, true);
+    window.addEventListener("blur", end);
+    return {update, destroy() {
+      end();
+      drawing.removeEventListener("pointerdown", down, true);
+      window.removeEventListener("keydown", keyboard, true);
+      window.removeEventListener("keyup", keyboard, true);
+      window.removeEventListener("blur", end);
+      hits.remove(); feedback.remove(); hint.remove();
+    }};
+  }
+  return {attach};
+})();
+
 /* The camera uses screen pixels; the exported geometry always stays in millimetres. */
 (() => {
   'use strict';
@@ -2117,6 +2542,7 @@ globalThis.StampDecision = StampDecision;
   const icons = {
     grid: '<rect x="3" y="3" width="14" height="14" rx="2"/><path d="M8 3v14m4-14v14M3 8h14M3 12h14"/>',
     dimensions: '<path d="M3 5v10m14-10v10M3 10h14m-11-3-3 3 3 3m8-6 3 3-3 3"/>',
+    snap: '<path d="M4 4v6a6 6 0 0 0 12 0V4h-3v6a3 3 0 0 1-6 0V4zM4 7h3m6 0h3"/>',
     minus: '<path d="M4.5 10h11"/>',
     plus: '<path d="M4.5 10h11M10 4.5v11"/>',
     fit: '<path d="M3 7V3h4m6 0h4v4m0 6v4h-4m-6 0H3v-4"/>'
@@ -2126,7 +2552,7 @@ globalThis.StampDecision = StampDecision;
     return '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + icons[name] + '</svg>';
   }
 
-  function create(mount) {
+  function create(mount, {onEdit, onMove}) {
     const id = 'stamp-preview-' + (++instance);
     const holder = document.createElement('div');
     holder.className = 'sp-preview';
@@ -2135,8 +2561,8 @@ globalThis.StampDecision = StampDecision;
         <div class="sp-unit" title="Rulers in millimetres">mm</div>
         <svg class="sp-top-rule" aria-hidden="true"></svg>
         <svg class="sp-left-rule" aria-hidden="true"></svg>
-        <div class="sp-stage" tabindex="0" role="region" aria-label="Card drawing. Drag to pan, scroll to zoom. Use plus and minus to zoom, arrow keys to pan, or Home to fit.">
-          <svg class="sp-drawing" role="img" aria-label="Live card outline with dimensions">
+        <div class="sp-stage" tabindex="0" role="region" aria-label="Card drawing. Double-click a feature to edit. Drag a feature to move it, or drag the background to pan. Hold Alt to move freely. Scroll or use plus and minus to zoom. Home fits the drawing.">
+          <svg class="sp-drawing" role="group" aria-label="Live card outline with dimensions">
             <defs>
               <pattern id="${id}-minor" patternUnits="userSpaceOnUse"><path class="sp-minor-grid"/></pattern>
               <pattern id="${id}-major" patternUnits="userSpaceOnUse"><path class="sp-major-grid"/></pattern>
@@ -2154,9 +2580,10 @@ globalThis.StampDecision = StampDecision;
             <g class="sp-dimensions" aria-hidden="true"></g>
           </svg>
         </div>
-        <div class="sp-layers" role="group" aria-label="Drawing overlays">
+        <div class="sp-layers" role="group" aria-label="Drawing options">
           <button type="button" data-tool="grid" aria-pressed="true" title="Toggle millimetre grid">${icon('grid')}<span>Grid</span></button>
           <button type="button" data-tool="dimensions" aria-pressed="true" title="Toggle body dimensions">${icon('dimensions')}<span>Dimensions</span></button>
+          <button type="button" data-tool="snap" aria-pressed="true" aria-label="Snap features to guides" title="Snap features to guides (hold Alt to bypass)">${icon('snap')}<span>Snap</span></button>
         </div>
         <div class="sp-view-tools" role="group" aria-label="Drawing view">
           <button type="button" data-tool="minus" title="Zoom out" aria-label="Zoom out">${icon('minus')}</button>
@@ -2181,6 +2608,7 @@ globalThis.StampDecision = StampDecision;
     const board = find('.sp-board');
     const stage = find('.sp-stage');
     const drawing = find('.sp-drawing');
+    const world = find('.sp-world');
     const outline = find('.sp-outline');
     const seams = find('.sp-seams');
     const dimensions = find('.sp-dimensions');
@@ -2191,6 +2619,8 @@ globalThis.StampDecision = StampDecision;
     const notice = find('.sp-invalid');
     const controls = Object.fromEntries(Array.from(holder.querySelectorAll('[data-tool]'), el => [el.dataset.tool, el]));
     const camera = {x: 0, y: 0, scale: 1, auto: true};
+    let snapping = true;
+    const canvas = StampCanvasEdit.attach({drawing, world, stage, getScale: () => camera.scale, getSnapping: () => snapping, onEdit, onMove, resumePan: startPan});
     const visibility = {grid: true, dimensions: true};
     const pointers = new Map();
     let geometry = null;
@@ -2198,6 +2628,7 @@ globalThis.StampDecision = StampDecision;
     let fitScale = 1;
     let pending = 0;
     let destroyed = false;
+    let seamScale = 0;
 
     function queueDraw() {
       if (!pending && !destroyed) pending = requestAnimationFrame(paint);
@@ -2292,7 +2723,16 @@ globalThis.StampDecision = StampDecision;
       setPattern(major, interval * s, originX, originY);
       paintRule(topRule, width, originX, s, interval, true);
       paintRule(leftRule, height, originY, s, interval, false);
-      set(find('.sp-world'), {transform: 'translate(' + originX + ' ' + originY + ') scale(' + s + ')'});
+      set(world, {transform: 'translate(' + originX + ' ' + originY + ') scale(' + s + ')'});
+      if (seamScale !== s) {
+        seamScale = s;
+        // Scale only the pen. The Cut and Skip pattern stays in material millimetres.
+        seams.style.setProperty('--sp-seam-pen', String(1.75 / s));
+        for (const path of seams.querySelectorAll('.sp-perf')) {
+          const cut = Number(path.dataset.cut), skip = Number(path.dataset.skip);
+          path.setAttribute('stroke-dasharray', (cut + skip) * s < 1 ? 'none' : cut + ' ' + skip);
+        }
+      }
       find('.sp-grids').style.display = visibility.grid ? '' : 'none';
 
       const dimensionFragment = document.createDocumentFragment();
@@ -2324,6 +2764,7 @@ globalThis.StampDecision = StampDecision;
     }
 
     function update(geo, model) {
+      canvas.update(geo, model);
       if (!geo || !geo.ok) {
         setError((geo && geo.errors || ['Check the card parameters.']).join(' '));
         return;
@@ -2336,9 +2777,13 @@ globalThis.StampDecision = StampDecision;
       const types = new Set();
       for (const entry of geo.seams) {
         types.add(entry.type);
-        fragment.appendChild(svgNode('path', {d: entry.d, 'vector-effect': 'non-scaling-stroke', class:entry.type === 'score' ? 'sp-score' : 'sp-perf'}));
+        const style = entry.type === 'score'
+          ? {class: 'sp-score', 'vector-effect': 'non-scaling-stroke'}
+          : {class: 'sp-perf', 'data-cut': entry.cut, 'data-skip': entry.bridge};
+        fragment.appendChild(svgNode('path', {d: entry.d, ...style}));
       }
       replaceContent(seams, fragment);
+      seamScale = 0;
       find('.sp-perf-key').hidden = !types.has('perforated');
       find('.sp-score-key').hidden = !types.has('score');
       find('.sp-extent').textContent = 'Extent ' + number(geo.bounds.width) + ' × ' + number(geo.bounds.height) + ' mm';
@@ -2368,13 +2813,14 @@ globalThis.StampDecision = StampDecision;
       return {x:event.clientX - rect.left, y:event.clientY - rect.top};
     }
 
-    stage.addEventListener('pointerdown', event => {
+    function startPan(event) {
       if (event.pointerType === 'mouse' && event.button !== 0) return;
       stage.focus({preventScroll:true});
       stage.setPointerCapture(event.pointerId);
       pointers.set(event.pointerId, point(event));
       stage.classList.add('sp-dragging');
-    });
+    }
+    stage.addEventListener('pointerdown', startPan);
 
     stage.addEventListener('pointermove', event => {
       const old = pointers.get(event.pointerId);
@@ -2400,7 +2846,9 @@ globalThis.StampDecision = StampDecision;
     }
     stage.addEventListener('pointerup', release);
     stage.addEventListener('pointercancel', release);
-    stage.addEventListener('lostpointercapture', release);
+    stage.addEventListener('lostpointercapture', event => {
+      if (event.target === stage) release(event);
+    });
     stage.addEventListener('dblclick', fit);
     stage.addEventListener('wheel', event => {
       event.preventDefault();
@@ -2429,6 +2877,10 @@ globalThis.StampDecision = StampDecision;
         queueDraw();
       });
     }
+    controls.snap.addEventListener('click', () => {
+      snapping = !snapping;
+      controls.snap.setAttribute('aria-pressed', String(snapping));
+    });
     controls.minus.addEventListener('click', () => zoom(.8));
     controls.plus.addEventListener('click', () => zoom(1.25));
     controls.fit.addEventListener('click', fit);
@@ -2441,6 +2893,7 @@ globalThis.StampDecision = StampDecision;
       update, fit, setError,
       destroy() {
         destroyed = true;
+        canvas.destroy();
         if (observer) observer.disconnect();
         else window.removeEventListener('resize', queueDraw);
         if (pending) cancelAnimationFrame(pending);
@@ -2479,6 +2932,7 @@ const StampIO = (() => {
     }
     path("cut-outline", "#000000", geo.outline);
     if (!outlineOnly) {
+      // LightBurn assigns operations by stroke color and applies the perforation along the full seam.
       geo.seams.forEach((seam, i) => {
         const score = seam.type === "score";
         path((score ? "score-" : "perforation-") + (i + 1), score ? "#0000ff" : "#ff00ff", seam.d);
@@ -2642,12 +3096,18 @@ const StampIO = (() => {
   } catch (_) { /* File URLs may have no browser storage. */ }
   let activeSection = 'card', lastOutput, saveTimer, toastTimer;
   let promptAction = null;
-  const preview = StampPreview.create($('viewport'));
+  const preview = StampPreview.create($('viewport'), {
+    onEdit(ref) {
+      setSection(ref.kind === 'tab' ? 'tabs' : 'scallops');
+      features.editFeature(ref);
+    },
+    onMove(ref, percent) { features.moveFeature(ref, percent); }
+  });
   const features = StampFeatures.create($('features'),model.features, changed => {
     model.features = changed;
     refresh();
   }, () => model, {
-    notice,
+    notice, openSection: setSection,
     history(state) {
       $('feature-tools').hidden=!state.undo;
       $('undo-feature').textContent=state.label;
@@ -2704,7 +3164,12 @@ const StampIO = (() => {
         const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
         svg.setAttribute('viewBox',box);svg.setAttribute('aria-hidden','true');
         const path=document.createElementNS(ns,'path');path.setAttribute('d',geo.outline);path.setAttribute('stroke-width',Math.max(b.width,b.height)*0.033);path.setAttribute('stroke-linejoin','round');svg.append(path);
-        for(const seam of geo.seams){const s=path.cloneNode(false);s.setAttribute('d',seam.d);svg.append(s);}
+        for (const seam of geo.seams) {
+          const s = path.cloneNode(false);
+          s.setAttribute('d', seam.d);
+          if (seam.type === 'perforated') s.setAttribute('stroke-dasharray', seam.cut + ' ' + seam.bridge);
+          svg.append(s);
+        }
         button.append(svg);
       }
       const label=document.createElement('span');label.textContent=preset.name;button.append(label);$('preset-list').append(button);
@@ -2820,9 +3285,10 @@ const StampIO = (() => {
     '<p><strong>Design the card.</strong> Set the body size in millimetres. Link the corners for one radius, or unlink them to mix square, rounded and inward-scooped corners.</p>'+
     '<p><strong>Place the features.</strong> Each side can have several scallop patches. Set one scallop per patch to place a single notch independently. Positions run left to right on horizontal edges and top to bottom on vertical edges, measured along the straight span between corners. Tabs share that span. Use the arrow beside Add tab to choose an edge directly.</p>'+
     '<p><strong>Copy features across edges.</strong> Open Scallops or Tabs, select the source, then choose Copy to edges. Copy to the opposite edge, all other edges, or a selected set. Positions use the same percentage of each straight edge. Scallop widths and tab sizes stay in millimetres.</p>'+
+    '<p><strong>Edit in the drawing.</strong> Double-click a tab or scallop patch to open its settings. Drag it along its edge to align it with the card center or features on either parallel edge. A guide marks the alignment. Hold Alt to move freely or press Escape to cancel a drag. Drag the background to pan.</p>'+
     '<p><strong>Resolve an overlap.</strong> Fit in gap keeps the features and tries the midpoint first when the requested position is occupied. Override removes the listed patches or tabs. Cancel returns to the previous design. A removed patch can also be re-enabled in Individual patch settings.</p>'+
     '<p><strong>Offset the perimeter.</strong> Select the black closed outline. In LightBurn use Tools → Offset Shapes for a margin or Kerf Offset on the outline’s Line layer. In Illustrator use Object → Path → Offset Path. A round join is a good starting point for scallops. Large offsets can close small notches or consume narrow tabs.</p>'+
-    '<p><strong>Set up the seam.</strong> Magenta perforations contain physical gaps. Blue score lines are continuous. Assign the appropriate operation to each color and apply kerf compensation only to the perimeter.</p>'+
+    '<p><strong>Set up perforations in LightBurn.</strong> The black path is the perimeter. Each tear-off seam exports as one continuous magenta line. Set the magenta layer to Line, enable Perforation Mode, and enter the Cut and Skip lengths shown in the tab preview. LightBurn applies one pair of lengths to the entire layer. Optional score lines use blue.</p>'+
     '<p><strong>Resume editing.</strong> Open an SVG exported by Stampform to restore its original settings. The export menu also offers an outline-only SVG.</p>', 'Done'));
   $('export').addEventListener('click',()=>exportFile(false));
   $('export-options').addEventListener('click',()=>menu($('export-menu').hidden));
