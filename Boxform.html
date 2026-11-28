@@ -1,0 +1,1336 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Boxform · Tuck-end carton designer</title>
+  <style>:root {
+  --ink: #20352b;
+  --muted: #617069;
+  --line: #dbe2d9;
+  --green: #245b43;
+  --workspace: #f1f4ee;
+  --paper: #fff;
+  --mono: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+  --sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-family: var(--sans);
+  color: var(--ink);
+  background: var(--workspace);
+  font-synthesis: none;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-width: 280px; }
+[hidden] { display: none !important; }
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid #4e855a; outline-offset: 2px; }
+.bf-icons { width: 0; height: 0; position: absolute; pointer-events: none; }
+.bf-icon { display: block; width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+.bf-bar {
+  height: 67px; display: flex; align-items: center; justify-content: space-between;
+  padding: 0 25px; background: #fcfdf9; border-bottom: 1px solid var(--line);
+}
+.bf-identity, .bf-actions, .bf-btn, .bf-panel-head, .bf-panel-head > div, .bf-live,
+.bf-tabs, .bf-tabs button, .bf-units, .bf-segment, .bf-segment button,
+.bf-toggle, .bf-dialog-head, .bf-dialog-foot { display: flex; align-items: center; }
+.bf-identity { min-width: 0; gap: 10px; }
+.bf-mark { width: 35px; height: 35px; flex: none; }
+.bf-identity h1 { font-size: 23px; letter-spacing: -.85px; line-height: 1; margin: 0; font-weight: 700; }
+.bf-caption { border-left: 1px solid #cfd9cb; padding-left: 17px; margin-left: 7px; font-size: 13px; color: #58685e; }
+.bf-actions { gap: 9px; }
+.bf-btn, .bf-icon-btn, .bf-fit-btn {
+  border: 1px solid #cdd7cc; color: var(--ink); background: #fff; border-radius: 7px;
+  font-weight: 600; justify-content: center;
+}
+.bf-btn { height: 37px; padding: 0 13px; gap: 7px; font-size: 13px; }
+.bf-btn .bf-icon { width: 16px; height: 16px; }
+.bf-btn:hover, .bf-fit-btn:hover, .bf-icon-btn:hover { background: #f1f5ed; border-color: #a7b8a4; }
+.bf-quiet { background: transparent; border-color: transparent; color: #495d50; }
+.bf-primary { color: white; background: var(--green); border-color: var(--green); }
+.bf-primary:hover { color: white; background: #174630; border-color: #174630; }
+.bf-btn:disabled, .bf-fit-btn:disabled { opacity: .45; }
+.bf-workspace {
+  height: calc(100vh - 67px); height: calc(100dvh - 67px); min-height: 420px;
+  padding: 17px 20px 20px; display: grid; gap: 16px; grid-template-columns: 348px minmax(0,1fr);
+}
+.bf-card { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; border: 1px solid #d5dfd2; border-radius: 11px; background: white; box-shadow: 0 2px 5px rgba(38,60,43,.035); }
+.bf-panel-head { min-height: 53px; flex: none; padding: 0 18px; justify-content: space-between; gap: 10px; }
+.bf-panel-head > div { gap: 9px; }
+.bf-panel-head h2 { margin: 0; font-size: 16px; line-height: 1.3; letter-spacing: -.35px; font-weight: 650; white-space: nowrap; }
+.bf-panel-head .bf-icon { color: #58735d; }
+.bf-inspector .bf-panel-head { min-height: 51px; }
+.bf-tabs { padding: 3px; gap: 3px; margin: 0 16px 7px; background: #eef2eb; border: 1px solid #e5eae2; border-radius: 7px; }
+.bf-tabs button, .bf-segment button { justify-content: center; border: 1px solid transparent; border-radius: 5px; color: #58695d; background: none; }
+.bf-tabs button { flex: 1; height: 28px; gap: 7px; font-size: 12px; font-weight: 600; }
+.bf-tabs button .bf-icon { width: 15px; height: 15px; }
+.bf-tabs button[aria-pressed="true"], .bf-small button[aria-pressed="true"] { background: #fff; color: #29523a; border-color: #d5e0d2; box-shadow: 0 1px 2px #293f2f12; }
+.bf-tabs button[aria-pressed="false"]:hover, .bf-segment button:hover { color: #284a32; background: #e3eadd; }
+.bf-scroll { min-height: 0; flex: 1; padding: 0 17px 9px; overflow-y: auto; overscroll-behavior: contain; scrollbar-color: #c8d3c5 transparent; scrollbar-width: thin; }
+.bf-units { min-height: 45px; justify-content: space-between; font-size: 12px; font-weight: 550; }
+.bf-small { padding: 2px; border: 1px solid #e5eae2; border-radius: 6px; background: #f3f5f0; }
+.bf-small button { min-width: 34px; height: 23px; padding: 0 5px; font-size: 11px; font-weight: 600; }
+.bf-section { padding: 14px 0 16px; border-top: 1px solid var(--line); }
+.bf-section h3 { margin: 0 0 11px; font-size: 13px; font-weight: 650; letter-spacing: -.1px; }
+.bf-pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 11px 10px; }
+.bf-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: 11.5px; line-height: 1.3; color: #485c4d; }
+.bf-entry { display: flex; align-items: center; min-width: 0; border: 1px solid #ced8cc; border-radius: 5px; background: white; overflow: hidden; }
+.bf-entry input { width: 100%; min-width: 0; height: 32px; padding: 0 0 0 9px; border: 0; outline: none; background: transparent; color: var(--ink); font-family: var(--mono); font-size: 12px; font-variant-numeric: tabular-nums; -moz-appearance: textfield; appearance: textfield; }
+.bf-entry input::-webkit-inner-spin-button, .bf-entry input::-webkit-outer-spin-button { appearance: none; margin: 0; }
+.bf-entry input:focus-visible { outline: none; }
+.bf-entry:focus-within { border-color: #5a9060; box-shadow: 0 0 0 2px #548b5a20; }
+.bf-entry > span { padding: 0 8px 0 5px; color: #6b796b; white-space: nowrap; font-size: 10.5px; }
+.bf-entry:has(input:disabled), .bf-entry:has(input:read-only) { background: #f1f4ef; }
+.bf-entry input:disabled, .bf-entry input:read-only { color: #728070; }
+.bf-field select { width:100%; min-width: 0; height: 34px; border: 1px solid #ced8cc; padding: 0 5px 0 7px; border-radius: 5px; background: #fff; color: var(--ink); font-size:12px; }
+.bf-dimension-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.03fr); align-items: center; gap: 12px; }
+.bf-dimension-inputs { display: flex; flex-direction: column; gap: 9px; }
+.bf-dimension-inputs .bf-field { flex-direction: row; align-items: center; justify-content: space-between; gap: 4px; }
+.bf-dimension-inputs .bf-entry { width: 80px; }
+.bf-box-diagram { width: 100%; max-height: 136px; display: block; }
+.bf-space { margin-top: 12px; }
+.bf-text-btn { display: inline-block; background: none; border: 0; color: var(--green); padding: 4px 0; margin-top: 4px; font-size: 11.5px; text-decoration: underline; text-underline-offset: 2px; }
+.bf-arrange { gap: 8px; }
+.bf-arrange button { min-height: 33px; flex: 1; gap: 6px; border-color: #d3dccf; font-size: 12px; }
+.bf-arrange button .bf-icon { width: 15px; height: 15px; }
+.bf-arrange button[aria-pressed="true"] { color: #24573a; background: #eaf3e5; border-color: #9ab892; }
+.bf-toggle { gap: 8px; position: relative; cursor: pointer; font-size: 12px; min-height: 25px; }
+.bf-toggle > span:first-child { flex: 1; }
+.bf-toggle input { position: absolute; opacity: 0; width: 1px; height: 1px; right: 12px; }
+.bf-track { display: block; flex: none; width: 31px; height: 18px; border-radius: 12px; background: #bac6b8; padding: 3px; }
+.bf-track::after { display: block; content: ''; background: #fff; border-radius: 50%; width: 12px; height: 12px; box-shadow: 0 1px 2px #0a1c1120; }
+.bf-toggle input:checked + .bf-track { background: var(--green); }
+.bf-toggle input:checked + .bf-track::after { transform: translateX(13px); }
+.bf-toggle input:focus-visible + .bf-track { outline: 2px solid #67926d; outline-offset: 2px; }
+.bf-note { font-size: 11px; line-height: 1.55; color: var(--muted); margin: 6px 0 0; }
+.bf-issues { margin: 0 13px 13px; padding: 10px 12px; max-height: 28%; overflow: auto; line-height: 1.45; color: #7d4915; border: 1px solid #e9c89b; background: #fff6e8; border-radius: 6px; font-size:12px; }
+.bf-issues ul { padding-left: 15px; margin: 3px 0; }
+.bf-preview > .bf-panel-head { border-bottom:1px solid var(--line); }
+.bf-live { gap: 6px; color: #557153; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.bf-live i { width: 7px; height: 7px; border-radius: 50%; background: #508650; }
+.bf-live.hold, .bf-live.warn, .bf-live.error { color: #97652a; }
+.bf-live.hold i, .bf-live.warn i, .bf-live.error i { background:#bd8d43; }
+.capacity-tools { justify-content: flex-end; flex-wrap: wrap; }
+#capacity { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.bf-fit-btn { min-height: 31px; padding: 0 9px; font-size: 11.5px; }
+.bf-fit-btn[aria-pressed="true"] { color:#285638; border-color:#a2ba9a; background:#edf4e8; }
+.capacity-tools .bf-live { border-left: 1px solid var(--line); padding-left: 11px; }
+#viewport { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.bf-dialog { width: min(440px,calc(100% - 24px)); max-height: 82vh; padding: 0; color: var(--ink); border: 1px solid #cbd7c7; border-radius: 12px; box-shadow: 0 10px 65px #1b3d2840; }
+.bf-dialog::backdrop { background:#17281e6e; }
+.bf-dialog-head, .bf-dialog-foot { padding: 13px 18px; justify-content: space-between; border-bottom: 1px solid var(--line); }
+.bf-dialog-head h2 { font-size: 17px; margin: 0; }
+.bf-icon-btn { width: 29px; height: 29px; padding: 5px; }
+.bf-dialog-body { padding: 6px 18px; font-size: 13px; line-height: 1.5; }
+.bf-dialog-body h3 { margin: 12px 0 4px; font-size: 13px; }
+.bf-dialog-body p { margin: 0 0 12px; color: #546356; }
+.bf-dialog-foot { border-top: 1px solid var(--line); border-bottom: 0; justify-content: flex-end; }
+.bf-toast { position: fixed; bottom: 21px; left: 50%; transform: translateX(-50%); background: #253c2d; color: white; border-radius: 7px; padding: 9px 16px; font-size: 12px; z-index: 20; }
+#print-output { display: none; }
+@media (min-width:1450px) { .bf-workspace { grid-template-columns: 370px minmax(0,1fr); } }
+@media (max-width:1020px) {
+  .bf-workspace { grid-template-columns: 306px minmax(0,1fr); padding: 12px; gap: 12px; }
+  .bf-panel-head { padding: 0 14px; }
+  .bf-scroll { padding-left:14px; padding-right:14px; }
+  .bf-tabs { margin-left:13px; margin-right:13px; }
+  .bf-dimension-grid { grid-template-columns: 1.1fr 1fr; gap:8px; }
+  .bf-dimension-inputs .bf-entry { width: 68px; }
+}
+@media (max-width:800px) and (min-width:701px) { .capacity-tools .bf-live { display: none; } }
+@media (max-width:700px) {
+  .bf-bar { height: 54px; padding: 0 12px; }
+  .bf-identity { gap: 7px; }
+  .bf-mark { width:29px; height:29px; }
+  .bf-identity h1 { font-size:21px; }
+  .bf-caption { display: none; }
+  .bf-actions { gap: 5px; }
+  .bf-btn { height: 32px; padding: 0 8px; font-size: 12px; gap: 4px; }
+  .bf-actions .bf-btn:not(.bf-primary) { width:31px; padding:0; }
+  .bf-actions .bf-btn:not(.bf-primary) span { display:none; }
+  .bf-workspace { height: calc(100vh - 54px); height: calc(100dvh - 54px); min-height: 470px; padding: 8px; gap: 8px; grid-template-columns: minmax(0,1fr); grid-template-rows: minmax(220px,44%) minmax(0,1fr); }
+  .bf-preview { grid-row:1; }
+  .bf-card { border-radius: 8px; }
+  .bf-inspector .bf-panel-head { display: none; }
+  .bf-tabs { margin: 7px 10px 0; }
+  .bf-panel-head { min-height: 38px; padding: 4px 10px; gap: 4px; }
+  .bf-panel-head h2 { font-size: 13px; }
+  .bf-panel-head > div { gap: 5px; }
+  .bf-panel-head .bf-icon { width: 15px; height:15px; }
+  .capacity-tools .bf-live { display:none; }
+  #capacity, .bf-fit-btn { font-size:10.5px; }
+  .bf-fit-btn { min-height: 26px; padding: 0 6px; }
+  .bf-scroll { padding: 0 12px 8px; }
+  .bf-dimension-grid { grid-template-columns: minmax(150px,1fr) minmax(0,1fr); gap: 15px; }
+  .bf-dimension-inputs .bf-entry { width:62%; }
+  .bf-box-diagram { max-height:125px; }
+}
+@media (max-width:350px) { .bf-preview .bf-panel-head > div:first-child .bf-icon { display:none; } }
+@media print {
+  html,body { display:block !important; width:auto !important; min-width:0 !important; height:auto !important; margin:0 !important; padding:0 !important; background:white !important; }
+  body > :not(#print-output) { display:none !important; }
+  #print-output { display:block; line-height:0; margin:0; padding:0; }
+  #print-output svg { display:block; margin:0; padding:0; max-width:none; max-height:none; }
+  @page { margin: 0; }
+}
+
+#viewport { min-width:0; }
+.bv-view {
+  --bv-edge:#bac9bf; --bv-surface:#f8faf7; --bv-active:#e4eee5;
+  flex:1 1 auto; min-width:0; min-height:0; width:100%; height:100%;
+  display:grid; grid-template-rows:minmax(0,1fr) auto; grid-template-columns:minmax(0,1fr);
+  overflow:hidden; isolation:isolate; position:relative; font-family:var(--sans,Arial,sans-serif);
+}
+.bv-stage {
+  position:relative; grid-area:1/1; min-height:135px; min-width:0;
+  background:#e9efe9; overflow:hidden; cursor:grab; touch-action:none; user-select:none;
+  -webkit-user-select:none; outline:none;
+}
+.bv-stage:focus-visible { box-shadow:inset 0 0 0 2px #457e60; }
+.bv-stage.bv-drag { cursor:grabbing; }
+.bv-canvas { position:absolute; display:block; inset:0; width:100%; height:100%; overflow:hidden; }
+.bv-paper { stroke:#afbeb2; stroke-width:1px; fill:#fff; filter:drop-shadow(0 1px 1px rgba(56,76,63,.09)); }
+.bv-margin { stroke:#a3b4a6; stroke-width:1px; stroke-dasharray:4 4; fill:none; }
+.bv-tight .bv-margin { stroke:#a68c53; }
+.bv-outline { stroke:#24342a; stroke-width:1.65px; stroke-linecap:round; stroke-linejoin:round; fill:#f5f8f3; }
+.bv-folds path { stroke:#3b68b4; stroke-width:1.3px; stroke-linecap:butt; fill:none; }
+.bv-perforate .bv-folds path { stroke:#aa378b; stroke-dasharray:4 3; }
+.bv-hide-grid .bv-grid, .bv-hide-margin .bv-margin { display:none; }
+.bv-top, .bv-zoom, .bv-status { grid-area:1/1; z-index:1; }
+.bv-top {
+  align-self:start; justify-self:stretch; display:flex; justify-content:space-between;
+  align-items:start; margin:11px; pointer-events:none;
+}
+.bv-buttons {
+  pointer-events:auto; display:inline-flex; align-items:center; padding:2px; gap:2px;
+  border:1px solid #cad6cc; background:#fbfdfb; border-radius:7px;
+  box-shadow:0 1px 2px rgba(45,64,50,.1); color:#526558;
+}
+.bv-buttons button {
+  display:inline-flex; align-items:center; justify-content:center; gap:5px;
+  min-width:28px; height:26px; border:0; border-radius:4px; background:transparent;
+  color:inherit; font:600 11px/1 var(--sans,Arial,sans-serif); padding:0 6px; cursor:pointer;
+}
+.bv-buttons button[aria-pressed="true"] { background:var(--bv-active); color:#214e36; }
+.bv-buttons button:hover:not(:disabled) { color:#183e29; background:#dbe7dc; }
+.bv-buttons button:focus-visible { outline:2px solid #457e60; outline-offset:1px; }
+.bv-buttons button:disabled { opacity:.4; cursor:default; }
+.bv-buttons .bv-percent { min-width:48px; font:500 11px/1 var(--mono,monospace); }
+.bv-zoom { margin:11px; align-self:end; justify-self:end; }
+.bv-scale { position:absolute; bottom:14px; left:15px; color:#506354; text-align:center; font:10px/1.3 var(--mono,monospace); pointer-events:none; }
+.bv-scale i { display:block; height:5px; margin-top:1px; border:1px solid #748677; border-top:0; }
+.bv-scale span { background:rgba(233,239,233,.75); padding:1px 3px; }
+.bv-status {
+  align-self:start; justify-self:center; margin:14px 0 0; max-width:44%; text-align:center;
+  border:1px solid #dabf82; color:#6a4c10; background:#fff4d4;
+  padding:4px 8px; border-radius:4px; font:600 11px/1.3 var(--sans,Arial,sans-serif); pointer-events:none;
+}
+.bv-status[hidden] { display:none; }
+.bv-footer {
+  grid-area:2/1; min-width:0; min-height:40px; padding:7px 14px;
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:5px 14px;
+  background:#fcfdfb; border-top:1px solid #d7e1d6; color:#425548; font-size:11px; line-height:1.35;
+}
+.bv-key, .bv-key span, .bv-sizes { display:flex; align-items:center; gap:12px; }
+.bv-key span { gap:5px; }
+.bv-key i { display:block;width:16px; border-top:2px solid #24342a; }
+.bv-key b { font-weight:500; }
+.bv-fold-key i { border-color:#3b68b4; }
+.bv-perforate .bv-fold-key i { border-color:#aa378b; border-top-style:dashed; }
+.bv-sizes { flex-wrap:wrap; justify-content:flex-end; gap:4px 12px; color:#526458; }
+.bv-sizes span { white-space:nowrap; }
+.bv-sizes b { margin-right:3px; font-weight:500; }
+.bv-sizes output { color:#314c39; font:500 10.5px/1.2 var(--mono,monospace); }
+@media (max-width:900px) {
+  .bv-top, .bv-zoom { margin:6px; }
+  .bv-scale { bottom:8px; left:8px; }
+  .bv-status { align-self:end; margin:0 0 6px; max-width:42%; font-size:10px; }
+  .bv-footer { padding:6px 9px; min-height:33px; font-size:10px; }
+  .bv-sizes { gap:3px 8px; }
+  .bv-sizes output { font-size:10px; }
+}
+@media (max-width:460px) {
+  .bv-buttons { padding:1px; gap:0; }
+  .bv-buttons button { min-width:24px; height:23px; padding:0 5px; }
+  .bv-buttons .bv-percent { min-width:41px; }
+  .bv-key,.bv-sizes { gap:4px 6px; }
+  .bv-key i { width:12px; }
+  .bv-footer { gap:3px 6px; }
+}
+@media print { .bv-view { display:none !important; } }
+</style>
+</head>
+<body>
+  <svg class="bf-icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <symbol id="bf-book" viewBox="0 0 24 24"><path d="M12 6c-2-2-6-2.4-9-1v14c3-1.4 6.5-1.2 9 1 2.5-2.2 6-2.4 9-1V5c-3-1.4-7-1-9 1Zm0 0v14"/></symbol>
+    <symbol id="bf-print" viewBox="0 0 24 24"><path d="M7 9V3.5h10V9m-10 8H4a1.5 1.5 0 0 1-1.5-1.5v-5A2 2 0 0 1 4.5 8.5h15a2 2 0 0 1 2 2v5A1.5 1.5 0 0 1 20 17h-3"/><path d="M7 14h10v6.5H7zM17.5 11.4h.1"/></symbol>
+    <symbol id="bf-save" viewBox="0 0 24 24"><path d="M12 3v12m-4.5-4.5L12 15l4.5-4.5M4 15v4a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-4"/></symbol>
+    <symbol id="bf-box" viewBox="0 0 24 24"><path d="m3.5 7.2 8.5-4 8.5 4v10l-8.5 4-8.5-4zM3.5 7.2l8.5 4.1 8.5-4.1M12 11.3v10M8 5.1l8.4 4.1"/></symbol>
+    <symbol id="bf-page" viewBox="0 0 24 24"><path d="M5.5 3.5H14L19 9v11.5H5.5zM14 3.5V9h5M8.5 13h7M8.5 16.5H14"/></symbol>
+    <symbol id="bf-sliders" viewBox="0 0 24 24"><path d="M4 7h4m4 0h8M4 17h9m4 0h3"/><circle cx="10" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></symbol>
+    <symbol id="bf-dieline" viewBox="0 0 24 24"><path d="M7 7V3h6v4h5v4h3v6h-8v4H7v-4H3V7z"/><path stroke-dasharray="1.5 2" d="M7 7v10M13 7v10m-6-6h11"/></symbol>
+    <symbol id="bf-vertical" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="1.5"/><path d="M12 16V8m-3 3 3-3 3 3"/></symbol>
+    <symbol id="bf-horizontal" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="1.5"/><path d="M8 12h8m-3-3 3 3-3 3"/></symbol>
+    <symbol id="bf-close" viewBox="0 0 24 24"><path d="m6 6 12 12m0-12L6 18"/></symbol>
+  </svg>
+  <header class="bf-bar">
+    <div class="bf-identity">
+      <svg class="bf-mark" viewBox="0 0 36 36" aria-hidden="true">
+        <rect width="36" height="36" rx="8" fill="#255b43"/>
+        <g stroke="#fff" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" fill="none">
+          <path d="m8 13 9.5 4.5L28 12.9 18.2 8.4zM8 13v11l9.5 4.4L28 23.7V12.9M17.5 17.5v10.9"/>
+          <path fill="#b9d8ab" stroke="#b9d8ab" d="m8.6 12.8 3.2-5.4 9.8-3.6-3.4 4.6z"/>
+        </g>
+      </svg>
+      <h1>Boxform</h1><span class="bf-caption">Tuck-end carton designer</span>
+    </div>
+    <nav class="bf-actions" aria-label="Document actions">
+      <button type="button" id="guide" class="bf-btn bf-quiet" title="Guide" aria-label="Guide"><svg class="bf-icon"><use href="#bf-book"/></svg><span>Guide</span></button>
+      <button type="button" id="print" class="bf-btn" title="Print at actual size" aria-label="Print"><svg class="bf-icon"><use href="#bf-print"/></svg><span>Print</span></button>
+      <button type="button" id="export" class="bf-btn bf-primary"><svg class="bf-icon"><use href="#bf-save"/></svg><span>Export SVG</span></button>
+    </nav>
+  </header>
+  <main class="bf-workspace">
+    <aside class="bf-card bf-inspector" aria-labelledby="bf-settings-title">
+      <header class="bf-panel-head"><div><svg class="bf-icon"><use href="#bf-sliders"/></svg><h2 id="bf-settings-title">Carton settings</h2></div></header>
+      <nav class="bf-tabs" aria-label="Settings panels">
+        <button type="button" data-panel="box" aria-pressed="true" aria-controls="box-panel"><svg class="bf-icon"><use href="#bf-box"/></svg>Box</button>
+        <button type="button" data-panel="page" aria-pressed="false" aria-controls="page-panel"><svg class="bf-icon"><use href="#bf-page"/></svg>Page</button>
+      </nav>
+      <form id="box-form" class="bf-scroll" novalidate>
+        <div class="bf-units"><span id="bf-unit-label">Units</span><div class="bf-segment bf-small" role="group" aria-labelledby="bf-unit-label">
+          <button type="button" data-unit="mm" aria-pressed="true" title="Millimetres">mm</button>
+          <button type="button" data-unit="cm" aria-pressed="false" title="Centimetres">cm</button>
+          <button type="button" data-unit="in" aria-pressed="false" title="Inches">in</button>
+        </div></div>
+        <div id="box-panel">
+          <section class="bf-section bf-dimension-section"><h3>Box dimensions</h3>
+            <div class="bf-dimension-grid">
+              <div class="bf-dimension-inputs">
+                <label class="bf-field" for="length">Length<span class="bf-entry"><input id="length" type="number" value="66" step="any" inputmode="decimal" required><span data-length-unit>mm</span></span></label>
+                <label class="bf-field" for="width">Width<span class="bf-entry"><input id="width" type="number" value="10" step="any" inputmode="decimal" required><span data-length-unit>mm</span></span></label>
+                <label class="bf-field" for="height">Height<span class="bf-entry"><input id="height" type="number" value="151" step="any" inputmode="decimal" required><span data-length-unit>mm</span></span></label>
+              </div>
+              <svg class="bf-box-diagram" viewBox="0 0 166 146" role="img" aria-label="An open carton. Length runs across the front, width is its depth, and height runs vertically.">
+                <rect x=".5" y=".5" width="165" height="145" rx="7" fill="#f3f7ed" stroke="#e0e8d9"/>
+                <g stroke-width="1.1" stroke="#3f7056" stroke-linejoin="round">
+                  <path fill="#abc8a8" d="m30 58 24 11 61-24-24-11z"/>
+                  <path fill="#6e9c76" d="m30 58 24 11v49L30 107z"/>
+                  <path fill="#94ba91" d="m54 69 61-24v49l-61 24z"/>
+                  <path fill="#487c59" d="m34 57 20 9 55-21-18-9z"/>
+                  <path fill="#cfdec3" d="m30 58-7-10 14-5 15 5-5 3z"/>
+                  <path fill="#c2d8bc" d="m91 34 24 11 8-10-14-7z"/>
+                  <path fill="#dce9ce" d="m30 58 61-24-6-14-61 24z"/>
+                  <path fill="#adcba5" d="m24 44 61-24-4-7q-1-3-5-1L27 31q-5 2-4 6z"/>
+                  <path fill="none" d="m56 68 18-7q4 6 11-4l28-11"/>
+                </g>
+                <g stroke="#719073" stroke-width="1" fill="none" stroke-linecap="round">
+                  <path d="m57 124 60-23m-61 21 2 5m57-28 3 5M29 114l20 9m-21-7 2-5m17 13 2-4M122 45v48m-3-48h6m-6 48h6"/>
+                </g>
+                <g fill="#355942" font-family="system-ui,sans-serif" font-size="9.6" font-weight="550">
+                  <text x="91" y="119" text-anchor="middle" transform="rotate(-21 91 119)">Length</text>
+                  <text x="29" y="129" text-anchor="middle" transform="rotate(23 29 129)">Width</text>
+                  <text x="127" y="72">Height</text>
+                </g>
+              </svg>
+            </div>
+          </section>
+          <section class="bf-section"><h3>Tuck closure</h3><div class="bf-pair">
+            <label class="bf-field" for="tuck">Tuck flap depth<span class="bf-entry"><input id="tuck" type="number" value="10" step="any" inputmode="decimal" required><span data-length-unit>mm</span></span></label>
+            <label class="bf-field" for="radius">Corner radius<span class="bf-entry"><input id="radius" type="number" value="15" step="any" inputmode="decimal" required><span data-length-unit>mm</span></span></label>
+            <label class="bf-field" for="thumb">Thumb hole diameter<span class="bf-entry"><input id="thumb" type="number" value="10" step="any" inputmode="decimal" required><span data-length-unit>mm</span></span></label>
+            <label class="bf-field" for="thumbEnd">Thumb hole position<select id="thumbEnd"><option value="top" selected>Top</option><option value="bottom">Bottom</option><option value="both">Both ends</option><option value="none">None</option></select></label>
+          </div></section>
+          <section class="bf-section"><h3>Glue &amp; material</h3><div class="bf-pair">
+            <label class="bf-field" for="glue">Glue flap width<span class="bf-entry"><input id="glue" type="number" value="8" step="any" inputmode="decimal" required><span data-length-unit>mm</span></span></label>
+            <label class="bf-field" for="angle">Glue flap angle<span class="bf-entry"><input id="angle" type="number" value="80" step="any" inputmode="decimal" required><span>°</span></span></label>
+            <label class="bf-field" for="thickness">Material thickness<span class="bf-entry"><input id="thickness" type="number" value="0.3" step="any" inputmode="decimal" required><span data-length-unit>mm</span></span></label>
+          </div></section>
+        </div>
+        <div id="page-panel" hidden>
+          <section class="bf-section"><h3>Sheet</h3>
+            <label class="bf-field" for="pageSize">Page size<select id="pageSize"><option value="a4-landscape">A4 landscape</option></select></label>
+            <button type="button" id="fit-sheet" class="bf-text-btn">Fit sheet to drawing</button>
+            <div class="bf-pair bf-space" id="custom-page-fields">
+              <label class="bf-field" for="pageWidth">Page width<span class="bf-entry"><input id="pageWidth" type="number" value="297" step="any" inputmode="decimal" disabled><span data-length-unit>mm</span></span></label>
+              <label class="bf-field" for="pageHeight">Page height<span class="bf-entry"><input id="pageHeight" type="number" value="210" step="any" inputmode="decimal" disabled><span data-length-unit>mm</span></span></label>
+            </div>
+            <div class="bf-pair bf-space">
+              <label class="bf-field" for="margin">Margin<span class="bf-entry"><input id="margin" type="number" value="25" step="any" inputmode="decimal" required><span data-length-unit>mm</span></span></label>
+              <label class="bf-field" for="resolution">Resolution<span class="bf-entry"><input id="resolution" type="number" value="72" step="any" inputmode="decimal" required><span>dpi</span></span></label>
+            </div>
+          </section>
+          <section class="bf-section"><h3>Net arrangement</h3>
+            <div class="bf-segment bf-arrange" role="group" aria-label="Net arrangement">
+              <button type="button" data-arrange="vertical" aria-pressed="true"><svg class="bf-icon"><use href="#bf-vertical"/></svg>Vertical</button>
+              <button type="button" data-arrange="horizontal" aria-pressed="false"><svg class="bf-icon"><use href="#bf-horizontal"/></svg>Horizontal</button>
+            </div>
+          </section>
+          <section class="bf-section"><h3>Multiple copies</h3>
+            <div class="bf-pair"><label class="bf-field" for="copyGap">Gap between copies<span class="bf-entry"><input id="copyGap" type="number" value="2" step="any" inputmode="decimal" required><span data-length-unit>mm</span></span></label></div>
+            <label class="bf-toggle bf-space" for="rotateCopies"><span>Allow quarter-turns</span><input id="rotateCopies" type="checkbox" role="switch" checked><span class="bf-track" aria-hidden="true"></span></label>
+          </section>
+          <section class="bf-section"><h3>Fold lines</h3>
+            <label class="bf-toggle" for="perforate"><span>Perforate folds</span><input id="perforate" type="checkbox" role="switch"><span class="bf-track" aria-hidden="true"></span></label>
+            <p class="bf-note">Perforated folds export as continuous magenta lines for LightBurn’s Perforation Mode.</p>
+          </section>
+        </div>
+      </form>
+      <div id="issues" class="bf-issues" role="status" hidden></div>
+    </aside>
+    <section class="bf-card bf-preview" aria-labelledby="bf-preview-title">
+      <header class="bf-panel-head"><div><svg class="bf-icon"><use href="#bf-dieline"/></svg><h2 id="bf-preview-title">Dieline preview</h2></div><div class="capacity-tools"><span id="capacity" aria-live="polite"></span><button type="button" id="fit-max" class="bf-fit-btn" aria-pressed="false">Fit max on page</button><span class="bf-live" id="live-state"><i></i><span>Live</span></span></div></header>
+      <div id="viewport"></div>
+    </section>
+  </main>
+  <dialog id="guide-dialog" class="bf-dialog">
+    <div class="bf-dialog-head"><h2>Boxform guide</h2><button type="button" id="guide-close" class="bf-icon-btn" aria-label="Close guide"><svg class="bf-icon"><use href="#bf-close"/></svg></button></div>
+    <div class="bf-dialog-body">
+      <h3>Measure the carton</h3><p>Length runs across the front panel, width runs front to back, and height runs along the vertical folds. These are distances between fold lines. Material thickness adjusts the clearance for the tuck flaps.</p>
+      <h3>Choose a sheet</h3><p>Rotate the net under Page, select a stock sheet or enter a custom size. Fit sheet to drawing makes a sheet around one net with the chosen margin. Fit max on page lays out repeated nets using your copy gap and rotation settings. Print at actual size (100%) and turn off browser headers and footers.</p>
+      <h3>Cut, fold and assemble</h3><p>Cut the black outline. Score the blue fold lines. For perforated folds, enable Perforation Mode on the magenta Line layer in LightBurn and enter the Cut and Skip distances there.</p>
+      <p>Fold the four panels into a sleeve and glue the side flap inside the opposite panel. At each end, fold the two dust flaps inward, fold the lid over them, then slide the tongue inside the carton.</p>
+    </div>
+    <div class="bf-dialog-foot"><button type="button" class="bf-btn" id="reset">Restore default settings</button></div>
+  </dialog>
+  <div id="toast" role="status" class="bf-toast" hidden></div>
+  <div id="print-output" aria-hidden="true"></div>
+  <script>/* Reverse-tuck carton. Dimensions and coordinates are physical millimetres. */
+const BoxGeo = (() => {
+  "use strict";
+  const fmt = n => String(Number(n.toFixed(8)));
+  const coords = ([x, y]) => fmt(x) + " " + fmt(y);
+
+  function build(config) {
+    const {length, width, height, thumb, tuck, glue, angle, thickness, radius, thumbEnd = "both"} = config || {};
+    const errors = [];
+    const invalid = () => ({ok:false, errors, outline:"", folds:[], panels:[], bounds:null});
+    const dimensions = [
+      ["Length", length, .001], ["Width", width, .001], ["Height", height, .001],
+      ["Thumb hole diameter", thumb, 0], ["Tuck flap size", tuck, 0],
+      ["Glue flap size", glue, 0], ["Material thickness", thickness, 0],
+      ["Rounded corners radius", radius, 0]
+    ];
+    for (const [label, value, min] of dimensions) {
+      if (!Number.isFinite(value) || value < min || value > 10000)
+        errors.push(label + " must be between " + min + " and 10000 mm.");
+    }
+    if (!Number.isFinite(angle) || angle <= 0 || angle > 90)
+      errors.push("Glue flap angle must be greater than 0° and at most 90°.");
+    if (!["top","bottom","both","none"].includes(thumbEnd))
+      errors.push("Choose the end or ends for the thumb notch.");
+    if (errors.length) return invalid();
+
+    const lidDepth = width - thickness;
+    const tongueWidth = length - 2 * thickness;
+    const glueInset = glue === 0 || angle === 90 ? 0 : glue / Math.tan(angle * Math.PI / 180);
+    if (lidDepth < .001) errors.push("Reduce material thickness so the lid has a positive depth.");
+    if (tuck > 0 && tongueWidth < .001)
+      errors.push("Increase the box length or reduce material thickness to leave room for the tuck tongue.");
+    if (tuck > height) errors.push("Tuck flap size must fit within the box height.");
+    if (glue > width) errors.push("Glue flap size must fit on the adjoining side panel. Reduce it or increase the width.");
+    if (glueInset > height / 2 + 1e-9)
+      errors.push("The glue flap tapers past its midpoint. Increase the angle, reduce the flap size, or increase the height.");
+    if (thumbEnd !== "none" && thumb > 0) {
+      if (thumb > length) errors.push("Thumb hole diameter must fit across the front panel.");
+      if (thumb / 2 >= height) errors.push("Reduce the thumb hole diameter so the notch stays inside the panel.");
+    }
+    if (errors.length) return invalid();
+
+    const effectiveRadius = tuck > 0 ? Math.min(radius, tuck, tongueWidth / 2) : 0;
+    // Opposing dust flaps fold toward each other across the broad face.
+    const dustDepth = Math.min(width, .48 * length);
+    const widths = [length, width, length, width];
+    const names = ["Back", "Side", "Front", "Side"];
+    const starts = [0, length, length + width, 2 * length + width];
+    const span = 2 * (length + width);
+    const panels = starts.map((x, i) => ({label:names[i], x, y:0, width:widths[i], height}));
+    const folds = [];
+    function fold(kind, label, a, b) {
+      folds.push({kind, label, d:"M " + coords(a) + " L " + coords(b)});
+    }
+    if (glue > 0) fold("glue","Glue flap", [0, 0], [0, height]);
+    for (let i = 1; i < starts.length; i++)
+      fold("body", "Body crease " + i, [starts[i], 0], [starts[i], height]);
+
+    let pen = "0 0";
+    const path = ["M " + pen];
+    function line(point) {
+      const next = coords(point);
+      if (next === pen) return;
+      path.push("L " + next);
+      pen = next;
+    }
+    function arc(r, sweep, point) {
+      if (!Number(fmt(r))) { line(point); return; }
+      const next = coords(point);
+      if (next === pen) return;
+      path.push("A " + fmt(r) + " " + fmt(r) + " 0 0 " + sweep + " " + next);
+      pen = next;
+    }
+
+    // Walk the top left-to-right and the bottom right-to-left. Local negative
+    // y points away from the body on both ends. Rotation preserves arc sweep.
+    function endPanel(i, top) {
+      const w = widths[i], sign = top ? 1 : -1;
+      const x = starts[i] + (top ? 0 : w), y = top ? 0 : height;
+      const point = (u, v = 0) => [x + sign * u, y + sign * v];
+      const end = top ? "Top" : "Bottom";
+      if (i === (top ? 0 : 2)) {
+        fold("lid", end + " lid", point(0), point(w));
+        line(point(0, -lidDepth));
+        if (tuck > 0) {
+          const left = thickness, right = w - thickness, outer = -lidDepth - tuck;
+          fold("tuck", end + " tuck tongue", point(left, -lidDepth), point(right, -lidDepth));
+          line(point(left, -lidDepth));
+          line(point(left, outer + effectiveRadius));
+          arc(effectiveRadius, 1, point(left + effectiveRadius, outer));
+          line(point(right - effectiveRadius, outer));
+          arc(effectiveRadius, 1, point(right, outer + effectiveRadius));
+          line(point(right, -lidDepth));
+        }
+        line(point(w, -lidDepth));
+      } else if (i % 2 === 1) {
+        fold("dust", end + " dust flap " + ((i + 1) / 2), point(0), point(w));
+        const inset = Math.min(.24 * w, .32 * dustDepth);
+        line(point(inset * .45, -dustDepth * .18));
+        line(point(inset, -dustDepth));
+        line(point(w - inset, -dustDepth));
+        line(point(w - inset * .45, -dustDepth * .18));
+      } else if (thumb > 0 && (thumbEnd === "both" || thumbEnd === end.toLowerCase())) {
+        const r = thumb / 2;
+        line(point(w / 2 - r));
+        arc(r, 0, point(w / 2 + r));
+      }
+      line(point(w));
+    }
+    for (let i = 0; i < 4; i++) endPanel(i, true);
+    line([span, height]);
+    for (let i = 3; i >= 0; i--) endPanel(i, false);
+    if (glue > 0) {
+      line([-glue, height - glueInset]);
+      line([-glue, glueInset]);
+    }
+    path.push("Z");
+    const extension = Math.max(lidDepth + tuck, dustDepth);
+    return {
+      ok:true, errors, outline:path.join(" "), folds, panels,
+      bounds:{x:-glue, y:-extension, width:span + glue, height:height + 2 * extension},
+      details:{lidDepth, tongueWidth:tuck > 0 ? tongueWidth : 0, effectiveRadius, dustDepth, glueInset}
+    };
+  }
+
+  return Object.freeze({build});
+})();
+
+/* One-to-one sheet layouts. Packing uses rectangular net bounds and physical gaps. */
+const BoxPacking = (() => {
+  "use strict";
+
+  const placementLimit = 2000;
+  const fit = (space, size) => Math.max(0, Math.floor(space / size + 1e-10));
+  const empty = {count:0, preferred:0};
+
+  function transform(bounds, p) {
+    return p.rotation === 90
+      ? "matrix(0 1 -1 0 " + (p.x + bounds.height + bounds.y) + " " + (p.y - bounds.x) + ")"
+      : "matrix(1 0 0 1 " + (p.x - bounds.x) + " " + (p.y - bounds.y) + ")";
+  }
+
+  // Keep useful edge cases and sampled interior partitions for very large stock.
+  function steps(max, budget) {
+    if (max <= budget) return Array.from({length:max + 1}, (_, i) => i);
+    const indices = new Set([0, max]);
+    for (let i = 1; i <= Math.floor(budget / 4); i++) {
+      indices.add(i);
+      indices.add(max - i);
+    }
+    for (let i = 1; i < budget / 2; i++) indices.add(Math.round(i * max / (budget / 2)));
+    return [...indices].sort((a,b) => a-b);
+  }
+
+  // Inflate the page once on its far edges and inflate each rectangle on those
+  // same edges. Abutting cells now leave exactly the requested cut-to-cut gap.
+  function plan(geo, cfg, layout) {
+    const pageW = layout?.pageWidth, pageH = layout?.pageHeight;
+    const spacing = cfg.copyGap === undefined ? 2 : cfg.copyGap;
+    const wanted = cfg.margin === undefined ? 0 : cfg.margin;
+    const noFit = {count:0, placements:[], margin:wanted, spacing, upperBound:0, proven:true, limited:false};
+    const b = geo?.bounds;
+    if (!geo?.ok || !b || ![b.width,b.height,pageW,pageH].every(n => Number.isFinite(n) && n > 0) ||
+        ![spacing,wanted].every(n => Number.isFinite(n) && n >= 0)) return noFit;
+
+    const base = cfg.arrangement === "horizontal" ? 90 : 0;
+    const preferredW = base ? b.height : b.width, preferredH = base ? b.width : b.height;
+    const rotatable = cfg.rotateCopies !== false && preferredW !== preferredH;
+    let clearance = Math.min(pageW - preferredW, pageH - preferredH) / 2;
+    if (rotatable) clearance = Math.max(clearance, Math.min(pageW - preferredH, pageH - preferredW) / 2);
+    if (clearance < -1e-8) return noFit;
+    const margin = Math.min(wanted, Math.max(0, clearance));
+    const W = pageW - 2 * margin + spacing, H = pageH - 2 * margin + spacing;
+    const a = preferredW + spacing, c = preferredH + spacing;
+    const shape = [
+      {w:a, h:c, rotation:base},
+      {w:c, h:a, rotation:90-base}
+    ];
+    const upper = (w,h) => fit(w * h, a * c);
+    // Slide each rectangle left until blocked, and then up. The resulting
+    // occupied width and height are sums of whole rectangle sides. The same
+    // count therefore fits within these tighter dimensions. On huge counts
+    // retain the simple area bound to keep previews responsive.
+    function compactSpan(span) {
+      const large = Math.max(a,c), small = Math.min(a,c);
+      const n = fit(span,large);
+      if (n > 256) return span;
+      let occupied = 0;
+      for (let i=0; i<=n; i++) {
+        const used = i*large + fit(span-i*large,small)*small;
+        occupied = Math.max(occupied,used);
+      }
+      return occupied;
+    }
+    let bound = upper(compactSpan(W),compactSpan(H));
+
+    function grid(cols, rows, o) {
+      if (!cols || !rows) return empty;
+      const count = cols * rows;
+      return {count, preferred:o === 0 ? count : 0, cols, rows, o};
+    }
+    function better(best, next) {
+      return next.count > best.count || (next.count === best.count && next.preferred > best.preferred) ? next : best;
+    }
+    function parts(items) {
+      let count = 0, preferred = 0;
+      for (const [node] of items) { count += node.count; preferred += node.preferred; }
+      return {count, preferred, items};
+    }
+    function pair(first, second, dx, dy) {
+      return parts([[first,0,0],[second,dx,dy]]);
+    }
+    const bandsCache = new Map();
+    function bands(w, h) {
+      const key = w + "/" + h;
+      if (bandsCache.has(key)) return bandsCache.get(key);
+      let best = grid(fit(w,a), fit(h,c), 0);
+      if (rotatable) {
+        best = better(best, grid(fit(w,c), fit(h,a), 1));
+        const area = upper(w,h);
+        // All rows in a band share an orientation; choose the best combination.
+        for (const columns of [false,true]) {
+          if (best.count === area && best.preferred === best.count) break;
+          const span = columns ? w : h, across = columns ? h : w;
+          const s0 = columns ? a : c, s1 = columns ? c : a;
+          const n0 = fit(across, s1), n1 = fit(across, s0);
+          if (!n0 || !n1) continue;
+          for (const k of steps(fit(span,s0), 192)) {
+            const remaining = fit(span - k*s0, s1);
+            const preferred = k*n0, count = preferred + remaining*n1;
+            if (count < best.count || (count === best.count && preferred <= best.preferred)) continue;
+            best = columns
+              ? pair(grid(k,n0,0),grid(remaining,n1,1),k*s0,0)
+              : pair(grid(n0,k,0),grid(n1,remaining,1),0,k*s0);
+          }
+        }
+      }
+      bandsCache.set(key, best);
+      return best;
+    }
+    let best = bands(W,H);
+    if (!rotatable || fit(W,c) * fit(H,a) === 0 || fit(W,a) * fit(H,c) === 0) bound = best.count;
+
+    if (best.count < bound) {
+      // Partition into two sub-sheets and optimize mixed rows/columns independently.
+      // A useful partition often lands after some combination of either rectangle side.
+      for (const columns of [true,false]) {
+        const span = columns ? W : H;
+        const cuts = new Set();
+        for (const [step, extra] of [[a,c],[c,a]]) {
+          for (const i of steps(fit(span,step), 24)) {
+            for (let j=0; j<=2; j++) {
+              const pos = i*step + j*extra;
+              if (pos > 0 && pos <= span/2 + 1e-8) cuts.add(pos);
+              if (pos > span/2 && pos < span) cuts.add(span - pos);
+            }
+          }
+        }
+        for (const pos of cuts) {
+          const first = columns ? bands(pos,H) : bands(W,pos);
+          const second = columns ? bands(W-pos,H) : bands(W,H-pos);
+          best = better(best, pair(first,second,columns ? pos : 0,columns ? 0 : pos));
+        }
+      }
+    }
+    if (best.count < bound) {
+      // A four-block pinwheel also fits layouts for which a straight partition
+      // across the whole sheet loses a copy, e.g. four 3 × 2 nets on 5 × 5 stock.
+      const size = Math.min(W,H);
+      for (const i of steps(Math.min(12,fit(size,a)), 12)) {
+        if (!i) continue;
+        for (let j=1; j<=Math.min(12,fit(size-i*a,c)); j++) {
+          const A=i*a, B=j*c, side=A+B;
+          const nx=fit(W,side), ny=fit(H,side);
+          if (!nx || !ny) continue;
+          const gap = Math.abs(A-B), corner=Math.min(A,B);
+          const straight=grid(i,j,0), turned=grid(j,i,1);
+          const tile=parts([[straight,0,0], [turned,A,0], [straight,B,A], [turned,0,B],
+            [bands(gap,gap),corner,corner]]);
+          const block={tile, nx, ny, side, count:tile.count*nx*ny, preferred:tile.preferred*nx*ny};
+          const usedW=nx*side, usedH=ny*side;
+          for (const wholeRight of [true,false]) {
+            const right=bands(W-usedW,wholeRight ? H : usedH);
+            const below=bands(wholeRight ? usedW : W,H-usedH);
+            best = better(best,parts([[block,0,0],[right,usedW,0],[below,0,usedH]]));
+          }
+        }
+      }
+    }
+
+    const count=best.count, limited=count>placementLimit, placements=[];
+    if (!limited && count) {
+      function expand(node, x, y) {
+        if (!node.count) return;
+        if (node.items) {
+          for (const [child, dx, dy] of node.items) expand(child,x+dx,y+dy);
+        } else if (node.tile) {
+          for (let r=0; r<node.ny; r++) for (let col=0; col<node.nx; col++)
+            expand(node.tile,x+col*node.side,y+r*node.side);
+        } else {
+          const s=shape[node.o];
+          for (let r=0; r<node.rows; r++) for (let col=0; col<node.cols; col++)
+            placements.push({x:x+col*s.w,y:y+r*s.h,width:s.w-spacing,height:s.h-spacing,rotation:s.rotation});
+        }
+      }
+      expand(best,0,0);
+      let minX=Infinity, minY=Infinity, maxX=0, maxY=0;
+      for (const p of placements) {
+        minX=Math.min(minX,p.x); minY=Math.min(minY,p.y);
+        maxX=Math.max(maxX,p.x+p.width); maxY=Math.max(maxY,p.y+p.height);
+      }
+      const dx=(pageW-maxX-minX)/2, dy=(pageH-maxY-minY)/2;
+      for (const p of placements) { p.x+=dx; p.y+=dy; }
+    }
+    return {count, placements, margin, spacing, upperBound:bound, proven:count===bound, limited};
+  }
+  return Object.freeze({plan, transform, placementLimit});
+})();
+
+/* Dimensions and placements are physical millimetres. SVG user units are chosen at export. */
+const BoxPage = (() => {
+  'use strict';
+
+  const presets = [];
+  function preset(id, label, width = null, height = null) {
+    presets.push(Object.freeze({id, label, width, height}));
+  }
+  function orientations(id, name, width, height) {
+    preset(id + '-portrait', name + ' portrait (' + width + ' × ' + height + ' mm)', width, height);
+    preset(id + '-landscape', name + ' landscape (' + height + ' × ' + width + ' mm)', height, width);
+  }
+  preset('fit', 'Fit page to drawing');
+  preset('custom', 'Custom sheet');
+  orientations('a4', 'A4', 210, 297);
+  preset('letter-portrait', 'US Letter portrait (8.5 × 11 in)', 215.9, 279.4);
+  preset('letter-landscape', 'US Letter landscape (11 × 8.5 in)', 279.4, 215.9);
+  orientations('a3', 'A3', 297, 420);
+  preset('plotter-12x12', 'Plotter mat (12 × 12 in)', 304.8, 304.8);
+  preset('plotter-12x24', 'Plotter mat (12 × 24 in)', 304.8, 609.6);
+  preset('plotter-24x12', 'Plotter mat (24 × 12 in)', 609.6, 304.8);
+  orientations('a3plus', 'A3 Plus', 329, 483);
+  for (const [width, height] of [[1020,710], [710,1020], [710,2020], [915,540], [540,915]])
+    preset('stock-' + width + 'x' + height, 'Stock sheet (' + width + ' × ' + height + ' mm)', width, height);
+  orientations('flute', 'Flute board', 1200, 2400);
+  preset('glowforge-portrait', 'Glowforge Performance portrait (11 × 19.5 in)', 279.4, 495.3);
+  preset('glowforge-landscape', 'Glowforge Performance landscape (19.5 × 11 in)', 495.3, 279.4);
+  Object.freeze(presets);
+
+  const mmText = n => Number(n.toFixed(3)).toString();
+  const fmt = n => Number(n.toFixed(9)).toString();
+  const EPS = 1e-7;
+  function layout(geo, config) {
+    const cfg = config || {};
+    const errors = [];
+    if (!geo || !geo.ok) errors.push(...(geo?.errors?.length ? geo.errors : ['Check the box dimensions.']));
+    const paper = presets.find(p => p.id === (cfg.pageSize === undefined ? 'a4-landscape' : cfg.pageSize));
+    if (!paper) errors.push('Choose a supported sheet size.');
+    const margin = cfg.margin === undefined ? 25 : cfg.margin;
+    if (!Number.isFinite(margin) || margin < 0 || margin > 10000) errors.push('Enter a margin from 0 to 10,000 mm.');
+    const resolution = cfg.resolution === undefined ? 72 : cfg.resolution;
+    if (!Number.isFinite(resolution) || resolution < 1 || resolution > 9600) errors.push('Enter a resolution from 1 to 9,600 DPI.');
+    const spacing = cfg.copyGap === undefined ? 2 : cfg.copyGap;
+    if (!Number.isFinite(spacing) || spacing < 0 || spacing > 10000) errors.push('Enter a copy gap from 0 to 10,000 mm.');
+    const arrangement = cfg.arrangement === undefined ? 'vertical' : cfg.arrangement;
+    if (!['vertical', 'horizontal'].includes(arrangement)) errors.push('Choose a vertical or horizontal arrangement.');
+    if (paper?.id === 'custom' && [cfg.pageWidth, cfg.pageHeight].some(n => !Number.isFinite(n) || n <= 0 || n > 10000))
+      errors.push('Enter custom sheet dimensions greater than 0 and at most 10,000 mm.');
+    if (errors.length) return {ok:false, errors, fits:false, count:0, capacity:0, placements:[], message:errors.join(' ')};
+
+    const b = geo.bounds;
+    const horizontal = arrangement === 'horizontal';
+    const width = horizontal ? b.height : b.width;
+    const height = horizontal ? b.width : b.height;
+    const single = {width, height, rotation:horizontal ? 90 : 0};
+    const pageWidth = paper.id === 'fit' ? width + margin * 2 : paper.width ?? cfg.pageWidth;
+    const pageHeight = paper.id === 'fit' ? height + margin * 2 : paper.height ?? cfg.pageHeight;
+    single.x = (pageWidth - width) / 2;
+    single.y = (pageHeight - height) / 2;
+    const result = {ok:true, errors, pageWidth, pageHeight, netWidth:width, netHeight:height,
+      x:single.x, y:single.y, rotation:single.rotation, margin, resolution,
+      fits:true, marginFits:true, minMargin:Math.min(single.x,single.y), message:''};
+    const planConfig = {...cfg, arrangement, margin, copyGap:spacing};
+    const packing = BoxPacking.plan(geo, planConfig, result);
+    result.packing = packing;
+    result.capacity = packing.count;
+    result.count = cfg.packed ? packing.count : 1;
+    const copies = cfg.packed ? packing.placements : [single];
+    result.placements = copies.map(p => ({...p, transform:BoxPacking.transform(b,p)}));
+    const first = result.placements[0] || single;
+    result.x = first.x;
+    result.y = first.y;
+    result.netWidth = first.width;
+    result.netHeight = first.height;
+    result.rotation = first.rotation;
+    result.transform = first.transform || BoxPacking.transform(b,first);
+    if (cfg.packed && packing.limited) {
+      result.fits = false;
+      result.message = 'This sheet fits ' + packing.count.toLocaleString('en-US') +
+        ' copies. Choose a smaller sheet or a larger copy gap to export up to 2,000 at once.';
+    } else if (cfg.packed && !copies.length) {
+      result.fits = false;
+      result.message = 'No full-size copy fits on this sheet. Choose a larger sheet or fit the page to the drawing.';
+    } else {
+      result.minMargin = Math.min(...copies.map(p =>
+        Math.min(p.x,p.y,pageWidth-p.x-p.width,pageHeight-p.y-p.height)));
+      result.fits = result.minMargin >= -EPS;
+      if (!result.fits) {
+        result.message = 'The ' + mmText(width) + ' × ' + mmText(height) +
+          ' mm net extends beyond this sheet. Rotate it, choose a larger sheet, or fit the page to the drawing.';
+      } else if (result.minMargin + EPS < margin) {
+        result.message = 'Full-size drawing fits with ' + mmText(Math.max(0,result.minMargin)) +
+          ' mm minimum edge clearance. Requested margin is ' + mmText(margin) + ' mm.';
+      }
+    }
+    result.marginFits = result.fits && result.minMargin + EPS >= margin;
+    return result;
+  }
+
+  // The geometry module emits explicit absolute M/L/A/Z commands. Bake the page
+  // transform into these coordinates so the laser editor sees individual paths at 1:1.
+  const pathToken = /[MLAZ]|[-+]?(?:\d*\.\d+|\d+\.?\d*)(?:[eE][-+]?\d+)?/g;
+  function parsePath(d) {
+    const tokens = d.match(pathToken);
+    const items = [];
+    for (let i = 0; i < tokens.length;) {
+      const command = tokens[i++];
+      const count = command === 'A' ? 7 : command === 'Z' ? 0 : 2;
+      const args = tokens.slice(i, i + count).map(Number);
+      items.push({command, args});
+      i += count;
+    }
+    return items;
+  }
+  function placePath(items, b, p, scale) {
+    const quarterTurn = p.rotation === 90;
+    const tx = quarterTurn ? p.x + b.y + b.height : p.x - b.x;
+    const ty = quarterTurn ? p.y - b.x : p.y - b.y;
+    function point(x,y) {
+      return fmt(scale * (tx + (quarterTurn ? -y : x))) + ' ' +
+             fmt(scale * (ty + (quarterTurn ? x : y)));
+    }
+    return items.map(({command,args}) => {
+      if (command === 'Z') return 'Z';
+      if (command === 'A') {
+        const [rx,ry,angle,large,sweep,x,y] = args;
+        const tilt = quarterTurn && rx !== ry ? angle + 90 : angle;
+        return 'A ' + [fmt(rx*scale),fmt(ry*scale),tilt,large,sweep,point(x,y)].join(' ');
+      }
+      return command + ' ' + point(args[0],args[1]);
+    }).join(' ');
+  }
+  const escape = text => String(text).replace(/[<>&"]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'})[c]);
+  function svg(geo, config, prepared) {
+    const page = prepared || layout(geo, config);
+    if (!page.ok || !page.fits || !page.placements.length) throw new Error(page.message || 'Check the sheet layout before exporting.');
+    const scale = page.resolution / 25.4;
+    const seamLayer = config.perforate ? 'perforation' : 'score';
+    const seamColor = config.perforate ? '#ff00ff' : '#0000ff';
+    const pen = fmt(.1 * scale);
+    const b = geo.bounds;
+    const outline = parsePath(geo.outline);
+    const folds = geo.folds.map(f => parsePath(f.d));
+    const lines = ['<?xml version="1.0" encoding="UTF-8"?>',
+      '<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" version="1.1" width="' +
+      fmt(page.pageWidth) + 'mm" height="' + fmt(page.pageHeight) + 'mm" viewBox="0 0 ' +
+      fmt(page.pageWidth*scale) + ' ' + fmt(page.pageHeight*scale) + '" data-export-dpi="' + page.resolution + '">',
+      '  <title>Tuck-end card box</title>',
+      '  <metadata id="boxform-project">' + escape(JSON.stringify(config)) + '</metadata>'];
+    function path(id,color,d) {
+      lines.push('    <path id="' + id + '" fill="none" stroke="' + color + '" stroke-width="' + pen +
+        '" stroke-linecap="butt" stroke-linejoin="round" d="' + d + '"/>');
+    }
+    function group(id,label,writeCopy) {
+      lines.push('  <g id="'+id+'" inkscape:groupmode="layer" inkscape:label="'+label+'">');
+      page.placements.forEach((p,i) => writeCopy(p, page.placements.length > 1 ? '-copy-' + (i+1) : ''));
+      lines.push('  </g>');
+    }
+    group('cut', 'Cut outline', (p,suffix) => path('cut-outline'+suffix,'#000000',placePath(outline,b,p,scale)));
+    if (folds.length) group(seamLayer,config.perforate ? 'Perforate folds' : 'Score folds', (p,suffix) => {
+      folds.forEach((f,i) => path('fold-'+(i+1)+suffix,seamColor,placePath(f,b,p,scale)));
+    });
+    lines.push('</svg>', '');
+    return lines.join('\n');
+  }
+  return Object.freeze({presets, layout, svg});
+})();
+
+/* The preview camera operates in CSS pixels and never changes page geometry. */
+const BoxView = (() => {
+  "use strict";
+  const ns = "http://www.w3.org/2000/svg";
+  const fmt = new Intl.NumberFormat("en", {maximumFractionDigits: 3, useGrouping: false});
+  const icons = {
+    sheet: '<path d="M5 2.5h8l3 3V17H5zM13 2.5V6h3"/>',
+    net: '<path d="M3 6h14v8H3zM7 6V3h5v3m-4 8v3h5v-3M7 7.5v5m5-5v5"/>',
+    grid: '<rect x="3" y="3" width="14" height="14" rx="1.5"/><path d="M8 3v14m5-14v14M3 8h14m-14 5h14"/>',
+    margin: '<rect x="2.5" y="3.5" width="15" height="13" rx="1"/><path d="M6 8V7h2m4 0h2v1m0 4v1h-2m-4 0H6v-1"/>',
+    minus: '<path d="M4 10h12"/>', plus: '<path d="M4 10h12m-6-6v12"/>'
+  };
+  function icon(name) {
+    return '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + icons[name] + '</svg>';
+  }
+  function button(action, label, title, hasText) {
+    return '<button type="button" data-bv="' + action + '" aria-label="' + title + '" title="' + title + '">' +
+      icon(action) + (hasText ? '<span>' + label + '</span>' : '') + '</button>';
+  }
+  function attrs(element, values) {
+    for (const [name, value] of Object.entries(values)) element.setAttribute(name, value);
+  }
+  function displaySize(a, b) { return fmt.format(a) + " × " + fmt.format(b) + " mm"; }
+  function roundStep(mm) {
+    const unit = 10 ** Math.floor(Math.log10(mm));
+    const step = mm / unit;
+    return (step >= 5 ? 5 : step >= 2 ? 2 : 1) * unit;
+  }
+  let instances = 0;
+  function create(mount) {
+    const gridId = "boxview-grid-" + (++instances);
+    const view = document.createElement("div");
+    view.className = "bv-view";
+    view.innerHTML = `
+      <div class="bv-stage" tabindex="0" role="region" aria-label="Drawing preview. Drag to pan, scroll or pinch to zoom. Home fits the drawing.">
+        <svg class="bv-canvas" xmlns="${ns}" role="img" aria-label="Box cut outline and fold lines on the sheet">
+          <defs>
+            <pattern id="${gridId}" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".85" fill="#aac0b4"/></pattern>
+            <g id="${gridId}-die">
+              <path class="bv-outline" vector-effect="non-scaling-stroke"/>
+              <g class="bv-folds"></g>
+            </g>
+          </defs>
+          <rect class="bv-grid" width="100%" height="100%" fill="url(#${gridId})"/>
+          <g class="bv-world" visibility="hidden">
+            <rect class="bv-paper" vector-effect="non-scaling-stroke"/>
+            <rect class="bv-margin" vector-effect="non-scaling-stroke"/>
+            <g class="bv-net"></g>
+          </g>
+        </svg>
+        <div class="bv-scale" aria-hidden="true"><span></span><i></i></div>
+      </div>
+      <div class="bv-top">
+        <div class="bv-buttons" role="group" aria-label="Fit drawing">
+          ${button("sheet","Sheet","Fit sheet",true)}${button("net","Net","Fit net",true)}
+        </div>
+        <div class="bv-buttons" role="group" aria-label="Drawing guides">
+          ${button("grid","Grid","Show workspace grid",false)}${button("margin","Margins","Show page margins",false)}
+        </div>
+      </div>
+      <div class="bv-zoom bv-buttons" role="group" aria-label="Zoom">
+        ${button("minus","","Zoom out",false)}<button type="button" class="bv-percent" data-bv="reset" title="Reset zoom" aria-label="Reset zoom">100%</button>${button("plus","","Zoom in",false)}
+      </div>
+      <div class="bv-status" role="status" hidden></div>
+      <div class="bv-footer">
+        <div class="bv-key"><span><i></i>Cut</span><span class="bv-fold-key"><i></i><b>Score</b></span></div>
+        <div class="bv-sizes"><span><b>Net</b> <output class="bv-net-size">—</output></span><span><b>Sheet</b> <output class="bv-paper-size">—</output></span></div>
+      </div>`;
+    mount.textContent = "";
+    mount.append(view);
+    const get = selector => view.querySelector(selector);
+    const stage = get(".bv-stage"), world = get(".bv-world");
+    const paper = get(".bv-paper"), margin = get(".bv-margin"), net = get(".bv-net");
+    const folds = get(".bv-folds"), outline = get(".bv-outline"), status = get(".bv-status");
+    const actions = Object.fromEntries(Array.from(view.querySelectorAll("button[data-bv]"), b => [b.dataset.bv, b]));
+    const camera = {mode:"sheet", auto:true, cx:0, cy:0, scale:1, fit:1};
+    const visible = {grid:true, margin:true};
+    let last = null, lastPreset, lastArrangement, lastPacked, netBox = null, frame = 0;
+    const pointers = new Map();
+    function frameBox() {
+      if (camera.mode === "net" && netBox) return netBox;
+      return {x:0,y:0,w:last.pageWidth,h:last.pageHeight};
+    }
+    function draw() {
+      frame = 0;
+      const w = stage.clientWidth, h = stage.clientHeight;
+      if (!w || !h || !last) return;
+      const box = frameBox(), compact = w < 520 || h < 300;
+      const side = compact ? 14 : 30;
+      const top = compact ? 41 : 57, bottom = compact ? 35 : 47;
+      camera.fit = Math.min(Math.max(1,w-2*side)/box.w, Math.max(1,h-top-bottom)/box.h);
+      if (camera.auto) {
+        camera.scale = camera.fit;
+        camera.cx = box.x + box.w/2;
+        camera.cy = box.y + box.h/2 - (top-bottom)/(2*camera.fit);
+      }
+      const s = camera.scale, tx = w/2-camera.cx*s, ty = h/2-camera.cy*s;
+      world.setAttribute("transform", "translate(" + tx + " " + ty + ") scale(" + s + ")");
+      const gridStep = roundStep(30/s) * s;
+      attrs(get("pattern"),{x:tx % gridStep, y:ty % gridStep, width:gridStep, height:gridStep});
+      const scaleMm = roundStep((compact ? 46 : 68)/s);
+      get(".bv-scale span").textContent = fmt.format(scaleMm) + " mm";
+      get(".bv-scale i").style.width = (scaleMm*s) + "px";
+      const zoom = s / camera.fit;
+      actions.reset.textContent = Math.round(zoom * 100) + "%";
+      actions.minus.disabled = zoom <= .125001;
+      actions.plus.disabled = zoom >= 15.9999;
+    }
+    function schedule() { if (!frame) frame = requestAnimationFrame(draw); }
+    function fit(mode) {
+      camera.mode = mode; camera.auto = true;
+      for (const name of ["sheet","net"]) actions[name].setAttribute("aria-pressed", String(mode === name));
+      schedule();
+    }
+    function update(geo, config, layout) {
+      if (!geo?.ok || !layout?.ok) {
+        status.hidden = false;
+        status.textContent = last ? "Last valid drawing" : "Enter valid dimensions to preview.";
+        status.title = (geo?.errors || []).concat(layout?.errors || []).join(" ");
+        return;
+      }
+      // A new sheet or packing arrangement should be visible even after zooming into a flap.
+      if (last && (lastPreset !== config.pageSize || lastPacked !== Boolean(config.packed) ||
+          lastArrangement !== config.arrangement || (config.pageSize === "custom" &&
+          (last.pageWidth !== layout.pageWidth || last.pageHeight !== layout.pageHeight)))) fit("sheet");
+      last = layout;
+      lastPreset = config.pageSize;
+      lastArrangement = config.arrangement;
+      lastPacked = Boolean(config.packed);
+      world.setAttribute("visibility","visible");
+      world.classList.toggle("bv-tight", layout.marginFits === false);
+      const {pageWidth,pageHeight} = layout;
+      const m = layout.margin;
+      attrs(paper, {x:0,y:0,width:pageWidth,height:pageHeight});
+      attrs(margin,{x:m,y:m,width:Math.max(0,pageWidth-2*m),height:Math.max(0,pageHeight-2*m)});
+      outline.setAttribute("d",geo.outline);
+      folds.textContent = "";
+      for (const fold of geo.folds) {
+        const path = document.createElementNS(ns,"path");
+        attrs(path,{d:fold.d,"vector-effect":"non-scaling-stroke"});
+        const title = document.createElementNS(ns,"title");
+        title.textContent = fold.label;
+        path.append(title); folds.append(path);
+      }
+      const copies = document.createDocumentFragment();
+      let left=Infinity, top=Infinity, right=-Infinity, bottom=-Infinity;
+      for (const placement of layout.placements) {
+        const copy = document.createElementNS(ns,"use");
+        attrs(copy,{class:"bv-copy",href:"#"+gridId+"-die",transform:placement.transform});
+        copies.append(copy);
+        left=Math.min(left,placement.x); top=Math.min(top,placement.y);
+        right=Math.max(right,placement.x+placement.width); bottom=Math.max(bottom,placement.y+placement.height);
+      }
+      net.textContent = "";
+      net.append(copies);
+      netBox = layout.placements.length ? {x:left,y:top,w:right-left,h:bottom-top} : null;
+      actions.net.disabled = !netBox;
+      if (!netBox && camera.mode === "net") fit("sheet");
+      view.classList.toggle("bv-perforate", Boolean(config.perforate));
+      get(".bv-fold-key b").textContent = config.perforate ? "Perforation" : "Score";
+      get(".bv-net-size").textContent = displaySize(layout.netWidth,layout.netHeight);
+      get(".bv-paper-size").textContent = displaySize(pageWidth,pageHeight);
+      let warning = "";
+      if (layout.packing?.limited && config.packed) warning = "Packed layout exceeds preview limit";
+      else if (!layout.fits) warning = netBox ? "Net extends beyond sheet" : "No copy fits on this sheet";
+      else if (!layout.marginFits) warning = "Net extends into margin";
+      status.hidden = !warning;
+      status.textContent = warning;
+      status.title = warning ? layout.message || warning : "";
+      schedule();
+    }
+    function position(event) {
+      const rect = stage.getBoundingClientRect();
+      return {x:event.clientX-rect.left, y:event.clientY-rect.top};
+    }
+    function shift(x,y) {
+      camera.cx -= x/camera.scale; camera.cy -= y/camera.scale; camera.auto = false;
+      schedule();
+    }
+    function zoomBy(factor, p={x:stage.clientWidth/2,y:stage.clientHeight/2}) {
+      if (!last) return;
+      const old = camera.scale;
+      const next = Math.min(camera.fit*16,Math.max(camera.fit/8,old*factor));
+      camera.cx += (p.x-stage.clientWidth/2) * (1/old-1/next);
+      camera.cy += (p.y-stage.clientHeight/2) * (1/old-1/next);
+      camera.scale = next; camera.auto = false; schedule();
+    }
+    function toggle(name) {
+      actions[name].setAttribute("aria-pressed",String(visible[name]));
+      view.classList.toggle("bv-hide-" + name, !visible[name]);
+    }
+    for (const name of ["grid","margin"]) {
+      actions[name].addEventListener("click",()=>{ visible[name] = !visible[name]; toggle(name); });
+      toggle(name);
+    }
+    for (const mode of ["sheet","net"]) actions[mode].addEventListener("click",()=>fit(mode));
+    actions.minus.addEventListener("click",()=>zoomBy(.8));
+    actions.plus.addEventListener("click",()=>zoomBy(1.25));
+    actions.reset.addEventListener("click",()=>fit(camera.mode));
+    stage.addEventListener("dblclick",()=>fit(camera.mode));
+    stage.addEventListener("wheel", e=>{
+      if (!last) return;
+      e.preventDefault();
+      const dy = e.deltaY*(e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? stage.clientHeight : 1);
+      zoomBy(Math.exp(-Math.max(-250,Math.min(250,dy))*.002),position(e));
+    },{passive:false});
+    stage.addEventListener("pointerdown", e=>{
+      if (!last || e.button !== 0) return;
+      stage.focus({preventScroll:true}); stage.setPointerCapture(e.pointerId);
+      pointers.set(e.pointerId,position(e)); stage.classList.add("bv-drag");
+    });
+    stage.addEventListener("pointermove", e=>{
+      const prev = pointers.get(e.pointerId);
+      if (!prev) return;
+      const p = position(e);
+      pointers.set(e.pointerId,p);
+      if (pointers.size === 1) shift(p.x-prev.x,p.y-prev.y);
+      if (pointers.size === 2) {
+        const other = Array.from(pointers).find(([id])=>id !== e.pointerId)[1];
+        const span = Math.hypot(prev.x-other.x,prev.y-other.y);
+        const next = Math.hypot(p.x-other.x,p.y-other.y);
+        if (span < 1 || next < 1) return;
+        zoomBy(next/span,{x:(prev.x+other.x)/2,y:(prev.y+other.y)/2});
+        shift((p.x-prev.x)/2,(p.y-prev.y)/2);
+      }
+    });
+    for (const event of ["lostpointercapture","pointerup","pointercancel"])
+      stage.addEventListener(event,e=>{ pointers.delete(e.pointerId); if (!pointers.size) stage.classList.remove("bv-drag"); });
+    stage.addEventListener("keydown",e=>{
+      switch(e.key) {
+      case "Home": case "0": fit(camera.mode); break;
+      case "+": case "=": zoomBy(1.25); break;
+      case "-": zoomBy(.8); break;
+      case "ArrowLeft": shift(30,0); break;
+      case "ArrowRight": shift(-30,0); break;
+      case "ArrowUp": shift(0,30); break;
+      case "ArrowDown": shift(0,-30); break;
+      default: return;
+      }
+      e.preventDefault();
+    });
+    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(schedule) : null;
+    if (observer) observer.observe(stage);
+    else window.addEventListener("resize",schedule);
+    fit("sheet");
+    return {update, destroy() {
+      if (observer) observer.disconnect(); else window.removeEventListener("resize",schedule);
+      if (frame) cancelAnimationFrame(frame);
+      view.remove();
+    }};
+  }
+  return {create};
+})();
+
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const initial = {
+    length:66, width:10, height:151, thumb:10, tuck:10, glue:8, angle:80, thickness:0.3,
+    radius:15, thumbEnd:'top', pageSize:'a4-landscape', pageWidth:297, pageHeight:210,
+    margin:25, resolution:72, arrangement:'vertical', copyGap:2, rotateCopies:true,
+    packed:false, perforate:false, unit:'mm'
+  };
+  const storageKey = 'boxform.settings.v1';
+  const lengthFields = ['length','width','height','thumb','tuck','glue','thickness','radius','margin','copyGap','pageWidth','pageHeight'];
+  const numberFields = [...lengthFields, 'angle', 'resolution'];
+  const units = {mm:1, cm:10, in:25.4};
+  const model = {...initial};
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    if (saved && typeof saved === 'object') {
+      for (const key of Object.keys(initial)) {
+        if (typeof saved[key] === typeof initial[key]) model[key] = saved[key];
+      }
+      if (!Object.prototype.hasOwnProperty.call(units,model.unit) || !BoxPage.layout(BoxGeo.build(model),model).ok) Object.assign(model,initial);
+    }
+  } catch (_) { Object.assign(model,initial); }
+  const view = BoxView.create($('viewport'));
+  const printStyle = document.createElement('style');
+  document.head.append(printStyle);
+  const presetMap = new Map(BoxPage.presets.map(p => [p.id,p]));
+  $('pageSize').textContent = '';
+  $('pageSize').append(...BoxPage.presets.map(p => new Option(p.label, p.id)));
+  let geo, layout, toastTimer, cachedSvg;
+  function showToast(message) {
+    clearTimeout(toastTimer);
+    $('toast').textContent = message;
+    $('toast').hidden = false;
+    toastTimer = setTimeout(() => { $('toast').hidden = true; }, 2700);
+  }
+  function markButtons(attr,value) {
+    document.querySelectorAll('['+attr+']').forEach(button => {
+      button.setAttribute('aria-pressed',String(button.getAttribute(attr) === value));
+    });
+  }
+  function showPanel(panel) {
+    $('box-panel').hidden = panel !== 'box';
+    $('page-panel').hidden = panel !== 'page';
+    markButtons('data-panel',panel);
+    $('box-form').scrollTop = 0;
+  }
+  function shown(mm) {
+    return Number.isFinite(mm) ? String(Number((mm / units[model.unit]).toFixed(8))) : '';
+  }
+  function syncControls() {
+    for (const key of numberFields) {
+      $(key).value = lengthFields.includes(key) ? shown(model[key]) : model[key] ?? '';
+    }
+    $('pageSize').value = model.pageSize;
+    $('thumbEnd').value = model.thumbEnd;
+    $('perforate').checked = model.perforate;
+    $('rotateCopies').checked = model.rotateCopies;
+    document.querySelectorAll('[data-length-unit]').forEach(el => { el.textContent = model.unit; });
+    markButtons('data-unit',model.unit);
+    markButtons('data-arrange',model.arrangement);
+  }
+  function syncSheet() {
+    const paper = presetMap.get(model.pageSize);
+    const custom = paper.id === 'custom';
+    for (const [key, dimension] of [['pageWidth','width'],['pageHeight','height']]) {
+      $(key).disabled = !custom;
+      if (!custom) $(key).value = shown(paper[dimension] ?? layout[key]);
+    }
+  }
+  function refresh() {
+    geo = BoxGeo.build(model);
+    layout = BoxPage.layout(geo,model);
+    cachedSvg = null;
+    view.update(geo,model,layout);
+    syncSheet();
+    const exportable = layout.ok && layout.fits;
+    $('export').disabled = $('print').disabled = !exportable;
+    const capacity = $('capacity');
+    const count = layout.capacity;
+    capacity.textContent = layout.ok
+      ? (model.packed ? layout.count.toLocaleString() + ' on sheet' : count.toLocaleString() + (count === 1 ? ' box fits' : ' boxes fit'))
+      : '— boxes fit';
+    capacity.title = 'Each box reserves a rectangle around its unfolded outline, with the selected spacing.';
+    if (layout.ok && layout.packing && !layout.packing.proven) capacity.title += ' Best layout found with these settings.';
+    $('fit-max').disabled = !model.packed && (!layout.ok || count === 0 || layout.packing.limited);
+    $('fit-max').setAttribute('aria-pressed',String(model.packed));
+    $('fit-max').textContent = model.packed ? 'Single box' : 'Fit max on page';
+    $('fit-max').title = layout.packing?.limited ? 'Choose a smaller sheet or a larger gap to place up to 2,000 copies per sheet.'
+      : (model.packed ? 'Return to one centered net' : 'Place the fitted copies at actual size');
+    $('live-state').classList.toggle('hold',!exportable);
+    $('live-state').lastElementChild.textContent = exportable ? 'Live' : 'Check settings';
+    const issues = $('issues');
+    issues.textContent = '';
+    issues.hidden = exportable;
+    if (!exportable) {
+      const message = document.createElement('div');
+      message.textContent = layout.message || layout.errors.join(' ');
+      issues.append(message);
+      if (layout.ok && !layout.fits) {
+        const fix = document.createElement('button');
+        fix.type = 'button'; fix.className = 'bf-text-btn'; fix.textContent = 'Fit sheet to drawing';
+        fix.addEventListener('click',fitSheet); issues.append(fix);
+      }
+    }
+    if (layout.ok) {
+      try { localStorage.setItem(storageKey,JSON.stringify(model)); } catch (_) {}
+    }
+  }
+  function fitSheet() {
+    model.packed = false; model.pageSize = 'fit';
+    $('pageSize').value = 'fit';
+    refresh();
+  }
+  function source() {
+    if (!layout.ok || !layout.fits) return null;
+    if (cachedSvg === null) cachedSvg = BoxPage.svg(geo,model,layout);
+    return cachedSvg;
+  }
+  function preparePrint() {
+    const xml = source();
+    $('print-output').textContent = '';
+    if (xml === null) {
+      printStyle.textContent = '';
+      $('print-output').textContent = layout.message || 'Correct the sheet layout before printing.';
+      return false;
+    }
+    const sheet = new DOMParser().parseFromString(xml,'image/svg+xml').documentElement;
+    $('print-output').append(document.importNode(sheet,true));
+    printStyle.textContent = '@page { size: '+layout.pageWidth+'mm '+layout.pageHeight+'mm; margin: 0; }';
+    return true;
+  }
+  $('box-form').addEventListener('submit',e => e.preventDefault());
+  function changeNumber(event) {
+    const input = event.target;
+    if (!numberFields.includes(input.id) || input.disabled) return;
+    const n = input.valueAsNumber;
+    const value = Number.isFinite(n) ? n * (lengthFields.includes(input.id) ? units[model.unit] : 1) : null;
+    if (value === model[input.id]) return;
+    model[input.id] = value;
+    refresh();
+  }
+  $('box-form').addEventListener('input',changeNumber);
+  $('box-form').addEventListener('change',event => {
+    const id = event.target.id;
+    if (id === 'pageSize') {
+      model.pageSize = event.target.value;
+      if (model.pageSize === 'custom') {
+        $('pageWidth').value = shown(model.pageWidth); $('pageHeight').value = shown(model.pageHeight);
+      }
+    } else if (id === 'thumbEnd') model[id] = event.target.value;
+    else if (id === 'perforate' || id === 'rotateCopies') model[id] = event.target.checked;
+    else { changeNumber(event); return; }
+    refresh();
+  });
+  for (const button of document.querySelectorAll('[data-panel]')) {
+    button.addEventListener('click',() => showPanel(button.dataset.panel));
+  }
+  for (const button of document.querySelectorAll('[data-unit]')) {
+    button.addEventListener('click',() => {
+      model.unit = button.dataset.unit;
+      syncControls(); refresh();
+    });
+  }
+  for (const button of document.querySelectorAll('[data-arrange]')) {
+    button.addEventListener('click',() => {
+      model.arrangement = button.dataset.arrange;
+      markButtons('data-arrange',model.arrangement); refresh();
+    });
+  }
+  $('fit-sheet').addEventListener('click',fitSheet);
+  $('fit-max').addEventListener('click',() => { model.packed = !model.packed; refresh(); });
+  $('export').addEventListener('click',() => {
+    const xml = source(); if (xml === null) return;
+    const url = URL.createObjectURL(new Blob([xml],{type:'image/svg+xml;charset=utf-8'}));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'card-box-'+[model.length,model.width,model.height].map(n => Number(n.toFixed(5))).join('x')+'mm'+
+      (layout.count > 1 ? '-'+layout.count+'-up' : '')+'.svg';
+    link.hidden = true;
+    document.body.append(link);
+    try { link.click(); } finally { link.remove(); setTimeout(() => URL.revokeObjectURL(url),60000); }
+    showToast('SVG exported');
+  });
+  $('print').addEventListener('click',() => { if (preparePrint()) window.print(); });
+  window.addEventListener('beforeprint',preparePrint);
+  window.addEventListener('afterprint',() => { $('print-output').textContent = ''; });
+  $('guide').addEventListener('click',() => $('guide-dialog').showModal());
+  $('guide-close').addEventListener('click',() => $('guide-dialog').close());
+  $('reset').addEventListener('click',() => {
+    if (!window.confirm('Restore the example carton and page settings?')) return;
+    Object.assign(model,initial); syncControls(); refresh(); showPanel('box'); $('guide-dialog').close();
+  });
+  syncControls(); showPanel('box'); refresh();
+})();
+</script>
+</body>
+</html>
