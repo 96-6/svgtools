@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>Boxform · Tuck-end carton designer</title>
+  <title>Boxform · Folding carton designer</title>
   <style>:root {
   --ink: #20352b;
   --muted: #617069;
@@ -90,6 +90,9 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .bf-dimension-inputs .bf-entry { width: 80px; }
 .bf-box-diagram { width: 100%; max-height: 136px; display: block; }
 .bf-space { margin-top: 12px; }
+.bf-mark-outputs { display: grid; grid-template-columns: repeat(auto-fit,minmax(118px,1fr)); gap: 7px; margin-top: 12px; }
+.bf-mark-outputs .bf-btn { height: 32px; min-width: 0; padding: 0 5px; gap: 4px; font-size: 11.5px; }
+.bf-mark-outputs .bf-icon { width: 14px; height: 14px; }
 .bf-text-btn { display: inline-block; background: none; border: 0; color: var(--green); padding: 4px 0; margin-top: 4px; font-size: 11.5px; text-decoration: underline; text-underline-offset: 2px; }
 .bf-arrange { gap: 8px; }
 .bf-arrange button { min-height: 33px; flex: 1; gap: 6px; border-color: #d3dccf; font-size: 12px; }
@@ -97,6 +100,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .bf-arrange button[aria-pressed="true"] { color: #24573a; background: #eaf3e5; border-color: #9ab892; }
 .bf-toggle { gap: 8px; position: relative; cursor: pointer; font-size: 12px; min-height: 25px; }
 .bf-toggle > span:first-child { flex: 1; }
+.bf-toggle .bf-track { align-self: center; }
 .bf-toggle input { position: absolute; opacity: 0; width: 1px; height: 1px; right: 12px; }
 .bf-track { display: block; flex: none; width: 31px; height: 18px; border-radius: 12px; background: #bac6b8; padding: 3px; }
 .bf-track::after { display: block; content: ''; background: #fff; border-radius: 50%; width: 12px; height: 12px; box-shadow: 0 1px 2px #0a1c1120; }
@@ -125,6 +129,11 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .bf-dialog-body { padding: 6px 18px; font-size: 13px; line-height: 1.5; }
 .bf-dialog-body h3 { margin: 12px 0 4px; font-size: 13px; }
 .bf-dialog-body p { margin: 0 0 12px; color: #546356; }
+.bf-mark-steps { margin: 0 0 14px; padding-left: 20px; color: #546356; }
+.bf-mark-steps li + li { margin-top: 5px; }
+.bf-lock-detail { margin: 0 0 14px; padding: 10px 12px 7px; border: 1px solid var(--line); border-radius: 6px; background: #f7faf4; }
+.bf-lock-detail svg { display: block; width: 100%; max-width: 360px; height: auto; }
+.bf-lock-detail figcaption { font-size: 11px; color: var(--muted); }
 .bf-dialog-foot { border-top: 1px solid var(--line); border-bottom: 0; justify-content: flex-end; }
 .bf-toast { position: fixed; bottom: 21px; left: 50%; transform: translateX(-50%); background: #253c2d; color: white; border-radius: 7px; padding: 9px 16px; font-size: 12px; z-index: 20; }
 #print-output { display: none; }
@@ -194,7 +203,8 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .bv-tight .bv-margin { stroke:#a68c53; }
 .bv-outline { stroke:#24342a; stroke-width:1.65px; stroke-linecap:round; stroke-linejoin:round; fill:#f5f8f3; }
 .bv-folds path { stroke:#3b68b4; stroke-width:1.3px; stroke-linecap:butt; fill:none; }
-.bv-perforate .bv-folds path { stroke:#aa378b; stroke-dasharray:4 3; }
+.bv-cuts path { stroke:#24342a; stroke-width:1.65px; stroke-linejoin:round; stroke-linecap:butt; fill:none; }
+.bv-registration { stroke:#148349; stroke-linecap:butt; stroke-linejoin:round; }
 .bv-hide-grid .bv-grid, .bv-hide-margin .bv-margin { display:none; }
 .bv-top, .bv-zoom, .bv-status { grid-area:1/1; z-index:1; }
 .bv-top {
@@ -236,7 +246,8 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .bv-key i { display:block;width:16px; border-top:2px solid #24342a; }
 .bv-key b { font-weight:500; }
 .bv-fold-key i { border-color:#3b68b4; }
-.bv-perforate .bv-fold-key i { border-color:#aa378b; border-top-style:dashed; }
+.bv-mark-key i { border-color:#148349; }
+.bv-mark-key[hidden] { display:none; }
 .bv-sizes { flex-wrap:wrap; justify-content:flex-end; gap:4px 12px; color:#526458; }
 .bv-sizes span { white-space:nowrap; }
 .bv-sizes b { margin-right:3px; font-weight:500; }
@@ -268,7 +279,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
     <symbol id="bf-box" viewBox="0 0 24 24"><path d="m3.5 7.2 8.5-4 8.5 4v10l-8.5 4-8.5-4zM3.5 7.2l8.5 4.1 8.5-4.1M12 11.3v10M8 5.1l8.4 4.1"/></symbol>
     <symbol id="bf-page" viewBox="0 0 24 24"><path d="M5.5 3.5H14L19 9v11.5H5.5zM14 3.5V9h5M8.5 13h7M8.5 16.5H14"/></symbol>
     <symbol id="bf-sliders" viewBox="0 0 24 24"><path d="M4 7h4m4 0h8M4 17h9m4 0h3"/><circle cx="10" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></symbol>
-    <symbol id="bf-dieline" viewBox="0 0 24 24"><path d="M7 7V3h6v4h5v4h3v6h-8v4H7v-4H3V7z"/><path stroke-dasharray="1.5 2" d="M7 7v10M13 7v10m-6-6h11"/></symbol>
+    <symbol id="bf-dieline" viewBox="0 0 24 24"><path d="M7 7V3h6v4h5v4h3v6h-8v4H7v-4H3V7z"/><path d="M7 7v10M13 7v10m-6-6h11"/></symbol>
     <symbol id="bf-vertical" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="1.5"/><path d="M12 16V8m-3 3 3-3 3 3"/></symbol>
     <symbol id="bf-horizontal" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="1.5"/><path d="M8 12h8m-3-3 3 3-3 3"/></symbol>
     <symbol id="bf-close" viewBox="0 0 24 24"><path d="m6 6 12 12m0-12L6 18"/></symbol>
@@ -282,7 +293,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
           <path fill="#b9d8ab" stroke="#b9d8ab" d="m8.6 12.8 3.2-5.4 9.8-3.6-3.4 4.6z"/>
         </g>
       </svg>
-      <h1>Boxform</h1><span class="bf-caption">Tuck-end carton designer</span>
+      <h1>Boxform</h1><span class="bf-caption">Folding carton designer</span>
     </div>
     <nav class="bf-actions" aria-label="Document actions">
       <button type="button" id="guide" class="bf-btn bf-quiet" title="Guide" aria-label="Guide"><svg class="bf-icon"><use href="#bf-book"/></svg><span>Guide</span></button>
@@ -335,15 +346,42 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
               </svg>
             </div>
           </section>
-          <section class="bf-section"><h3>Tuck closure</h3><div class="bf-pair">
-            <label class="bf-field" for="tuck">Tuck flap depth<span class="bf-entry"><input id="tuck" type="number" value="10" step="any" inputmode="decimal" required><span data-length-unit>mm</span></span></label>
-            <label class="bf-field" for="radius">Corner radius<span class="bf-entry"><input id="radius" type="number" value="15" step="any" inputmode="decimal" required><span data-length-unit>mm</span></span></label>
-            <label class="bf-field" for="thumb">Thumb hole diameter<span class="bf-entry"><input id="thumb" type="number" value="10" step="any" inputmode="decimal" required><span data-length-unit>mm</span></span></label>
-            <label class="bf-field" for="thumbEnd">Thumb hole position<select id="thumbEnd"><option value="top" selected>Top</option><option value="bottom">Bottom</option><option value="both">Both ends</option><option value="none">None</option></select></label>
-          </div></section>
-          <section class="bf-section"><h3>Glue &amp; material</h3><div class="bf-pair">
-            <label class="bf-field" for="glue">Glue flap width<span class="bf-entry"><input id="glue" type="number" value="8" step="any" inputmode="decimal" required><span data-length-unit>mm</span></span></label>
-            <label class="bf-field" for="angle">Glue flap angle<span class="bf-entry"><input id="angle" type="number" value="80" step="any" inputmode="decimal" required><span>°</span></span></label>
+          <section class="bf-section"><h3>End closures</h3>
+            <label class="bf-field" for="closure">Closure style<select id="closure">
+              <option value="tuck-both">Tuck at both ends</option>
+              <option value="glue-bottom">Top opens · glued bottom</option>
+              <option value="glue-top">Bottom opens · glued top</option>
+              <option value="glue-both">Glue both ends</option>
+            </select></label>
+            <div id="glue-end-settings" class="bf-space" hidden>
+              <label class="bf-field" for="glueOverlap">End flap overlap<span class="bf-entry"><input id="glueOverlap" type="number" value="5" step="any" inputmode="decimal" aria-describedby="bf-overlap-hint" required><span data-length-unit>mm</span></span></label>
+              <p class="bf-note" id="bf-overlap-hint">Width of the bonding area between the two broad end flaps.</p>
+            </div>
+          </section>
+          <div id="tuck-settings">
+            <section class="bf-section"><h3>Tuck &amp; thumb hole</h3><div class="bf-pair">
+              <label class="bf-field" for="tuck">Tuck flap depth<span class="bf-entry"><input id="tuck" type="number" value="10" step="any" inputmode="decimal" required><span data-length-unit>mm</span></span></label>
+              <label class="bf-field" for="radius">Corner radius<span class="bf-entry"><input id="radius" type="number" value="15" step="any" inputmode="decimal" required><span data-length-unit>mm</span></span></label>
+              <label class="bf-field" for="thumb">Thumb hole diameter<span class="bf-entry"><input id="thumb" type="number" value="10" step="any" inputmode="decimal" required><span data-length-unit>mm</span></span></label>
+              <label id="thumb-end-field" class="bf-field" for="thumbEnd">Thumb hole position<select id="thumbEnd"><option value="top" selected>Top</option><option value="bottom">Bottom</option><option value="both">Both ends</option><option value="none">None</option></select></label>
+            </div></section>
+            <section id="lock-settings" class="bf-section"><h3>Tuck locks</h3>
+              <label id="lock-end-field" class="bf-field" for="locks">Lock placement<select id="locks">
+                <option value="both">All tuck ends</option><option value="top">Top only</option>
+                <option value="bottom">Bottom only</option><option value="none">No locks</option>
+              </select></label>
+              <div id="lock-dimensions" class="bf-space">
+                <div class="bf-pair">
+                  <label class="bf-field" for="lockLength">Lock length<span class="bf-entry"><input id="lockLength" type="number" value="5" step="any" inputmode="decimal" required title="Distance from the lid edge to the start of the angled cut"><span data-length-unit>mm</span></span></label>
+                  <label class="bf-field" for="lockDepth">Hook depth<span class="bf-entry"><input id="lockDepth" type="number" value="0.6" step="any" inputmode="decimal" required title="Depth of the 45° cut into the lid" disabled><span data-length-unit>mm</span></span></label>
+                </div>
+                <label class="bf-toggle bf-space" for="lockAuto"><span>Use twice the board thickness for hook depth</span><input id="lockAuto" type="checkbox" role="switch" checked><span class="bf-track" aria-hidden="true"></span></label>
+              </div>
+            </section>
+          </div>
+          <section class="bf-section"><h3>Side seam &amp; material</h3><div class="bf-pair">
+            <label class="bf-field" for="glue">Side glue flap width<span class="bf-entry"><input id="glue" type="number" value="8" step="any" inputmode="decimal" required><span data-length-unit>mm</span></span></label>
+            <label class="bf-field" for="angle">Side flap angle<span class="bf-entry"><input id="angle" type="number" value="80" step="any" inputmode="decimal" required><span>°</span></span></label>
             <label class="bf-field" for="thickness">Material thickness<span class="bf-entry"><input id="thickness" type="number" value="0.3" step="any" inputmode="decimal" required><span data-length-unit>mm</span></span></label>
           </div></section>
         </div>
@@ -370,9 +408,30 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
             <div class="bf-pair"><label class="bf-field" for="copyGap">Gap between copies<span class="bf-entry"><input id="copyGap" type="number" value="2" step="any" inputmode="decimal" required><span data-length-unit>mm</span></span></label></div>
             <label class="bf-toggle bf-space" for="rotateCopies"><span>Allow quarter-turns</span><input id="rotateCopies" type="checkbox" role="switch" checked><span class="bf-track" aria-hidden="true"></span></label>
           </section>
-          <section class="bf-section"><h3>Fold lines</h3>
-            <label class="bf-toggle" for="perforate"><span>Perforate folds</span><input id="perforate" type="checkbox" role="switch"><span class="bf-track" aria-hidden="true"></span></label>
-            <p class="bf-note">Perforated folds export as continuous magenta lines for LightBurn’s Perforation Mode.</p>
+          <section class="bf-section"><h3>Print &amp; cut marks</h3>
+            <label class="bf-field" for="markStyle">Mark style<select id="markStyle" aria-controls="mark-settings">
+              <option value="none">None</option>
+              <option value="crop">Corner crop marks</option>
+              <option value="cross">Registration crosses</option>
+            </select></label>
+            <div id="mark-settings" class="bf-space" hidden>
+              <label class="bf-field" for="markAnchor">Position<select id="markAnchor" aria-describedby="mark-position-hint">
+                  <option value="sheet">Sheet corners</option>
+                  <option value="drawing">Drawing corners</option>
+              </select></label>
+              <p id="mark-position-hint" class="bf-note">Sheet marks sit inside the four page corners.</p>
+              <div class="bf-pair bf-space">
+                <label class="bf-field" for="markInset"><span id="mark-offset-label">Paper edge inset</span><span class="bf-entry"><input id="markInset" type="number" step="any" value="3" inputmode="decimal" title="Minimum clearance from the paper edge to the mark ink" required><span data-length-unit>mm</span></span></label>
+                <label class="bf-field" for="markGap">Die clearance<span class="bf-entry"><input id="markGap" type="number" step="any" value="1" inputmode="decimal" title="Minimum gap between the mark ink and the carton outline" required><span data-length-unit>mm</span></span></label>
+                <label class="bf-field" for="markLength">Arm length<span class="bf-entry"><input id="markLength" type="number" step="any" value="2.5" inputmode="decimal" title="Length of one arm. A registration cross spans two arms." required><span data-length-unit>mm</span></span></label>
+                <label class="bf-field" for="markStroke">Line width<span class="bf-entry"><input id="markStroke" type="number" step="any" value="0.2" inputmode="decimal" required><span data-length-unit>mm</span></span></label>
+              </div>
+              <div class="bf-mark-outputs">
+                <button type="button" id="marks-export" class="bf-btn"><svg class="bf-icon" aria-hidden="true"><use href="#bf-save"/></svg>Marks-only SVG</button>
+                <button type="button" id="marks-print" class="bf-btn"><svg class="bf-icon" aria-hidden="true"><use href="#bf-print"/></svg>Print marks only</button>
+              </div>
+              <p class="bf-note">Place the marks-only SVG on your artwork at the same page origin and print at 100%.</p>
+            </div>
           </section>
         </div>
       </form>
@@ -388,29 +447,55 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
     <div class="bf-dialog-body">
       <h3>Measure the carton</h3><p>Length runs across the front panel, width runs front to back, and height runs along the vertical folds. These are distances between fold lines. Material thickness adjusts the clearance for the tuck flaps.</p>
       <h3>Choose a sheet</h3><p>Rotate the net under Page, select a stock sheet or enter a custom size. Fit sheet to drawing makes a sheet around one net with the chosen margin. Fit max on page lays out repeated nets using your copy gap and rotation settings. Print at actual size (100%) and turn off browser headers and footers.</p>
-      <h3>Cut, fold and assemble</h3><p>Cut the black outline. Score the blue fold lines. For perforated folds, enable Perforation Mode on the magenta Line layer in LightBurn and enter the Cut and Skip distances there.</p>
-      <p>Fold the four panels into a sleeve and glue the side flap inside the opposite panel. At each end, fold the two dust flaps inward, fold the lid over them, then slide the tongue inside the carton.</p>
+      <h3>Align printed artwork</h3><p>Under Page, choose crop marks or registration crosses. Sheet marks sit inside the page corners at the paper edge inset. Drawing marks sit outside the four corners of the entire layout, including all copies. Die clearance measures the gap from the carton outline to the mark ink.</p>
+      <ol class="bf-mark-steps">
+        <li>Export the marks-only SVG. Place it on a page of the same size in your artwork editor, matching the top-left page origins. Print the artwork with the black marks at 100%.</li>
+        <li>For LightBurn Print and Cut, choose registration crosses. Open the full SVG, then align two diagonally opposite green cross centers to the matching printed centers. Turn off output for the green layer before cutting the black lines and scoring the blue lines.</li>
+      </ol>
+      <h3>Cut and form the sleeve</h3><p>Use black for through-cuts, including the lock slits. The blue layer contains continuous crease lines. Fold the four panels into a sleeve and glue the side seam flap to the inside of the opposite panel.</p>
+      <h3>Close a tuck end</h3><p>Fold the two narrow dust flaps inward, bring the lid down and slide the rounded tongue inside the opposite wall. On a locking end, the shoulder slits catch the dust flaps as the lid closes. Lock length sets how far the straight cut reaches from the lid edge. Hook depth sets the size of the 45° cut at its tip. The tongue folds along the blue crease between the two slit tips.</p>
+      <figure class="bf-lock-detail">
+        <svg viewBox="0 0 320 62" role="img" aria-label="One shoulder of a tuck lock. The black slit turns into the lid at 45 degrees. A blue crease starts at its tip.">
+          <path d="M22 53V31H31V8H104" fill="none" stroke="#202522" stroke-width="1.8"/>
+          <path d="M31 31H67L78 42" fill="none" stroke="#202522" stroke-width="1.8"/>
+          <path d="M78 42H162" fill="none" stroke="#2456c4" stroke-width="1.8"/>
+          <g fill="#405549" font-size="10"><text x="126" y="20">Tuck tongue</text><text x="177" y="46">Tongue crease</text></g>
+        </svg>
+        <figcaption>One tuck shoulder, enlarged</figcaption>
+      </figure>
+      <h3>Close a glued end</h3><p>Fold in the narrow dust flaps, then fold one broad flap over them. Apply glue to the overlap and press the other broad flap down. With both ends glued, close the first end, load the carton, then seal the second.</p>
     </div>
     <div class="bf-dialog-foot"><button type="button" class="bf-btn" id="reset">Restore default settings</button></div>
   </dialog>
   <div id="toast" role="status" class="bf-toast" hidden></div>
   <div id="print-output" aria-hidden="true"></div>
-  <script>/* Reverse-tuck carton. Dimensions and coordinates are physical millimetres. */
+  <script>/* Carton dimensions, cut paths and creases use physical millimetres. */
 const BoxGeo = (() => {
   "use strict";
   const fmt = n => String(Number(n.toFixed(8)));
   const coords = ([x, y]) => fmt(x) + " " + fmt(y);
+  const minFeature = .001;
 
   function build(config) {
-    const {length, width, height, thumb, tuck, glue, angle, thickness, radius, thumbEnd = "both"} = config || {};
+    const {length, width, height, thumb, tuck, glue, angle, thickness, radius, thumbEnd = "both",
+      closure = "tuck-both", locks = "none", lockLength = 5, glueOverlap = 5} = config || {};
+    const autoDepth = config?.lockAuto ?? (config?.lockDepth == null);
+    const hook = autoDepth ? 2 * thickness : config?.lockDepth;
+    const glued = end => closure === "glue-both" || closure === "glue-" + end;
+    const locked = end => !glued(end) && (locks === "both" || locks === end);
+    const notched = end => !glued(end) &&
+      (closure !== "tuck-both" || thumbEnd === "both" || thumbEnd === end);
+    const anyTuck = !glued("top") || !glued("bottom");
+    const anyGlue = glued("top") || glued("bottom");
+    const anyLock = locked("top") || locked("bottom");
     const errors = [];
-    const invalid = () => ({ok:false, errors, outline:"", folds:[], panels:[], bounds:null});
-    const dimensions = [
-      ["Length", length, .001], ["Width", width, .001], ["Height", height, .001],
-      ["Thumb hole diameter", thumb, 0], ["Tuck flap size", tuck, 0],
-      ["Glue flap size", glue, 0], ["Material thickness", thickness, 0],
-      ["Rounded corners radius", radius, 0]
-    ];
+    const invalid = () => ({ok:false, errors, outline:"", cuts:[], folds:[], panels:[], bounds:null});
+    const dimensions = [["Length",length,minFeature], ["Width",width,minFeature], ["Height",height,minFeature],
+      ["Glue flap size",glue,0], ["Material thickness",thickness,0]];
+    if (anyTuck) dimensions.push(["Tuck flap size",tuck,0], ["Rounded corners radius",radius,0]);
+    if (notched("top") || notched("bottom")) dimensions.push(["Thumb hole diameter",thumb,0]);
+    if (anyGlue) dimensions.push(["End flap overlap",glueOverlap,minFeature]);
+    if (anyLock) dimensions.push(["Lock length",lockLength,minFeature], ["Hook depth",hook,0]);
     for (const [label, value, min] of dimensions) {
       if (!Number.isFinite(value) || value < min || value > 10000)
         errors.push(label + " must be between " + min + " and 10000 mm.");
@@ -419,107 +504,190 @@ const BoxGeo = (() => {
       errors.push("Glue flap angle must be greater than 0° and at most 90°.");
     if (!["top","bottom","both","none"].includes(thumbEnd))
       errors.push("Choose the end or ends for the thumb notch.");
+    if (!["tuck-both","glue-bottom","glue-top","glue-both"].includes(closure))
+      errors.push("Choose a valid end closure.");
+    if (!["top","bottom","both","none"].includes(locks))
+      errors.push("Choose the end or ends for the tuck locks.");
     if (errors.length) return invalid();
 
-    const lidDepth = width - thickness;
-    const tongueWidth = length - 2 * thickness;
+    const lidDepth = width - thickness, tongueWidth = length - 2 * thickness;
     const glueInset = glue === 0 || angle === 90 ? 0 : glue / Math.tan(angle * Math.PI / 180);
-    if (lidDepth < .001) errors.push("Reduce material thickness so the lid has a positive depth.");
-    if (tuck > 0 && tongueWidth < .001)
+    if (lidDepth < minFeature) errors.push("Reduce material thickness so the lid has a positive depth.");
+    if (anyTuck && tuck > 0 && tongueWidth < minFeature)
       errors.push("Increase the box length or reduce material thickness to leave room for the tuck tongue.");
-    if (tuck > height) errors.push("Tuck flap size must fit within the box height.");
+    if (anyTuck && tuck > height) errors.push("Tuck flap size must fit within the box height.");
     if (glue > width) errors.push("Glue flap size must fit on the adjoining side panel. Reduce it or increase the width.");
     if (glueInset > height / 2 + 1e-9)
       errors.push("The glue flap tapers past its midpoint. Increase the angle, reduce the flap size, or increase the height.");
-    if (thumbEnd !== "none" && thumb > 0) {
+    if (notched("top") || notched("bottom")) {
       if (thumb > length) errors.push("Thumb hole diameter must fit across the front panel.");
       if (thumb / 2 >= height) errors.push("Reduce the thumb hole diameter so the notch stays inside the panel.");
     }
+
+    const plainDustDepth = Math.min(width, .48 * length);
+    const lockDustDepth = anyLock ? Math.min(width, length / 2, (width+tuck) / 2) : 0;
+    if (anyLock) {
+      if (tuck - thickness < minFeature)
+        errors.push("Increase the tuck flap depth beyond the material thickness, or turn off the locks.");
+      if (lockLength - thickness < minFeature)
+        errors.push("Lock length must exceed the material thickness to leave a retaining shoulder.");
+      if (length - 2*(lockLength+hook) < minFeature)
+        errors.push("The opposing lock slits meet or cross. Reduce lock length or hook depth, or increase box length.");
+      if ((locked("top") ? lidDepth : width) - hook < minFeature)
+        errors.push("Hook depth reaches the lid hinge. Reduce hook depth or increase the box width.");
+      if (lockDustDepth - lockLength < minFeature)
+        errors.push("Lock length reaches beyond the dust flap catch. Shorten the lock or enlarge the flap.");
+    }
+    if (anyGlue) {
+      if (Math.min(width,length) - 2*thickness < minFeature)
+        errors.push("The glued end needs interior clearance for overlapping flaps. Reduce the material thickness.");
+      if (glueOverlap > lidDepth)
+        errors.push("End flap overlap must fit inside the box width after material clearance.");
+    }
     if (errors.length) return invalid();
 
-    const effectiveRadius = tuck > 0 ? Math.min(radius, tuck, tongueWidth / 2) : 0;
-    // Opposing dust flaps fold toward each other across the broad face.
-    const dustDepth = Math.min(width, .48 * length);
-    const widths = [length, width, length, width];
+    const widths = [length, width, length, width], starts = [0, length, length+width, 2*length+width];
     const names = ["Back", "Side", "Front", "Side"];
-    const starts = [0, length, length + width, 2 * length + width];
-    const span = 2 * (length + width);
-    const panels = starts.map((x, i) => ({label:names[i], x, y:0, width:widths[i], height}));
-    const folds = [];
+    const span = 2*(length+width);
+    const panels = starts.map((x,i) => ({label:names[i], x, y:0, width:widths[i], height}));
+    const folds = [], cuts = [];
     function fold(kind, label, a, b) {
       folds.push({kind, label, d:"M " + coords(a) + " L " + coords(b)});
     }
-    if (glue > 0) fold("glue","Glue flap", [0, 0], [0, height]);
-    for (let i = 1; i < starts.length; i++)
-      fold("body", "Body crease " + i, [starts[i], 0], [starts[i], height]);
+    if (glue > 0) fold("glue","Glue flap", [0,0], [0,height]);
+    for (let i=1; i<starts.length; i++) fold("body","Body crease " + i,[starts[i],0],[starts[i],height]);
 
-    let pen = "0 0";
+    let pen = "0 0", minY = 0, maxY = height;
     const path = ["M " + pen];
+    function extend(point) {
+      minY = Math.min(minY,point[1]);
+      maxY = Math.max(maxY,point[1]);
+    }
     function line(point) {
       const next = coords(point);
       if (next === pen) return;
       path.push("L " + next);
-      pen = next;
+      pen = next; extend(point);
     }
     function arc(r, sweep, point) {
       if (!Number(fmt(r))) { line(point); return; }
       const next = coords(point);
       if (next === pen) return;
       path.push("A " + fmt(r) + " " + fmt(r) + " 0 0 " + sweep + " " + next);
-      pen = next;
+      pen = next; extend(point);
     }
 
-    // Walk the top left-to-right and the bottom right-to-left. Local negative
-    // y points away from the body on both ends. Rotation preserves arc sweep.
+    function tongue(point, shoulder, reach, effectiveRadius) {
+      const a = thickness, b = length-thickness, outer = -shoulder-reach;
+      line(point(a,-shoulder));
+      line(point(a,outer+effectiveRadius));
+      arc(effectiveRadius,1,point(a+effectiveRadius,outer));
+      line(point(b-effectiveRadius,outer));
+      arc(effectiveRadius,1,point(b,outer+effectiveRadius));
+      line(point(b,-shoulder));
+    }
+    function tuckEnd(point, end, top, isLocked) {
+      const hinge = isLocked ? thickness : 0;
+      const shoulder = isLocked ? width + (top ? 0 : thickness) : lidDepth;
+      const reach = isLocked ? tuck - thickness : tuck;
+      fold("lid", end + " lid", point(0,-hinge),point(length,-hinge));
+      line(point(0,-shoulder));
+      if (tuck > 0) {
+        const r = Math.min(radius,reach,tongueWidth/2);
+        tongue(point,shoulder,reach,r);
+        const creaseX = isLocked ? lockLength+hook : thickness;
+        const creaseY = -shoulder + (isLocked ? hook : 0);
+        fold("tuck",end + " tuck tongue",point(creaseX,creaseY),point(length-creaseX,creaseY));
+        if (isLocked) {
+          // The short segment outside the tongue belongs to the perimeter. Only
+          // its inward continuation is knife-cut. The middle web is creased once.
+          for (const left of [true,false]) {
+            const u = x => left ? x : length-x;
+            const start = coords(point(u(thickness),-shoulder));
+            const elbow = coords(point(u(lockLength),-shoulder));
+            const tip = coords(point(u(creaseX),creaseY));
+            const d = "M "+start+" L "+elbow+(tip === elbow ? "" : " L "+tip);
+            cuts.push({kind:"lock",label:end+" "+(top === left ? "left" : "right")+" lock slit",d});
+          }
+        }
+      }
+      line(point(length,-shoulder));
+    }
+    function dustFlap(point, end, i, isLocked) {
+      const label = end+" dust flap "+((i+1)/2);
+      if (!isLocked) {
+        const depth = plainDustDepth, inset = Math.min(.24*width,.32*depth);
+        fold("dust",label,point(0),point(width));
+        line(point(inset*.45,-depth*.18));
+        line(point(inset,-depth));
+        line(point(width-inset,-depth));
+        line(point(width-inset*.45,-depth*.18));
+        return;
+      }
+      // Keep the receiver square through the shoulder, step away at the slit,
+      // then taper the tip to clear the tongue during insertion. The far corner
+      // has a simpler entry bevel. Orient the keeper toward the receiving wall.
+      const depth = lockDustDepth;
+      const step = Math.min(1,lockLength/4,(depth-lockLength)/2,(width-thickness)/12);
+      const bevel = Math.min(3,width*.2,depth*.3,(width-thickness)/6);
+      const lip = Math.min(thickness+2*step+(depth-lockLength-step)*Math.tan(Math.PI/12),
+        thickness+.62*(width-thickness));
+      const far = Math.max(width-bevel-(depth-bevel)*Math.tan(Math.PI/36),
+        thickness+.75*(width-thickness));
+      const contour = [[thickness,0],[thickness,-lockLength+step],[thickness+2*step,-lockLength-step],
+        [lip,-depth],[far,-depth],[width-bevel,-bevel],[width,0]];
+      const points = i===3 ? contour : contour.map(([u,v]) => [width-u,v]).reverse();
+      fold("dust",label,point(points[0][0]),point(points[points.length-1][0]));
+      for (const [u,v] of points) line(point(u,v));
+    }
+    function glueEnd(point, end, cover) {
+      // The dust flap, lap and cover stack in that order. Their crease heights
+      // differ by one board caliper. The projections overlap by exactly O:
+      // (width - thickness) + (O + thickness) - width = O.
+      const hinge = (cover ? 2 : 1)*thickness;
+      const reach = cover ? lidDepth : glueOverlap+thickness;
+      const corner = Math.min(1.5,.08*length,.18*reach);
+      const tip = -hinge-reach;
+      fold(cover ? "cover" : "lap",end+(cover ? " outer glue cover" : " inner glue lap"),
+        point(0,-hinge),point(length,-hinge));
+      line(point(0,tip+corner));
+      line(point(corner,tip));
+      line(point(length-corner,tip));
+      line(point(length,tip+corner));
+    }
+    // Trace clockwise; local negative y points out of the sleeve at either end.
     function endPanel(i, top) {
       const w = widths[i], sign = top ? 1 : -1;
-      const x = starts[i] + (top ? 0 : w), y = top ? 0 : height;
-      const point = (u, v = 0) => [x + sign * u, y + sign * v];
-      const end = top ? "Top" : "Bottom";
-      if (i === (top ? 0 : 2)) {
-        fold("lid", end + " lid", point(0), point(w));
-        line(point(0, -lidDepth));
-        if (tuck > 0) {
-          const left = thickness, right = w - thickness, outer = -lidDepth - tuck;
-          fold("tuck", end + " tuck tongue", point(left, -lidDepth), point(right, -lidDepth));
-          line(point(left, -lidDepth));
-          line(point(left, outer + effectiveRadius));
-          arc(effectiveRadius, 1, point(left + effectiveRadius, outer));
-          line(point(right - effectiveRadius, outer));
-          arc(effectiveRadius, 1, point(right, outer + effectiveRadius));
-          line(point(right, -lidDepth));
-        }
-        line(point(w, -lidDepth));
-      } else if (i % 2 === 1) {
-        fold("dust", end + " dust flap " + ((i + 1) / 2), point(0), point(w));
-        const inset = Math.min(.24 * w, .32 * dustDepth);
-        line(point(inset * .45, -dustDepth * .18));
-        line(point(inset, -dustDepth));
-        line(point(w - inset, -dustDepth));
-        line(point(w - inset * .45, -dustDepth * .18));
-      } else if (thumb > 0 && (thumbEnd === "both" || thumbEnd === end.toLowerCase())) {
-        const r = thumb / 2;
-        line(point(w / 2 - r));
-        arc(r, 0, point(w / 2 + r));
+      const x = starts[i]+(top ? 0 : w), y = top ? 0 : height;
+      const point = (u,v=0) => [x+sign*u,y+sign*v];
+      const id = top ? "top" : "bottom", end = top ? "Top" : "Bottom";
+      const cover = i === (top ? 0 : 2);
+      if (i % 2 === 1) dustFlap(point,end,i,locked(id));
+      else if (glued(id)) glueEnd(point,end,cover);
+      else if (cover) tuckEnd(point,end,top,locked(id));
+      else if (notched(id) && thumb > 0) {
+        const r = thumb/2;
+        line(point(w/2-r));
+        arc(r,0,point(w/2+r));
       }
       line(point(w));
     }
-    for (let i = 0; i < 4; i++) endPanel(i, true);
-    line([span, height]);
-    for (let i = 3; i >= 0; i--) endPanel(i, false);
+    for (let i=0; i<4; i++) endPanel(i,true);
+    line([span,height]);
+    for (let i=3; i>=0; i--) endPanel(i,false);
     if (glue > 0) {
-      line([-glue, height - glueInset]);
-      line([-glue, glueInset]);
+      line([-glue,height-glueInset]);
+      line([-glue,glueInset]);
     }
     path.push("Z");
-    const extension = Math.max(lidDepth + tuck, dustDepth);
-    return {
-      ok:true, errors, outline:path.join(" "), folds, panels,
-      bounds:{x:-glue, y:-extension, width:span + glue, height:height + 2 * extension},
-      details:{lidDepth, tongueWidth:tuck > 0 ? tongueWidth : 0, effectiveRadius, dustDepth, glueInset}
-    };
+    const effectiveRadius = anyTuck && tuck > 0 ?
+      Math.min(radius,anyLock ? tuck-thickness : tuck,tongueWidth/2) : 0;
+    return {ok:true, errors, outline:path.join(" "), cuts, folds, panels,
+      bounds:{x:-glue,y:minY,width:span+glue,height:maxY-minY},
+      details:{lidDepth, tongueWidth:anyTuck && tuck>0 ? tongueWidth : 0, effectiveRadius,
+        dustDepth:anyLock ? lockDustDepth : plainDustDepth, glueInset, hookDepth:anyLock ? hook : 0,
+        glueOverlap:anyGlue ? glueOverlap : 0}};
   }
-
   return Object.freeze({build});
 })();
 
@@ -714,6 +882,114 @@ const BoxPacking = (() => {
   return Object.freeze({plan, transform, placementLimit});
 })();
 
+/* Registration and trim marks, in physical sheet millimetres. Keep cut clearance
+   even when a cut path coincides with the edge of a packed net's envelope. */
+const BoxMarks = (() => {
+  'use strict';
+  const cutHalf = .05; // BoxPage uses a 0.1 mm cut pen.
+  const eps = 1e-7;
+  const fmt = n => Number(n.toFixed(8)).toString();
+
+  function settings(config={}) {
+    const {markStyle='none', markAnchor='sheet', markInset=3, markGap=1, markLength=2.5, markStroke=.2} = config;
+    const style = markStyle === 'off' ? 'none' : markStyle;
+    const r = {ok:true, errors:[], style, anchor:markAnchor, inset:markInset, gap:markGap,
+      length:markLength, stroke:markStroke, reserve:0};
+    if (style === 'none') return r;
+    if (!['crop','cross'].includes(style)) r.errors.push('Choose corner marks or crosshairs.');
+    if (!['sheet','drawing'].includes(markAnchor)) r.errors.push('Choose sheet corners or drawing corners.');
+    for (const [label,value,minimum] of [['Sheet inset',markInset,0],['Mark clearance',markGap,0],
+      ['Mark arm length',markLength,.001],['Mark stroke width',markStroke,.001]]) {
+      if (!Number.isFinite(value) || value < minimum || value > 10000)
+        r.errors.push(label+' must be between '+minimum+' and 10,000 mm.');
+    }
+    r.ok = !r.errors.length;
+    if (r.ok) r.reserve = markInset + markGap + cutHalf + markStroke + markLength * (style === 'cross' ? 2 : 1);
+    return r;
+  }
+
+  function rect(x1,y1,x2,y2) {
+    return {x1:Math.min(x1,x2),y1:Math.min(y1,y2),x2:Math.max(x1,x2),y2:Math.max(y1,y2)};
+  }
+  // Axis-aligned mark segments are degenerate rectangles. This is their exact
+  // centreline separation from each other and from closed rectangular net bounds.
+  function distance(a,b) {
+    const dx = Math.max(0,a.x1-b.x2,b.x1-a.x2);
+    const dy = Math.max(0,a.y1-b.y2,b.y1-a.y2);
+    return Math.hypot(dx,dy);
+  }
+
+  function build(geo, layout, config) {
+    const s = settings(config);
+    const result = {...s, paths:[]};
+    if (!s.ok || s.style === 'none') return result;
+    function fail(message) { return {...result, ok:false, errors:[message]}; }
+    const {pageWidth:w,pageHeight:h,placements} = layout || {};
+    if (![w,h].every(n => Number.isFinite(n) && n > 0) || !Array.isArray(placements))
+      return fail('Choose a valid sheet before adding marks.');
+    const boxes = [];
+    const frame = {x1:w,y1:h,x2:0,y2:0};
+    for (const p of placements) {
+      if (![p.x,p.y,p.width,p.height].every(Number.isFinite) || p.width<=0 || p.height<=0)
+        return fail('A valid placement is needed to draw marks.');
+      const b = rect(p.x,p.y,p.x+p.width,p.y+p.height);
+      boxes.push(b);
+      frame.x1=Math.min(frame.x1,b.x1); frame.y1=Math.min(frame.y1,b.y1);
+      frame.x2=Math.max(frame.x2,b.x2); frame.y2=Math.max(frame.y2,b.y2);
+    }
+
+    const drawing = s.anchor === 'drawing';
+    if (drawing && !boxes.length) return fail('Place a box on the sheet before marking the drawing.');
+    const half = s.stroke / 2;
+    const keepout = half + s.gap + cutHalf;
+    const a = s.length;
+    const paths = [];
+    const previous = [];
+    for (const sy of [-1,1]) for (const sx of [-1,1]) {
+      let x,y;
+      if (drawing) {
+        x = sx < 0 ? frame.x1 : frame.x2;
+        y = sy < 0 ? frame.y1 : frame.y2;
+      } else {
+        const centerOffset = s.inset + half + (s.style === 'cross' ? a : 0);
+        x = sx < 0 ? centerOffset : w - centerOffset;
+        y = sy < 0 ? centerOffset : h - centerOffset;
+      }
+      let commands;
+      if (s.style === 'cross') {
+        if (drawing) { x += sx * (keepout + a); y += sy * (keepout + a); }
+        commands = [[x-a,y,x+a,y], [x,y-a,x,y+a]];
+      } else if (drawing) {
+        // The two ticks are collinear with the actual trim boundaries.
+        commands = [[x+sx*keepout,y,x+sx*(keepout+a),y], [x,y+sy*keepout,x,y+sy*(keepout+a)]];
+      } else {
+        // L facing into the sheet. Both arms share the inset vertex.
+        commands = [[x-sx*a,y,x,y],[x,y,x,y-sy*a]];
+      }
+      const segments = commands.map(line => rect(...line));
+      const paperInset = s.inset + half;
+      if (segments.some(b => b.x1 < paperInset-eps || b.y1 < paperInset-eps ||
+        b.x2 > w-paperInset+eps || b.y2 > h-paperInset+eps))
+        return fail(drawing
+          ? 'The drawing needs '+fmt(s.reserve)+' mm of sheet margin for these marks. Reduce the mark size or fit the sheet to the drawing.'
+          : 'These marks extend beyond the sheet inset. Reduce the arm length or inset, or choose a larger sheet.');
+      if (segments.some(mark => boxes.some(b => distance(mark,b) < keepout - eps)))
+        return fail('A net enters the clearance around a mark. Reduce the mark size or clearance, or choose a larger sheet.');
+      if (segments.some(mark => previous.some(other => distance(mark,other) < s.stroke-eps)))
+        return fail('Corner marks overlap each other. Reduce the arm length or stroke width, or use a larger spacing between corners.');
+      previous.push(...segments);
+      const id = 'reg-'+(sy<0?'top':'bottom')+'-'+(sx<0?'left':'right');
+      const d = s.style==='crop' && !drawing
+        ? 'M '+fmt(commands[0][0])+' '+fmt(y)+' L '+fmt(x)+' '+fmt(y)+' L '+fmt(x)+' '+fmt(commands[1][3])
+        : commands.map(([x1,y1,x2,y2])=>'M '+fmt(x1)+' '+fmt(y1)+' L '+fmt(x2)+' '+fmt(y2)).join(' ');
+      paths.push({id,d});
+    }
+    result.paths = paths;
+    return result;
+  }
+  return Object.freeze({settings, clearance:config=>settings(config).reserve, build});
+})();
+
 /* Dimensions and placements are physical millimetres. SVG user units are chosen at export. */
 const BoxPage = (() => {
   'use strict';
@@ -746,6 +1022,40 @@ const BoxPage = (() => {
   const mmText = n => Number(n.toFixed(3)).toString();
   const fmt = n => Number(n.toFixed(9)).toString();
   const EPS = 1e-7;
+  function packWithMarks(geo, cfg, sheet, settings) {
+    const ordinary = BoxPacking.plan(geo,cfg,sheet);
+    if (!ordinary.count || settings.style === 'none') return ordinary;
+    if (!ordinary.limited && BoxMarks.build(geo,{...sheet,placements:ordinary.placements},cfg).ok) return ordinary;
+
+    // A sheet-corner mark can clear an arrangement on either axis. A mark
+    // outside the drawing's corners needs space beyond both axes.
+    const band = settings.reserve;
+    const bands = settings.anchor === 'sheet' ? [[band,0], [0,band]] : [[band,band]];
+    const w = sheet.pageWidth, h = sheet.pageHeight;
+    const b = geo.bounds;
+    const sizes = cfg.arrangement === 'horizontal' ? [[b.height,b.width]] : [[b.width,b.height]];
+    if (cfg.rotateCopies !== false) sizes.push([sizes[0][1],sizes[0][0]]);
+    let best = {...ordinary,count:0,placements:[],limited:false,proven:false};
+    for (const [hardX,hardY] of bands) {
+      let availableMargin = -1;
+      for (const [boxW,boxH] of sizes) {
+        const mx = (w-boxW)/2, my = (h-boxH)/2;
+        if (mx+EPS >= hardX && my+EPS >= hardY)
+          availableMargin = Math.max(availableMargin, Math.min(mx,my));
+      }
+      if (availableMargin < -EPS) continue;
+      const soft = Math.max(0,Math.min(cfg.margin,availableMargin));
+      const x = Math.max(soft,hardX), y = Math.max(soft,hardY);
+      const inner = {pageWidth:w-2*x,pageHeight:h-2*y};
+      const candidate = BoxPacking.plan(geo,{...cfg,margin:0},inner);
+      if (candidate.count <= best.count) continue;
+      const placements = candidate.placements.map(p => ({...p,x:p.x+x,y:p.y+y}));
+      if (!candidate.limited && !BoxMarks.build(geo,{...sheet,placements},cfg).ok) continue;
+      best = {...candidate,placements,margin:Math.min(x,y),upperBound:ordinary.upperBound,
+        proven:candidate.count === ordinary.upperBound};
+    }
+    return best;
+  }
   function layout(geo, config) {
     const cfg = config || {};
     const errors = [];
@@ -762,6 +1072,8 @@ const BoxPage = (() => {
     if (!['vertical', 'horizontal'].includes(arrangement)) errors.push('Choose a vertical or horizontal arrangement.');
     if (paper?.id === 'custom' && [cfg.pageWidth, cfg.pageHeight].some(n => !Number.isFinite(n) || n <= 0 || n > 10000))
       errors.push('Enter custom sheet dimensions greater than 0 and at most 10,000 mm.');
+    const markSettings = BoxMarks.settings(cfg);
+    errors.push(...markSettings.errors);
     if (errors.length) return {ok:false, errors, fits:false, count:0, capacity:0, placements:[], message:errors.join(' ')};
 
     const b = geo.bounds;
@@ -769,15 +1081,16 @@ const BoxPage = (() => {
     const width = horizontal ? b.height : b.width;
     const height = horizontal ? b.width : b.height;
     const single = {width, height, rotation:horizontal ? 90 : 0};
-    const pageWidth = paper.id === 'fit' ? width + margin * 2 : paper.width ?? cfg.pageWidth;
-    const pageHeight = paper.id === 'fit' ? height + margin * 2 : paper.height ?? cfg.pageHeight;
+    const fitMargin = Math.max(margin,markSettings.reserve);
+    const pageWidth = paper.id === 'fit' ? width + fitMargin * 2 : paper.width ?? cfg.pageWidth;
+    const pageHeight = paper.id === 'fit' ? height + fitMargin * 2 : paper.height ?? cfg.pageHeight;
     single.x = (pageWidth - width) / 2;
     single.y = (pageHeight - height) / 2;
     const result = {ok:true, errors, pageWidth, pageHeight, netWidth:width, netHeight:height,
       x:single.x, y:single.y, rotation:single.rotation, margin, resolution,
       fits:true, marginFits:true, minMargin:Math.min(single.x,single.y), message:''};
     const planConfig = {...cfg, arrangement, margin, copyGap:spacing};
-    const packing = BoxPacking.plan(geo, planConfig, result);
+    const packing = packWithMarks(geo,planConfig,result,markSettings);
     result.packing = packing;
     result.capacity = packing.count;
     result.count = cfg.packed ? packing.count : 1;
@@ -808,6 +1121,12 @@ const BoxPage = (() => {
         result.message = 'Full-size drawing fits with ' + mmText(Math.max(0,result.minMargin)) +
           ' mm minimum edge clearance. Requested margin is ' + mmText(margin) + ' mm.';
       }
+    }
+    result.marks = BoxMarks.build(geo,result,cfg);
+    if (result.fits && !result.marks.ok) {
+      result.fits = false;
+      result.errors.push(...result.marks.errors);
+      result.message = result.marks.errors.join(' ');
     }
     result.marginFits = result.fits && result.minMargin + EPS >= margin;
     return result;
@@ -847,24 +1166,30 @@ const BoxPage = (() => {
     }).join(' ');
   }
   const escape = text => String(text).replace(/[<>&"]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'})[c]);
-  function svg(geo, config, prepared) {
+  function svg(geo, config, prepared, mode = 'full') {
     const page = prepared || layout(geo, config);
     if (!page.ok || !page.fits || !page.placements.length) throw new Error(page.message || 'Check the sheet layout before exporting.');
+    if (!['full','marks-only','print','print-marks'].includes(mode)) throw new Error('Unknown export mode.');
+    const onlyMarks = mode === 'marks-only' || mode === 'print-marks';
+    const marks = page.marks;
+    if (onlyMarks && !marks?.paths.length) throw new Error('Choose a registration mark style first.');
     const scale = page.resolution / 25.4;
-    const seamLayer = config.perforate ? 'perforation' : 'score';
-    const seamColor = config.perforate ? '#ff00ff' : '#0000ff';
     const pen = fmt(.1 * scale);
     const b = geo.bounds;
     const outline = parsePath(geo.outline);
-    const folds = geo.folds.map(f => parsePath(f.d));
+    function namedPath(feature) { return {label:feature.label, items:parsePath(feature.d)}; }
+    const cuts = (geo.cuts || []).map(namedPath);
+    const folds = geo.folds.map(namedPath);
+    const project = {...config};
+    delete project.perforate;
     const lines = ['<?xml version="1.0" encoding="UTF-8"?>',
       '<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" version="1.1" width="' +
       fmt(page.pageWidth) + 'mm" height="' + fmt(page.pageHeight) + 'mm" viewBox="0 0 ' +
       fmt(page.pageWidth*scale) + ' ' + fmt(page.pageHeight*scale) + '" data-export-dpi="' + page.resolution + '">',
-      '  <title>Tuck-end card box</title>',
-      '  <metadata id="boxform-project">' + escape(JSON.stringify(config)) + '</metadata>'];
-    function path(id,color,d) {
-      lines.push('    <path id="' + id + '" fill="none" stroke="' + color + '" stroke-width="' + pen +
+      '  <title>Card box dieline</title>',
+      '  <metadata id="boxform-project">' + escape(JSON.stringify(project)) + '</metadata>'];
+    function path(id,label,color,d,width = pen) {
+      lines.push('    <path id="' + id + '" inkscape:label="' + escape(label) + '" fill="none" stroke="' + color + '" stroke-width="' + width +
         '" stroke-linecap="butt" stroke-linejoin="round" d="' + d + '"/>');
     }
     function group(id,label,writeCopy) {
@@ -872,10 +1197,25 @@ const BoxPage = (() => {
       page.placements.forEach((p,i) => writeCopy(p, page.placements.length > 1 ? '-copy-' + (i+1) : ''));
       lines.push('  </g>');
     }
-    group('cut', 'Cut outline', (p,suffix) => path('cut-outline'+suffix,'#000000',placePath(outline,b,p,scale)));
-    if (folds.length) group(seamLayer,config.perforate ? 'Perforate folds' : 'Score folds', (p,suffix) => {
-      folds.forEach((f,i) => path('fold-'+(i+1)+suffix,seamColor,placePath(f,b,p,scale)));
-    });
+    if (!onlyMarks) {
+      group('cut', 'Cuts', (p,suffix) => {
+        cuts.forEach((cut,i) => path('cut-lock-'+(i+1)+suffix,cut.label,'#000000',placePath(cut.items,b,p,scale)));
+        path('cut-outline'+suffix,'Perimeter','#000000',placePath(outline,b,p,scale));
+      });
+      if (folds.length) group('score','Score folds', (p,suffix) => {
+        folds.forEach((fold,i) => path('fold-'+(i+1)+suffix,fold.label,'#0000ff',placePath(fold.items,b,p,scale)));
+      });
+    }
+    if (marks && marks.paths.length) {
+      lines.push('  <g id="registration-marks" inkscape:groupmode="layer" inkscape:label="Registration marks">');
+      // Marks already occupy page coordinates, independent of each copy's orientation.
+      const origin = {x:0, y:0, rotation:0};
+      const color = mode === 'full' ? '#00ff00' : '#000000';
+      for (const mark of marks.paths) {
+        path(mark.id,mark.label || mark.id,color,placePath(parsePath(mark.d),origin,origin,scale),fmt(marks.stroke*scale));
+      }
+      lines.push('  </g>');
+    }
     lines.push('</svg>', '');
     return lines.join('\n');
   }
@@ -917,12 +1257,13 @@ const BoxView = (() => {
     view.className = "bv-view";
     view.innerHTML = `
       <div class="bv-stage" tabindex="0" role="region" aria-label="Drawing preview. Drag to pan, scroll or pinch to zoom. Home fits the drawing.">
-        <svg class="bv-canvas" xmlns="${ns}" role="img" aria-label="Box cut outline and fold lines on the sheet">
+        <svg class="bv-canvas" xmlns="${ns}" role="img" aria-label="Box cut outline, closure cuts and fold lines on the sheet">
           <defs>
             <pattern id="${gridId}" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".85" fill="#aac0b4"/></pattern>
             <g id="${gridId}-die">
               <path class="bv-outline" vector-effect="non-scaling-stroke"/>
               <g class="bv-folds"></g>
+              <g class="bv-cuts"></g>
             </g>
           </defs>
           <rect class="bv-grid" width="100%" height="100%" fill="url(#${gridId})"/>
@@ -930,6 +1271,7 @@ const BoxView = (() => {
             <rect class="bv-paper" vector-effect="non-scaling-stroke"/>
             <rect class="bv-margin" vector-effect="non-scaling-stroke"/>
             <g class="bv-net"></g>
+            <g class="bv-registration" fill="none"></g>
           </g>
         </svg>
         <div class="bv-scale" aria-hidden="true"><span></span><i></i></div>
@@ -947,7 +1289,7 @@ const BoxView = (() => {
       </div>
       <div class="bv-status" role="status" hidden></div>
       <div class="bv-footer">
-        <div class="bv-key"><span><i></i>Cut</span><span class="bv-fold-key"><i></i><b>Score</b></span></div>
+        <div class="bv-key"><span><i></i>Cut</span><span class="bv-fold-key"><i></i><b>Score</b></span><span class="bv-mark-key" hidden><i></i>Registration</span></div>
         <div class="bv-sizes"><span><b>Net</b> <output class="bv-net-size">—</output></span><span><b>Sheet</b> <output class="bv-paper-size">—</output></span></div>
       </div>`;
     mount.textContent = "";
@@ -955,7 +1297,8 @@ const BoxView = (() => {
     const get = selector => view.querySelector(selector);
     const stage = get(".bv-stage"), world = get(".bv-world");
     const paper = get(".bv-paper"), margin = get(".bv-margin"), net = get(".bv-net");
-    const folds = get(".bv-folds"), outline = get(".bv-outline"), status = get(".bv-status");
+    const folds = get(".bv-folds"), cuts = get(".bv-cuts"), outline = get(".bv-outline"), status = get(".bv-status");
+    const registration = get(".bv-registration"), markKey = get(".bv-mark-key");
     const actions = Object.fromEntries(Array.from(view.querySelectorAll("button[data-bv]"), b => [b.dataset.bv, b]));
     const camera = {mode:"sheet", auto:true, cx:0, cy:0, scale:1, fit:1};
     const visible = {grid:true, margin:true};
@@ -1018,13 +1361,15 @@ const BoxView = (() => {
       attrs(paper, {x:0,y:0,width:pageWidth,height:pageHeight});
       attrs(margin,{x:m,y:m,width:Math.max(0,pageWidth-2*m),height:Math.max(0,pageHeight-2*m)});
       outline.setAttribute("d",geo.outline);
-      folds.textContent = "";
-      for (const fold of geo.folds) {
-        const path = document.createElementNS(ns,"path");
-        attrs(path,{d:fold.d,"vector-effect":"non-scaling-stroke"});
-        const title = document.createElementNS(ns,"title");
-        title.textContent = fold.label;
-        path.append(title); folds.append(path);
+      for (const [layer, paths] of [[folds, geo.folds], [cuts, geo.cuts || []]]) {
+        layer.textContent = "";
+        for (const feature of paths) {
+          const path = document.createElementNS(ns,"path");
+          attrs(path,{d:feature.d,"vector-effect":"non-scaling-stroke"});
+          const title = document.createElementNS(ns,"title");
+          title.textContent = feature.label;
+          path.append(title); layer.append(path);
+        }
       }
       const copies = document.createDocumentFragment();
       let left=Infinity, top=Infinity, right=-Infinity, bottom=-Infinity;
@@ -1037,15 +1382,25 @@ const BoxView = (() => {
       }
       net.textContent = "";
       net.append(copies);
+      registration.textContent = "";
+      const marks = layout.marks;
+      markKey.hidden = !marks || !marks.paths.length;
+      if (marks && marks.paths.length) {
+        registration.setAttribute("stroke-width", marks.stroke);
+        for (const mark of marks.paths) {
+          const path = document.createElementNS(ns,"path");
+          attrs(path,{d:mark.d});
+          registration.append(path);
+        }
+      }
       netBox = layout.placements.length ? {x:left,y:top,w:right-left,h:bottom-top} : null;
       actions.net.disabled = !netBox;
       if (!netBox && camera.mode === "net") fit("sheet");
-      view.classList.toggle("bv-perforate", Boolean(config.perforate));
-      get(".bv-fold-key b").textContent = config.perforate ? "Perforation" : "Score";
       get(".bv-net-size").textContent = displaySize(layout.netWidth,layout.netHeight);
       get(".bv-paper-size").textContent = displaySize(pageWidth,pageHeight);
       let warning = "";
-      if (layout.packing?.limited && config.packed) warning = "Packed layout exceeds preview limit";
+      if (marks && !marks.ok) warning = "Check registration marks";
+      else if (layout.packing?.limited && config.packed) warning = "Packed layout exceeds preview limit";
       else if (!layout.fits) warning = netBox ? "Net extends beyond sheet" : "No copy fits on this sheet";
       else if (!layout.marginFits) warning = "Net extends into margin";
       status.hidden = !warning;
@@ -1143,10 +1498,13 @@ const BoxView = (() => {
     length:66, width:10, height:151, thumb:10, tuck:10, glue:8, angle:80, thickness:0.3,
     radius:15, thumbEnd:'top', pageSize:'a4-landscape', pageWidth:297, pageHeight:210,
     margin:25, resolution:72, arrangement:'vertical', copyGap:2, rotateCopies:true,
-    packed:false, perforate:false, unit:'mm'
+    packed:false, unit:'mm', closure:'tuck-both', locks:'both', lockLength:5,
+    lockDepth:0.6, lockAuto:true, glueOverlap:5,
+    markStyle:'none', markAnchor:'sheet', markInset:3, markGap:1, markLength:2.5, markStroke:.2
   };
   const storageKey = 'boxform.settings.v1';
-  const lengthFields = ['length','width','height','thumb','tuck','glue','thickness','radius','margin','copyGap','pageWidth','pageHeight'];
+  const markFields = ['markInset','markGap','markLength','markStroke'];
+  const lengthFields = ['length','width','height','thumb','tuck','glue','thickness','radius','lockLength','lockDepth','glueOverlap','margin','copyGap','pageWidth','pageHeight',...markFields];
   const numberFields = [...lengthFields, 'angle', 'resolution'];
   const units = {mm:1, cm:10, in:25.4};
   const model = {...initial};
@@ -1156,6 +1514,9 @@ const BoxView = (() => {
       for (const key of Object.keys(initial)) {
         if (typeof saved[key] === typeof initial[key]) model[key] = saved[key];
       }
+      // Previously saved cartons had plain tuck tongues. Opening one should
+      // reproduce its original cut lines until the user chooses locks.
+      if (!('locks' in saved)) model.locks = 'none';
       if (!Object.prototype.hasOwnProperty.call(units,model.unit) || !BoxPage.layout(BoxGeo.build(model),model).ok) Object.assign(model,initial);
     }
   } catch (_) { Object.assign(model,initial); }
@@ -1165,7 +1526,7 @@ const BoxView = (() => {
   const presetMap = new Map(BoxPage.presets.map(p => [p.id,p]));
   $('pageSize').textContent = '';
   $('pageSize').append(...BoxPage.presets.map(p => new Option(p.label, p.id)));
-  let geo, layout, toastTimer, cachedSvg;
+  let geo, layout, toastTimer, cachedSvg, printMode = 'print';
   function showToast(message) {
     clearTimeout(toastTimer);
     $('toast').textContent = message;
@@ -1192,11 +1553,39 @@ const BoxView = (() => {
     }
     $('pageSize').value = model.pageSize;
     $('thumbEnd').value = model.thumbEnd;
-    $('perforate').checked = model.perforate;
+    $('closure').value = model.closure;
+    $('markStyle').value = model.markStyle;
+    $('markAnchor').value = model.markAnchor;
     $('rotateCopies').checked = model.rotateCopies;
     document.querySelectorAll('[data-length-unit]').forEach(el => { el.textContent = model.unit; });
     markButtons('data-unit',model.unit);
     markButtons('data-arrange',model.arrangement);
+  }
+  const hasLock = end => model.locks === 'both' || model.locks === end;
+  const singleOpenEnd = () => model.closure === 'glue-bottom' ? 'top' : model.closure === 'glue-top' ? 'bottom' : null;
+  function syncClosure() {
+    const open = singleOpenEnd();
+    const hasTuck = model.closure !== 'glue-both';
+    const useLocks = hasTuck && (open ? hasLock(open) : model.locks !== 'none') && model.tuck > 0;
+    const ends = $('locks');
+    for (const opt of ends.options) {
+      opt.hidden = !!open && opt.value !== open && opt.value !== 'none';
+      opt.disabled = opt.hidden;
+    }
+    ends.value = open ? (hasLock(open) ? open : 'none') : model.locks;
+    $('tuck-settings').hidden = !hasTuck;
+    $('thumb-end-field').hidden = !hasTuck || !!open;
+    $('lock-settings').hidden = !hasTuck;
+    $('lock-dimensions').hidden = !useLocks;
+    $('glue-end-settings').hidden = model.closure === 'tuck-both';
+    for (const key of ['tuck','radius','thumb']) $(key).disabled = !hasTuck;
+    $('thumbEnd').disabled = !hasTuck || !!open;
+    $('locks').disabled = !hasTuck;
+    $('lockLength').disabled = $('lockAuto').disabled = !useLocks;
+    $('glueOverlap').disabled = model.closure === 'tuck-both';
+    $('lockAuto').checked = model.lockAuto;
+    $('lockDepth').disabled = !useLocks || model.lockAuto;
+    if (model.lockAuto) $('lockDepth').value = shown(Number.isFinite(model.thickness) ? 2 * model.thickness : null);
   }
   function syncSheet() {
     const paper = presetMap.get(model.pageSize);
@@ -1211,8 +1600,16 @@ const BoxView = (() => {
     layout = BoxPage.layout(geo,model);
     cachedSvg = null;
     view.update(geo,model,layout);
+    syncClosure();
     syncSheet();
     const exportable = layout.ok && layout.fits;
+    const marksEnabled = model.markStyle !== 'none';
+    $('mark-settings').hidden = !marksEnabled;
+    $('mark-position-hint').textContent = model.markAnchor === 'drawing'
+      ? 'One set of marks surrounds the full layout, including all copies.'
+      : 'One set of marks sits inside the four paper corners.';
+    for (const key of ['markAnchor', ...markFields]) $(key).disabled = !marksEnabled;
+    $('marks-export').disabled = $('marks-print').disabled = !marksEnabled || !exportable;
     $('export').disabled = $('print').disabled = !exportable;
     const capacity = $('capacity');
     const count = layout.capacity;
@@ -1250,13 +1647,14 @@ const BoxView = (() => {
     $('pageSize').value = 'fit';
     refresh();
   }
-  function source() {
+  function source(mode = 'full') {
     if (!layout.ok || !layout.fits) return null;
+    if (mode !== 'full') return BoxPage.svg(geo,model,layout,mode);
     if (cachedSvg === null) cachedSvg = BoxPage.svg(geo,model,layout);
     return cachedSvg;
   }
   function preparePrint() {
-    const xml = source();
+    const xml = source(printMode);
     $('print-output').textContent = '';
     if (xml === null) {
       printStyle.textContent = '';
@@ -1286,8 +1684,19 @@ const BoxView = (() => {
       if (model.pageSize === 'custom') {
         $('pageWidth').value = shown(model.pageWidth); $('pageHeight').value = shown(model.pageHeight);
       }
-    } else if (id === 'thumbEnd') model[id] = event.target.value;
-    else if (id === 'perforate' || id === 'rotateCopies') model[id] = event.target.checked;
+    } else if (id === 'locks') {
+      const open = singleOpenEnd();
+      if (open) {
+        const other = open === 'top' ? 'bottom' : 'top';
+        const keepOther = hasLock(other);
+        const enabled = event.target.value !== 'none';
+        model.locks = enabled ? (keepOther ? 'both' : open) : (keepOther ? other : 'none');
+      } else model.locks = event.target.value;
+    } else if (['thumbEnd','closure','markStyle','markAnchor'].includes(id)) model[id] = event.target.value;
+    else if (id === 'lockAuto' || id === 'rotateCopies') {
+      model[id] = event.target.checked;
+      if (id === 'lockAuto' && !model.lockAuto) $('lockDepth').value = shown(model.lockDepth);
+    }
     else { changeNumber(event); return; }
     refresh();
   });
@@ -1308,21 +1717,28 @@ const BoxView = (() => {
   }
   $('fit-sheet').addEventListener('click',fitSheet);
   $('fit-max').addEventListener('click',() => { model.packed = !model.packed; refresh(); });
-  $('export').addEventListener('click',() => {
-    const xml = source(); if (xml === null) return;
+  function download(mode) {
+    const xml = source(mode); if (xml === null) return;
     const url = URL.createObjectURL(new Blob([xml],{type:'image/svg+xml;charset=utf-8'}));
     const link = document.createElement('a');
     link.href = url;
     link.download = 'card-box-'+[model.length,model.width,model.height].map(n => Number(n.toFixed(5))).join('x')+'mm'+
-      (layout.count > 1 ? '-'+layout.count+'-up' : '')+'.svg';
+      (layout.count > 1 ? '-'+layout.count+'-up' : '')+(mode === 'marks-only' ? '-marks' : '')+'.svg';
     link.hidden = true;
     document.body.append(link);
     try { link.click(); } finally { link.remove(); setTimeout(() => URL.revokeObjectURL(url),60000); }
-    showToast('SVG exported');
-  });
-  $('print').addEventListener('click',() => { if (preparePrint()) window.print(); });
+    showToast(mode === 'marks-only' ? 'Marks-only SVG exported' : 'SVG exported');
+  }
+  $('export').addEventListener('click',() => download('full'));
+  $('marks-export').addEventListener('click',() => download('marks-only'));
+  function print(mode) {
+    printMode = mode;
+    if (preparePrint()) window.print();
+  }
+  $('print').addEventListener('click',() => print('print'));
+  $('marks-print').addEventListener('click',() => print('print-marks'));
   window.addEventListener('beforeprint',preparePrint);
-  window.addEventListener('afterprint',() => { $('print-output').textContent = ''; });
+  window.addEventListener('afterprint',() => { printMode = 'print'; $('print-output').textContent = ''; });
   $('guide').addEventListener('click',() => $('guide-dialog').showModal());
   $('guide-close').addEventListener('click',() => $('guide-dialog').close());
   $('reset').addEventListener('click',() => {
