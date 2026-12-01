@@ -148,6 +148,9 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 #viewport { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 .bf-dialog { width: min(440px,calc(100% - 24px)); max-height: 82vh; padding: 0; color: var(--ink); border: 1px solid #cbd7c7; border-radius: 12px; box-shadow: 0 10px 65px #1b3d2840; }
 .bf-dialog::backdrop { background:#17281e6e; }
+.bf-dialog:not([open]) { display:none; }
+.bf-dialog-fallback[open] { display:block; position:fixed; left:50%; top:50%; margin:0; transform:translate(-50%,-50%); z-index:22; overflow:auto; background:white; }
+.bf-dialog-open::before { content:""; position:fixed; top:0; right:0; bottom:0; left:0; background:#17281e6e; z-index:21; }
 .bf-dialog-head, .bf-dialog-foot { padding: 13px 18px; justify-content: space-between; border-bottom: 1px solid var(--line); }
 .bf-dialog-head h2 { font-size: 17px; margin: 0; }
 .bf-icon-btn { width: 29px; height: 29px; padding: 5px; }
@@ -231,6 +234,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .bv-cuts path, .bv-tear-cuts path { stroke:#24342a; stroke-width:1.65px; stroke-linejoin:round; stroke-linecap:butt; fill:none; }
 .bv-tear-guides path { stroke:#ff0000; stroke-width:1.4px; stroke-linecap:butt; fill:none; }
 .bv-registration { stroke:#148349; stroke-linecap:butt; stroke-linejoin:round; }
+.bv-registration .bv-mark-conflict { stroke:#ab560e; }
 .bv-hide-grid .bv-grid, .bv-hide-margin .bv-margin { display:none; }
 .bv-top, .bv-zoom, .bv-status { grid-area:1/1; z-index:1; }
 .bv-top {
@@ -251,12 +255,12 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .bv-buttons button:hover:not(:disabled) { color:#183e29; background:#dbe7dc; }
 .bv-buttons button:focus-visible { outline:2px solid #457e60; outline-offset:1px; }
 .bv-buttons button:disabled { opacity:.4; cursor:default; }
-.bv-buttons button[hidden], .bv-lock-choice[hidden] { display:none; }
+.bv-buttons button[hidden], .bv-lock-choice[hidden], .bv-target-choice[hidden] { display:none; }
 .bv-frames { display:flex; flex-wrap:wrap; gap:5px; align-items:flex-start; }
 .bv-compact-tools .bv-frames { flex-direction:column; }
 .bv-compact-tools .bv-frames button[data-bv="sheet"] span,
 .bv-compact-tools .bv-frames button[data-bv="net"] span { display:none; }
-.bv-lock-choice {
+.bv-lock-choice, .bv-target-choice {
   pointer-events:auto; align-self:center; width:auto; padding:4px 6px; min-height:26px;
   border:1px solid #cad6cc; border-radius:5px; background:#fbfdfb; color:#395342;
   font:600 11px var(--sans,Arial,sans-serif);
@@ -285,7 +289,13 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .bv-key i { display:block;width:16px; border-top:2px solid #24342a; }
 .bv-key b { font-weight:500; }
 .bv-fold-key i { border-color:#3b68b4; }
-.bv-mark-key i { border-color:#148349; }
+.bv-mark-key {
+  display:inline-flex; align-items:center; gap:5px; padding:2px 6px;
+  color:#15633a; background:#f7faf6; border:1px solid #b9ccbf; border-radius:4px;
+  font:inherit; white-space:nowrap; cursor:pointer;
+}
+.bv-mark-key:hover, .bv-mark-key[aria-pressed="true"] { color:#174b30; background:#e3eee4; }
+.bv-mark-key:focus-visible { outline:2px solid #457e60; outline-offset:1px; }
 .bv-tear-key i { border-color:#ff0000; }
 .bv-key [hidden] { display:none; }
 .bv-sizes { flex-wrap:wrap; justify-content:flex-end; gap:4px 12px; color:#526458; }
@@ -302,7 +312,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 }
 @media (max-width:460px) {
   .bv-frames { flex-direction:column; gap:4px; }
-  .bv-lock-choice { align-self:flex-start; }
+  .bv-lock-choice, .bv-target-choice { align-self:flex-start; }
   .bv-buttons { padding:1px; gap:0; }
   .bv-buttons button { min-width:24px; height:23px; padding:0 5px; }
   .bv-buttons .bv-percent { min-width:41px; }
@@ -426,7 +436,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
               <div class="bf-pair">
                 <label class="bf-field" for="tearPosition">Center from top<span class="bf-entry"><input id="tearPosition" type="number" value="50" step="any" min="0" max="100" inputmode="decimal" title="Distance from the top of the body, as a percentage of body height" required><span>%</span></span></label>
                 <label class="bf-field" for="tearWidth">Strip width<span class="bf-entry"><input id="tearWidth" type="number" value="6" step="any" inputmode="decimal" required><span data-length-unit>mm</span></span></label>
-                <label class="bf-field" for="tearStarter">Starter length<span class="bf-entry"><input id="tearStarter" type="number" value="7" step="any" inputmode="decimal" title="Distance from the rounded nose to the ends of the two starter arms" required><span data-length-unit>mm</span></span></label>
+                <label class="bf-field" for="tearStarter">Starter length<span class="bf-entry"><input id="tearStarter" type="number" value="6" step="any" inputmode="decimal" title="Distance from the rounded nose to the ends of the two starter arms" required><span data-length-unit>mm</span></span></label>
                 <label class="bf-field" for="tearDirection">Pull direction on net<select id="tearDirection"><option value="forward" selected>Left to right</option><option value="reverse">Right to left</option></select></label>
                 <label class="bf-field" for="tearPitch" hidden>Target cut pitch<span class="bf-entry"><input id="tearPitch" type="number" value="6" step="any" inputmode="decimal" title="Desired spacing from one bent cut to the next. Spacing adjusts to fit whole repeats." required><span data-length-unit>mm</span></span></label>
                 <label class="bf-field" for="tearBridge" hidden>Uncut bridge<span class="bf-entry"><input id="tearBridge" type="number" value="1.2" step="any" inputmode="decimal" title="Uncut gap between adjacent cuts, measured along the strip" required><span data-length-unit>mm</span></span></label>
@@ -469,6 +479,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
           <section class="bf-section"><h3>Sheet</h3>
             <label class="bf-target-switch bf-page-target-switch" for="page-corner-targets"><span>Page corner targets</span><input id="page-corner-targets" type="checkbox" role="switch" title="Include a ringed crosshair at each page corner"></label>
             <label class="bf-field" for="pageSize">Page size<select id="pageSize"><option value="a4-landscape">A4 landscape</option></select></label>
+            <p id="fit-held" class="bf-note" hidden></p>
             <button type="button" id="fit-sheet" class="bf-text-btn">Fit sheet to drawing</button>
             <div class="bf-pair bf-space" id="custom-page-fields">
               <label class="bf-field" for="pageWidth">Page width<span class="bf-entry"><input id="pageWidth" type="number" value="297" step="any" inputmode="decimal" disabled><span data-length-unit>mm</span></span></label>
@@ -528,8 +539,8 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
       <div id="viewport"></div>
     </section>
   </main>
-  <dialog id="guide-dialog" class="bf-dialog">
-    <div class="bf-dialog-head"><h2>Boxform guide</h2><button type="button" id="guide-close" class="bf-icon-btn" aria-label="Close guide"><svg class="bf-icon"><use href="#bf-close"/></svg></button></div>
+  <dialog id="guide-dialog" class="bf-dialog" role="dialog" aria-modal="true" aria-labelledby="guide-title">
+    <div class="bf-dialog-head"><h2 id="guide-title">Boxform guide</h2><button type="button" id="guide-close" class="bf-icon-btn" aria-label="Close guide"><svg class="bf-icon"><use href="#bf-close"/></svg></button></div>
     <div class="bf-dialog-body">
       <h3>Measure the carton</h3><p>Length runs across the front panel, width runs front to back, and height runs along the vertical folds. These are distances between fold lines. Material thickness adjusts the clearance for the tuck flaps.</p>
       <h3>Choose a sheet</h3><p>Rotate the net under Page, select a stock sheet or enter a custom size. Fit sheet to drawing makes a sheet around one net with the chosen margin. Fit max on page lays out repeated nets using your copy gap and rotation settings. Print at actual size (100%) and turn off browser headers and footers.</p>
@@ -554,9 +565,9 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
       </figure>
       <h3>Close a glued end</h3><p>Choose Glue for the top, bottom or both ends. Each glued end has two rectangular flaps, one on each broad panel. Each measures the carton length across its crease and the full carton width from crease to tip. Fold in the narrow dust flaps, fold one rectangular flap over the opening, then glue the second flat onto the first. When gluing both ends, load the carton before sealing the second end.</p>
     </div>
-    <div class="bf-dialog-foot"><button type="button" class="bf-btn" id="reset">Restore default settings</button></div>
+    <div class="bf-dialog-foot"><button type="button" class="bf-btn" id="reset">Use nearest valid values</button><small>Build 2026.12.02.1</small></div>
   </dialog>
-  <dialog class="bf-dialog" id="profiles-dialog" aria-labelledby="profiles-title">
+  <dialog class="bf-dialog" id="profiles-dialog" role="dialog" aria-modal="true" aria-labelledby="profiles-title">
     <div class="bf-dialog-head"><h2 id="profiles-title">Settings profiles</h2><button type="button" id="profile-close" class="bf-icon-btn" aria-label="Close profiles"><svg class="bf-icon"><use href="#bf-close"/></svg></button></div>
     <div class="bf-dialog-body">
       <p>Save this carton, tear strip, units and page setup together in a JSON file. Import a profile to open its settings.</p>
@@ -579,7 +590,7 @@ const BoxGeo = (() => {
 
   function tearStrip(config, notched, errors) {
     const {tearMode = "none", tearDirection = "forward", tearPosition = 50, tearWidth = 6,
-      tearStarter = 7, tearPitch = 6, tearBridge = 1.2, tearBend = 1, tearAngle = 45,
+      tearStarter = 6, tearPitch = 6, tearBridge = 1.2, tearBend = 1, tearAngle = 45,
       tearStagger = false, length, width, height, thumb} = config;
     if (tearMode === "none") return null;
     const zipper = tearMode === "zipper";
@@ -775,6 +786,7 @@ const BoxGeo = (() => {
 
     let pen = "0 0", minX = 0, minY = 0, maxY = height;
     const path = ["M " + pen];
+    const contour = [{x:0,y:0}];
     function extend(point) {
       minX = Math.min(minX,point[0]);
       minY = Math.min(minY,point[1]);
@@ -784,6 +796,7 @@ const BoxGeo = (() => {
       const next = coords(point);
       if (next === pen) return;
       path.push("L " + next);
+      contour.push({x:point[0],y:point[1]});
       pen = next; extend(point);
     }
     function arc(r, sweep, point) {
@@ -791,6 +804,7 @@ const BoxGeo = (() => {
       const next = coords(point);
       if (next === pen) return;
       path.push("A " + fmt(r) + " " + fmt(r) + " 0 0 " + sweep + " " + next);
+      contour.push({x:point[0],y:point[1],radius:r,sweep});
       pen = next; extend(point);
     }
 
@@ -905,7 +919,7 @@ const BoxGeo = (() => {
     path.push("Z");
     const effectiveRadius = anyTuck && tuck > 0 ?
       Math.min(radius,anyLock ? tuck-thickness : tuck,tongueWidth/2) : 0;
-    return {ok:true, errors, outline:path.join(" "), cuts, folds, panels,
+    return {ok:true, errors, outline:path.join(" "), contour, cuts, folds, panels,
       tearCuts:strip?.cuts ?? [], tearGuides:strip?.guides ?? [],
       bounds:{x:minX,y:minY,width:span-minX,height:maxY-minY},
       details:{lidDepth, tongueWidth:anyTuck && tuck>0 ? tongueWidth : 0, effectiveRadius,
@@ -1150,6 +1164,78 @@ const BoxMarks = (() => {
     return Math.max(0, Math.hypot(dx,dy) - (a.radius || 0) - (b.radius || 0));
   }
 
+  // Only the few sheet marks that reach a carton's bounding rectangle need
+  // the actual outline. Copies and packing candidates share this local polygon.
+  const contourCache = new WeakMap();
+  function contourEdges(geo) {
+    if (contourCache.has(geo)) return contourCache.get(geo);
+    const edges = [];
+    let start = geo.contour[0];
+    function append(end, error = 0) {
+      if (start.x !== end.x || start.y !== end.y)
+        edges.push({start,end,bounds:rect(start.x,start.y,end.x,end.y),error});
+      start = end;
+    }
+    for (const end of geo.contour.slice(1)) {
+      if (!end.radius) { append(end); continue; }
+      // BoxGeo uses minor circular arcs. Bound the chord deviation to 0.002 mm
+      // and include each chord's actual deviation in its clearance check.
+      const dx=end.x-start.x, dy=end.y-start.y, chord=Math.hypot(dx,dy);
+      const radius=Math.max(end.radius,chord/2);
+      const side=end.sweep ? 1 : -1;
+      const offset=side*Math.sqrt(Math.max(0,radius*radius-chord*chord/4))/chord;
+      const cx=(start.x+end.x)/2-dy*offset, cy=(start.y+end.y)/2+dx*offset;
+      const angle=Math.atan2(start.y-cy,start.x-cx);
+      const turn=side*2*Math.asin(Math.min(1,chord/(2*radius)));
+      const maxStep=2*Math.acos(Math.max(0,1-.002/radius));
+      const count=Math.max(1,Math.ceil(Math.abs(turn)/maxStep));
+      const step=turn/count, error=radius*(1-Math.cos(step/2));
+      for (let i=1; i<count; i++)
+        append({x:cx+radius*Math.cos(angle+i*step),y:cy+radius*Math.sin(angle+i*step)},error);
+      append(end,error);
+    }
+    append(geo.contour[0]);
+    contourCache.set(geo,edges);
+    return edges;
+  }
+
+  function pointSegment(x,y,a,b) {
+    const dx=b.x-a.x, dy=b.y-a.y;
+    const t=Math.max(0,Math.min(1,((x-a.x)*dx+(y-a.y)*dy)/(dx*dx+dy*dy)));
+    return Math.hypot(x-a.x-t*dx,y-a.y-t*dy);
+  }
+
+  function touchesCarton(mark, gap, geo, placement) {
+    // Inverse quarter turn keeps the crosshair segments axis-aligned.
+    const bounds=geo.bounds, p=placement;
+    const local=p.rotation===90
+      ? rect(bounds.x+mark.y1-p.y,bounds.y+bounds.height-mark.x1+p.x,
+          bounds.x+mark.y2-p.y,bounds.y+bounds.height-mark.x2+p.x)
+      : rect(bounds.x+mark.x1-p.x,bounds.y+mark.y1-p.y,
+          bounds.x+mark.x2-p.x,bounds.y+mark.y2-p.y);
+    const {x1,y1,x2,y2}=local;
+    const clearance=gap+(mark.radius || 0);
+    let inside=false;
+    for (const {start:a,end:b,bounds:edge,error} of contourEdges(geo)) {
+      // Horizontal ray from the first mark endpoint detects a mark wholly
+      // inside the carton. A chord's uncertainty is handled by the gap below.
+      const crossesY=(a.y>y1)!==(b.y>y1);
+      const hitX=crossesY ? a.x+(y1-a.y)*(b.x-a.x)/(b.y-a.y) : 0;
+      if (crossesY && hitX>x1) inside=!inside;
+      const required=clearance+error-eps;
+      if (distance(edge,local)>=required) continue;
+      if (y1===y2 && crossesY && hitX>=x1 && hitX<=x2) return true;
+      if (x1===x2 && (a.x>x1)!==(b.x>x1)) {
+        const hitY=a.y+(x1-a.x)*(b.y-a.y)/(b.x-a.x);
+        if (hitY>=y1 && hitY<=y2) return true;
+      }
+      const pointMark=v=>Math.hypot(Math.max(0,x1-v.x,v.x-x2),Math.max(0,y1-v.y,v.y-y2));
+      if (Math.min(pointMark(a),pointMark(b),pointSegment(x1,y1,a,b),pointSegment(x2,y2,a,b))<required)
+        return true;
+    }
+    return inside;
+  }
+
   function build(geo, layout, config) {
     const s = settings(config);
     const result = {...s, paths:[]};
@@ -1199,18 +1285,29 @@ const BoxMarks = (() => {
       }
       const segments = commands.map(line => rect(...line));
       if (s.style === 'cross') segments.push({...rect(x,y,x,y),radius:s.ringRadius});
+      const id = 'reg-'+(sy<0?'top':'bottom')+'-'+(sx<0?'left':'right');
+      const path = {id};
+      function flag(message) {
+        path.conflict = true;
+        result.ok = false;
+        if (!result.errors.includes(message)) result.errors.push(message);
+      }
       const paperInset = s.inset + half;
       if (segments.some(b => b.x1 < paperInset-eps || b.y1 < paperInset-eps ||
         b.x2 > w-paperInset+eps || b.y2 > h-paperInset+eps))
-        return fail(drawing
+        flag(drawing
           ? 'The drawing needs '+fmt(s.reserve)+' mm of sheet margin for these marks. Reduce the mark size or fit the sheet to the drawing.'
           : 'These marks extend beyond the sheet inset. Reduce the arm length or inset, or choose a larger sheet.');
-      if (segments.some(mark => boxes.some(b => distance(mark,b) < keepout - eps)))
-        return fail('A net enters the clearance around a mark. Reduce the mark size or clearance, or choose a larger sheet.');
-      if (segments.some(mark => previous.some(other => distance(mark,other) < s.stroke-eps)))
-        return fail('Corner marks overlap each other. Reduce the arm length or stroke width, or use a larger spacing between corners.');
-      previous.push(...segments);
-      const id = 'reg-'+(sy<0?'top':'bottom')+'-'+(sx<0?'left':'right');
+      if (segments.some(mark => boxes.some((b,i) => distance(mark,b) < keepout - eps &&
+        (drawing || !geo?.contour?.length || touchesCarton(mark,keepout,geo,placements[i])))))
+        flag('A net enters the clearance around a mark. Reduce the mark size or clearance, or choose a larger sheet.');
+      for (const other of previous) {
+        if (segments.some(mark => other.segments.some(edge => distance(mark,edge) < s.stroke-eps))) {
+          other.path.conflict = true;
+          flag('Corner marks overlap each other. Reduce the arm length or stroke width, or use a larger spacing between corners.');
+        }
+      }
+      previous.push({segments,path});
       let d = s.style==='crop' && !drawing
         ? 'M '+fmt(commands[0][0])+' '+fmt(y)+' L '+fmt(x)+' '+fmt(y)+' L '+fmt(x)+' '+fmt(commands[1][3])
         : commands.map(([x1,y1,x2,y2])=>'M '+fmt(x1)+' '+fmt(y1)+' L '+fmt(x2)+' '+fmt(y2)).join(' ');
@@ -1220,7 +1317,8 @@ const BoxMarks = (() => {
         const arc = ' A '+r+' '+r+' 0 0 1 ';
         d += ' M '+left+arc+right+arc+left+' Z';
       }
-      paths.push({id,d});
+      path.d = d;
+      paths.push(path);
     }
     result.paths = paths;
     return result;
@@ -1329,6 +1427,10 @@ const BoxPage = (() => {
     if (!['vertical', 'horizontal'].includes(arrangement)) errors.push('Choose a vertical or horizontal arrangement.');
     if (paper?.id === 'custom' && [cfg.pageWidth, cfg.pageHeight].some(n => !Number.isFinite(n) || n <= 0 || n > 10000))
       errors.push('Enter custom sheet dimensions greater than 0 and at most 10,000 mm.');
+    const heldWidth = cfg.fitHoldWidth ?? 0, heldHeight = cfg.fitHoldHeight ?? 0;
+    const heldFit = paper?.id === 'fit' && (heldWidth !== 0 || heldHeight !== 0);
+    if (heldFit && [heldWidth,heldHeight].some(n => !Number.isFinite(n) || n <= 0 || n > 200000))
+      errors.push('Use Refit on the Page tab to calculate a valid fitted sheet.');
     const markSettings = BoxMarks.settings(cfg);
     errors.push(...markSettings.errors);
     if (errors.length) return {ok:false, errors, fits:false, count:0, capacity:0, placements:[], message:errors.join(' ')};
@@ -1339,8 +1441,8 @@ const BoxPage = (() => {
     const height = horizontal ? b.width : b.height;
     const single = {width, height, rotation:horizontal ? 90 : 0};
     const fitMargin = Math.max(margin,markSettings.reserve);
-    const pageWidth = paper.id === 'fit' ? width + fitMargin * 2 : paper.width ?? cfg.pageWidth;
-    const pageHeight = paper.id === 'fit' ? height + fitMargin * 2 : paper.height ?? cfg.pageHeight;
+    const pageWidth = heldFit ? heldWidth : paper.width ?? (paper.id === 'fit' ? width + fitMargin * 2 : cfg.pageWidth);
+    const pageHeight = heldFit ? heldHeight : paper.height ?? (paper.id === 'fit' ? height + fitMargin * 2 : cfg.pageHeight);
     single.x = (pageWidth - width) / 2;
     single.y = (pageHeight - height) / 2;
     const result = {ok:true, errors, pageWidth, pageHeight, netWidth:width, netHeight:height,
@@ -1536,10 +1638,18 @@ const BoxProfiles = (() => {
     if (!record(settings) || !core.every(key => has(settings,key)))
       throw new Error('This file is missing the Boxform carton dimensions.');
     const candidate = {...defaults};
+    const blankNumbers = [];
     for (const [key,initialValue] of Object.entries(defaults)) {
       if (!has(settings,key)) continue;
       let value = settings[key];
       if (!wrapped && key === 'markStyle' && value === 'off') value = 'none';
+      if (!wrapped && value === null && typeof initialValue === 'number') {
+        // Older flat drafts can contain a cleared field from a disabled section.
+        // Keep the blank through validation so missing active dimensions still fail.
+        candidate[key] = null;
+        blankNumbers.push(key);
+        continue;
+      }
       if (typeof value !== typeof initialValue || typeof value === 'number' && !Number.isFinite(value))
         throw new Error('Invalid value for '+key+'.');
       if (choices[key] && !choices[key].includes(value))
@@ -1554,6 +1664,7 @@ const BoxProfiles = (() => {
     }
     const layout = BoxPage.layout(design,candidate);
     if (!layout.ok) throw new Error(layout.message || layout.errors.join(' '));
+    for (const key of blankNumbers) candidate[key] = defaults[key];
     return candidate;
   }
   function encode(model, defaults) {
@@ -1563,34 +1674,211 @@ const BoxProfiles = (() => {
     return JSON.stringify({format,version,settings},null,2)+'\n';
   }
 
-  function repairStrip(model, defaults) {
-    const reset = {};
-    for (const [key,value] of Object.entries(defaults)) if (key.startsWith('tear')) reset[key] = value;
-    const mode = model.tearMode;
-    const direction = model.tearDirection === 'reverse' ? 'reverse' : 'forward';
-    let candidate = {...model,...reset,tearMode:mode,tearDirection:direction};
-    if (BoxGeo.build(candidate).ok) return candidate;
-    // Fit a shorter starter and smaller teeth inside a narrow first panel.
-    const topClosed = model.closure === 'glue-both' || model.closure === 'glue-top';
-    const bottomClosed = model.closure === 'glue-both' || model.closure === 'glue-bottom';
-    const topNotch = !topClosed && (bottomClosed || ['top','both'].includes(model.thumbEnd));
-    const bottomNotch = !bottomClosed && (topClosed || ['bottom','both'].includes(model.thumbEnd));
-    const top = topNotch ? model.thumb/2 : 0;
-    const bottom = model.height - (bottomNotch ? model.thumb/2 : 0);
-    const panel = direction === 'reverse' ? model.width : model.length;
-    const side = Math.min(model.width, model.length);
-    if (bottom > top) {
-      candidate.tearPosition = (top+bottom)*50/model.height;
-      candidate.tearWidth = Math.min(defaults.tearWidth,(bottom-top)/3);
-      candidate.tearStarter = Math.min(defaults.tearStarter,panel/3);
-      candidate.tearPitch = Math.min(defaults.tearPitch,side/2);
-      candidate.tearBridge = Math.min(defaults.tearBridge,candidate.tearPitch/5);
-      candidate.tearBend = Math.min(defaults.tearBend,candidate.tearPitch/6,candidate.tearWidth/4);
-      if (BoxGeo.build(candidate).ok) return candidate;
-    }
-    return {...model,...reset};
+  return Object.freeze({decode,encode});
+})();
+
+/* Repairs use the same geometry and registration checks as the exported drawing. */
+const BoxRepair = (() => {
+  'use strict';
+  const body = ['length','width','height'];
+  const core = [...body,'thickness','angle','glue','thumb','tuck','radius','lockLength','lockDepth'];
+  const strip = ['tearPosition','tearWidth','tearStarter','tearAngle','tearPitch','tearBridge','tearBend'];
+  const marks = ['markLength','markRingPercent','markStroke','markInset','markGap'];
+  const clamp = (n,lo,hi) => Math.max(lo,Math.min(n,hi));
+  const precision = key => ['markStroke','thickness','lockDepth','tearBend','tearBridge'].includes(key) ? .05 : .1;
+  function limits(key) {
+    if (key === 'tearAngle') return [5,85];
+    if (key === 'angle') return [.1,90];
+    if (key === 'tearPosition') return [.1,99.9];
+    if (key === 'markRingPercent') return [1,99];
+    if (body.includes(key)) return [1,10000];
+    const zero = ['thickness','radius','thumb','tuck','glue','markGap','markInset'].includes(key);
+    return [zero ? 0 : precision(key),10000];
   }
-  return Object.freeze({decode,encode,repairStrip});
+  const fieldValues = (source,keys) => Object.fromEntries(keys.map(key => [key,source[key]]));
+  const same = (a,b) => Object.is(a,b) || a === b;
+
+  // Starting at a valid value, find the closest valid workshop increment toward
+  // the request. Preserve exact hand-entered decimals whenever they already work.
+  function approach(state,key,request,valid) {
+    if (same(state[key],request)) return state;
+    const direct = {...state,[key]:request};
+    if (valid(direct)) return direct;
+    const step = precision(key), start = state[key];
+    const direction = Math.sign(request-start);
+    const tick = direction > 0 ? Math.ceil(start/step) : Math.floor(start/step);
+    const end = direction > 0 ? Math.floor(request/step) : Math.ceil(request/step);
+    let lo = 0, hi = (end-tick)*direction, best = state;
+    while (lo <= hi) {
+      const mid = Math.floor((lo+hi)/2);
+      const value = Number(((tick+direction*mid)*step).toFixed(6));
+      const candidate = {...state,[key]:value};
+      if (valid(candidate)) { best = candidate; lo = mid+1; }
+      else hi = mid-1;
+    }
+    return best;
+  }
+
+  function repairGroup(model, keys, valid, defaults, previous, edited, adaptive) {
+    if (valid(model)) return model;
+    const wanted = {...model};
+    for (const key of keys) {
+      const raw = model[key];
+      const fallback = Number.isFinite(previous?.[key]) ? previous[key] : defaults[key];
+      if (!Number.isFinite(raw) || !validNumber(key,raw)) {
+        const [lo,hi] = limits(key);
+        wanted[key] = clamp(Number.isFinite(raw) ? raw : fallback,lo,hi);
+      }
+    }
+    if (valid(wanted)) return wanted;
+    const anchors = [previous,adaptive,defaults].filter(Boolean);
+    // Prefer keeping the requested carton dimensions and physical stock when
+    // recovering from simultaneous errors. A single edited field has first priority.
+    const order = [edited,...[...keys].reverse()].filter((key,i,list) => keys.includes(key) && list.indexOf(key) === i);
+    for (const key of order) {
+      const [min,max] = limits(key);
+      const seeds = new Set([...anchors.map(a => a[key]),min,max]);
+      for (const value of seeds) {
+        if (!Number.isFinite(value) || value === wanted[key]) continue;
+        const start = {...wanted,[key]:value};
+        if (valid(start)) return approach(start,key,wanted[key],valid);
+      }
+    }
+    // Several dimensions are invalid together. Find a valid starting point on
+    // these same closure/strip options, then restore each independent dimension.
+    let best, bestCost;
+    for (const anchor of anchors) {
+      let state = {...wanted,...fieldValues(anchor,keys)};
+      if (!valid(state)) continue;
+      const restore = [...keys.filter(k=>k!==edited),...keys.filter(k=>k===edited)];
+      for (let pass=0; pass<2; pass++) {
+        const before = state;
+        for (const key of restore) state = approach(state,key,wanted[key],valid);
+        if (state === before) break;
+      }
+      const changed = keys.filter(key => state[key] !== wanted[key]);
+      const cost = [changed.filter(k => body.includes(k) && k !== edited).length,
+        changed.filter(k=>k!==edited).length,
+        changed.reduce((sum,k) => sum+Math.abs(state[k]-wanted[k])/Math.max(1,Math.abs(wanted[k])),0)];
+      if (!best || cost.some((n,i) => n < bestCost[i] && cost.slice(0,i).every((x,j)=>x===bestCost[j]))) {
+        best = state; bestCost = cost;
+      }
+    }
+    return best || wanted;
+  }
+  function validNumber(key,n) {
+    // Keep legal small dimensions untouched unless that very field requires repair.
+    const [lo,hi] = limits(key);
+    return n <= hi && (lo === 0 ? n >= 0 : n > 0);
+  }
+
+  function coreAnchor(model,defaults) {
+    const size = k => Number.isFinite(model[k]) ? clamp(model[k],1,10000) : defaults[k];
+    const length = size('length'), width = size('width'), height = size('height');
+    const small = Math.min(length,width,height);
+    return {...defaults,length,width,height,thickness:Math.min(defaults.thickness,small/40),
+      glue:Math.min(defaults.glue,width*.7,height*.2),thumb:Math.min(defaults.thumb,length*.7,height*.35),
+      tuck:Math.min(defaults.tuck,height*.65,width),lockLength:Math.min(defaults.lockLength,small/5),
+      lockDepth:Math.min(defaults.lockDepth,small/10)};
+  }
+  function stripAnchor(m,defaults) {
+    const glued = end => m.closure === 'glue-both' || m.closure === 'glue-'+end;
+    const notch = end => !glued(end) && (m.closure !== 'tuck-both' || m.thumbEnd === end || m.thumbEnd === 'both');
+    const top = notch('top') ? m.thumb/2 : 0;
+    const bottom = m.height-(notch('bottom') ? m.thumb/2 : 0);
+    const side = Math.min(m.width,m.length);
+    const face = m.tearDirection === 'reverse' ? m.width : m.length;
+    const width = Math.min(defaults.tearWidth,(bottom-top)/3);
+    const fallback = {...defaults,tearPosition:(top+bottom)*50/m.height,tearWidth:width,
+      tearStarter:Math.min(defaults.tearStarter,face/3),
+      tearPitch:Math.max((m.length+m.width)/800,Math.min(defaults.tearPitch,side/2)),
+      tearBridge:Math.min(defaults.tearBridge,side/10),tearBend:Math.min(defaults.tearBend,width/4,side/12)};
+    for (const key of strip) {
+      const step = precision(key);
+      fallback[key] = Number((Math.max(1,Math.round(fallback[key]/step))*step).toFixed(6));
+    }
+    return fallback;
+  }
+
+  function nearest(model, defaults, lastChangedKey = '', lastValid = null) {
+    const validCore = m => BoxGeo.build({...m,tearMode:'none'}).ok;
+    const validStrip = m => BoxGeo.build(m).ok;
+    const validInk = m => BoxMarks.settings(m).ok;
+    let m = {...model};
+    const hasTuck = m.closure !== 'glue-both';
+    const topLock = m.closure !== 'glue-top' && ['both','top'].includes(m.locks);
+    const bottomLock = m.closure !== 'glue-bottom' && ['both','bottom'].includes(m.locks);
+    const locks = hasTuck && (topLock || bottomLock);
+    const active = core.filter(key => {
+      if (key === 'lockLength') return locks;
+      if (key === 'lockDepth') return locks && !m.lockAuto;
+      if (key === 'thumb') return hasTuck && (m.closure !== 'tuck-both' || m.thumbEnd !== 'none');
+      return hasTuck || !['tuck','radius'].includes(key);
+    });
+    const fittingCore = coreAnchor(m,defaults);
+    // A smaller body can invalidate the starter and locks together. First try
+    // correcting that one edited dimension against the entire assembled design.
+    if (active.includes(lastChangedKey) && m.tearMode !== 'none' && !validStrip(m)) {
+      const key = lastChangedKey;
+      // Use a plausible, known size as the starting point. The distant upper
+      // limit (10 metres) could technically clear a bad strip at 1% height
+      // while turning a small carton into an implausibly long tube.
+      for (const source of [lastValid,fittingCore,defaults]) {
+        if (!Number.isFinite(source?.[key])) continue;
+        const anchor = {...m,[key]:source[key]};
+        if (!validStrip(anchor)) continue;
+        const [low,high] = limits(key);
+        const request = Number.isFinite(m[key]) ? clamp(m[key],low,high) : source[key];
+        m = approach(anchor,key,request,validStrip);
+        break;
+      }
+    }
+    m = repairGroup(m,active,validCore,defaults,lastValid,lastChangedKey,fittingCore);
+    if (validCore(m) && m.tearMode !== 'none') {
+      const fields = m.tearMode === 'zipper' ? strip : strip.slice(0,3);
+      m = repairGroup(m,fields,validStrip,defaults,lastValid,lastChangedKey,stripAnchor(m,defaults));
+      if (!validStrip(m)) {
+        // Opposing thumb openings can consume the entire height available to
+        // the strip. Preserve the panel dimensions and both enabled features.
+        const shortened = {...m,thumb:Math.min(m.thumb,m.height/4,m.length/2)};
+        const anchor = {...shortened,...fieldValues(stripAnchor(shortened,defaults),fields)};
+        if (active.includes('thumb')) {
+          const crossFields = [...fields.filter(k => k !== 'tearPosition'),'thumb','tearPosition'];
+          m = repairGroup(m,crossFields,validStrip,defaults,lastValid,lastChangedKey,anchor);
+        }
+        if (!validStrip(m) && body.includes(lastChangedKey))
+          m = repairGroup(m,[lastChangedKey,...fields],validStrip,defaults,lastValid,lastChangedKey,anchor);
+      }
+    }
+    // A blank custom paper dimension is left for the operator. All other sheet
+    // choices survive recovery; an oversized valid carton still needs its sheet warning.
+    for (const [k,lo,hi] of [['margin',0,10000],['copyGap',0,10000],['resolution',1,9600]]) {
+      const fallback = Number.isFinite(lastValid?.[k]) ? lastValid[k] : defaults[k];
+      m[k] = clamp(Number.isFinite(m[k]) ? m[k] : fallback,lo,hi);
+    }
+    const geo = BoxGeo.build(m);
+    if (m.markStyle !== 'none') {
+      const fields = marks.filter(k => k !== 'markRingPercent' || m.markStyle === 'cross');
+      m = repairGroup(m,fields,validInk,defaults,lastValid,lastChangedKey,defaults);
+      if (geo.ok && validInk(m)) {
+        const page = BoxPage.layout(geo,m);
+        if (page.ok && !page.fits && BoxPage.layout(geo,{...m,markStyle:'none'}).fits) {
+          // Adjust only marks if their clearance prevents an otherwise fitting
+          // net. Keep legal ink geometry when this sheet has no space for it.
+          const fits = s => validInk(s) && BoxPage.layout(geo,s).fits;
+          const reduced = {...defaults,markLength:1,markStroke:.15,markInset:0,markGap:.25};
+          const result = repairGroup(m,fields,fits,defaults,lastValid,lastChangedKey,reduced);
+          if (fits(result)) m = result;
+        }
+      }
+    }
+    const ink = BoxMarks.settings(m);
+    if (!geo.ok || !ink.ok)
+      return {ok:false,settings:{...model},changedKeys:[],errors:[...geo.errors,...ink.errors]};
+    const changedKeys = Object.keys(m).filter(k => !same(m[k],model[k]));
+    return {ok:true,settings:m,changedKeys,errors:[]};
+  }
+  return Object.freeze({nearest});
 })();
 
 /* The preview camera operates in CSS pixels and never changes page geometry. */
@@ -1603,6 +1891,7 @@ const BoxView = (() => {
     net: '<path d="M3 6h14v8H3zM7 6V3h5v3m-4 8v3h5v-3M7 7.5v5m5-5v5"/>',
     lock: '<path d="M3 13V6h9v4m-9 2h4l2 2h4"/><circle cx="13.4" cy="11.8" r="3.4"/><path d="m16 14.4 2.2 2.3"/>',
     tear: '<path d="M7.3 5.8H5a4.2 4.2 0 0 0 0 8.4h2.3M9 5.8h2.5l1.3 1.6m1.2-1.6h2.5l1.3 1.6M9 14.2h2.5l1.3-1.6m1.2 1.6h2.5l1.3-1.6"/>',
+    target: '<circle cx="10" cy="10" r="4.5"/><path d="M2 10h16M10 2v16"/>',
     grid: '<rect x="3" y="3" width="14" height="14" rx="1.5"/><path d="M8 3v14m5-14v14M3 8h14m-14 5h14"/>',
     margin: '<rect x="2.5" y="3.5" width="15" height="13" rx="1"/><path d="M6 8V7h2m4 0h2v1m0 4v1h-2m-4 0H6v-1"/>',
     minus: '<path d="M4 10h12"/>', plus: '<path d="M4 10h12m-6-6v12"/>'
@@ -1657,6 +1946,10 @@ const BoxView = (() => {
             ${button("sheet","Sheet","Fit sheet",true)}${button("net","Net","Fit net",true)}${button("lock","Lock detail","Zoom to a locking slit",true)}${button("tear","Tear detail","Zoom to the tear-strip starter",true)}
           </div>
           <select class="bv-lock-choice" data-bv-lock-select aria-label="Lock shoulder to inspect" hidden></select>
+          <select class="bv-target-choice" data-bv-target-select aria-label="Corner target to inspect" hidden>
+            <option value="reg-top-left">Top left</option><option value="reg-top-right">Top right</option>
+            <option value="reg-bottom-left">Bottom left</option><option value="reg-bottom-right">Bottom right</option>
+          </select>
         </div>
         <div class="bv-buttons" role="group" aria-label="Drawing guides">
           ${button("grid","Grid","Show workspace grid",false)}${button("margin","Margins","Show page margins",false)}
@@ -1667,7 +1960,7 @@ const BoxView = (() => {
       </div>
       <div class="bv-status" role="status" hidden></div>
       <div class="bv-footer">
-        <div class="bv-key"><span><i></i>Cut</span><span class="bv-fold-key"><i></i><b>Score</b></span><span class="bv-tear-key" hidden><i></i>Perforation</span><span class="bv-mark-key" hidden><i></i>Registration</span></div>
+        <div class="bv-key"><span><i></i>Cut</span><span class="bv-fold-key"><i></i><b>Score</b></span><span class="bv-tear-key" hidden><i></i>Perforation</span><button class="bv-mark-key" type="button" data-bv="target" title="Zoom to a registration mark" aria-label="Inspect corner registration marks" hidden>${icon('target')}<span>Target detail</span></button></div>
         <div class="bv-sizes"><span><b>Net</b> <output class="bv-net-size">—</output></span><span><b>Sheet</b> <output class="bv-paper-size">—</output></span></div>
       </div>`;
     mount.textContent = "";
@@ -1679,17 +1972,20 @@ const BoxView = (() => {
     const tearCuts = get(".bv-tear-cuts"), tearGuides = get(".bv-tear-guides"), tearKey = get(".bv-tear-key");
     const registration = get(".bv-registration"), markKey = get(".bv-mark-key");
     const lockChoice = get("[data-bv-lock-select]");
+    const targetChoice = get("[data-bv-target-select]");
     const actions = Object.fromEntries(Array.from(view.querySelectorAll("button[data-bv]"), b => [b.dataset.bv, b]));
     actions.lock.hidden = actions.tear.hidden = true;
     const camera = {mode:"sheet", auto:true, cx:0, cy:0, scale:1, fit:1};
     const visible = {grid:true, margin:true};
     let last = null, lastPreset, lastArrangement, lastPacked, netBox = null, tearBox = null, frame = 0;
     const lockFrames = new Map();
+    const targetFrames = new Map();
     const pointers = new Map();
     function frameBox() {
       if (camera.mode === "net" && netBox) return netBox;
       if (camera.mode === "lock" && lockFrames.has(lockChoice.value)) return lockFrames.get(lockChoice.value);
       if (camera.mode === "tear" && tearBox) return tearBox;
+      if (camera.mode === "target" && targetFrames.has(targetChoice.value)) return targetFrames.get(targetChoice.value);
       return {x:0,y:0,w:last.pageWidth,h:last.pageHeight};
     }
     function draw() {
@@ -1699,7 +1995,8 @@ const BoxView = (() => {
       view.classList.toggle("bv-compact-tools",w < 400 && !actions.tear.hidden);
       const box = frameBox(), compact = w < 520 || h < 300;
       const side = compact ? 14 : 30;
-      const top = compact ? 41 : 57, bottom = compact ? 35 : 47;
+      const toolbarHeight = get(".bv-top").getBoundingClientRect().bottom - stage.getBoundingClientRect().top;
+      const top = Math.max(compact ? 41 : 57,toolbarHeight+6), bottom = compact ? 35 : 47;
       camera.fit = Math.min(Math.max(1,w-2*side)/box.w, Math.max(1,h-top-bottom)/box.h);
       if (camera.auto) {
         camera.scale = camera.fit;
@@ -1721,9 +2018,10 @@ const BoxView = (() => {
     function schedule() { if (!frame) frame = requestAnimationFrame(draw); }
     function fit(mode) {
       camera.mode = mode; camera.auto = true;
-      for (const name of ["sheet","net","lock","tear"]) actions[name].setAttribute("aria-pressed", String(mode === name));
-      view.classList.toggle("bv-inspect-detail",mode === "lock" || mode === "tear");
+      for (const name of ["sheet","net","lock","tear","target"]) actions[name].setAttribute("aria-pressed", String(mode === name));
+      view.classList.toggle("bv-inspect-detail",mode === "lock" || mode === "tear" || mode === "target");
       lockChoice.hidden = mode !== "lock";
+      targetChoice.hidden = mode !== "target";
       schedule();
     }
     // The layout only translates and quarter-turns each copy. Two opposite
@@ -1818,23 +2116,34 @@ const BoxView = (() => {
       net.append(copies);
       updateDetailFrames(config);
       registration.textContent = "";
+      targetFrames.clear();
       const marks = layout.marks;
       markKey.hidden = !marks || !marks.paths.length;
       if (marks && marks.paths.length) {
         registration.setAttribute("stroke-width", marks.stroke);
+        markKey.querySelector("span").textContent = marks.style === "cross" ? "Target detail" : "Mark detail";
         for (const mark of marks.paths) {
           const path = document.createElementNS(ns,"path");
-          attrs(path,{d:mark.d});
+          attrs(path,{d:mark.d,"data-mark":mark.id});
+          if (mark.conflict) {
+            path.classList.add("bv-mark-conflict");
+            const title = document.createElementNS(ns,"title");
+            title.textContent = mark.label || "Insufficient clearance for this mark";
+            path.append(title);
+          }
           registration.append(path);
+          const box = path.getBBox(), pad = Math.max(box.width,box.height,marks.stroke)*1.15;
+          targetFrames.set(mark.id,{x:box.x-pad,y:box.y-pad,w:box.width+2*pad,h:box.height+2*pad});
         }
       }
+      if (!targetFrames.size && camera.mode === "target") fit("sheet");
       netBox = layout.placements.length ? {x:left,y:top,w:right-left,h:bottom-top} : null;
       actions.net.disabled = !netBox;
       if (!netBox && camera.mode === "net") fit("sheet");
       get(".bv-net-size").textContent = displaySize(layout.netWidth,layout.netHeight);
       get(".bv-paper-size").textContent = displaySize(pageWidth,pageHeight);
       let warning = "";
-      if (marks && !marks.ok) warning = "Check registration marks";
+      if (marks && !marks.ok) warning = marks.paths.some(mark => mark.conflict) ? "Mark clearance conflict" : "Check registration marks";
       else if (layout.packing?.limited && config.packed) warning = "Packed layout exceeds preview limit";
       else if (!layout.fits) warning = netBox ? "Net extends beyond sheet" : "No copy fits on this sheet";
       else if (!layout.marginFits) warning = "Net extends into margin";
@@ -1867,8 +2176,9 @@ const BoxView = (() => {
       actions[name].addEventListener("click",()=>{ visible[name] = !visible[name]; toggle(name); });
       toggle(name);
     }
-    for (const mode of ["sheet","net","lock","tear"]) actions[mode].addEventListener("click",()=>fit(mode));
+    for (const mode of ["sheet","net","lock","tear","target"]) actions[mode].addEventListener("click",()=>fit(mode));
     lockChoice.addEventListener("change",()=>fit("lock"));
+    targetChoice.addEventListener("change",()=>fit("target"));
     actions.minus.addEventListener("click",()=>zoomBy(.8));
     actions.plus.addEventListener("click",()=>zoomBy(1.25));
     actions.reset.addEventListener("click",()=>fit(camera.mode));
@@ -1933,10 +2243,10 @@ const BoxView = (() => {
   const initial = {
     length:66, width:10, height:151, thumb:10, tuck:10, glue:8, angle:80, thickness:0.3,
     radius:15, thumbEnd:'top', pageSize:'a4-landscape', pageWidth:297, pageHeight:210,
-    margin:25, resolution:72, arrangement:'vertical', copyGap:2, rotateCopies:true,
+    fitHoldWidth:0, fitHoldHeight:0, margin:25, resolution:72, arrangement:'vertical', copyGap:2, rotateCopies:true,
     packed:false, unit:'mm', closure:'tuck-both', locks:'both', lockLength:5,
     lockDepth:0.6, lockAuto:true,
-    tearMode:'none', tearPosition:50, tearWidth:6, tearStarter:7, tearDirection:'forward',
+    tearMode:'none', tearPosition:50, tearWidth:6, tearStarter:6, tearDirection:'forward',
     tearPitch:6, tearBridge:1.2, tearBend:1, tearAngle:45, tearStagger:false,
     markStyle:'none', markAnchor:'sheet', markInset:3, markGap:1, markLength:2.5, markStroke:.2, markRingPercent:60
   };
@@ -1945,6 +2255,7 @@ const BoxView = (() => {
   const bentFields = ['tearPitch','tearBridge','tearBend'];
   const lengthFields = ['length','width','height','thumb','tuck','glue','thickness','radius','lockLength','lockDepth',
     'margin','copyGap','pageWidth','pageHeight','tearWidth','tearStarter',...bentFields,...markFields];
+  const fixedSheetFields = ['pageSize','pageWidth','pageHeight','fitHoldWidth','fitHoldHeight','arrangement','packed','rotateCopies','unit'];
   const numberFields = [...lengthFields, 'angle', 'resolution', 'tearPosition', 'tearAngle', 'markRingPercent'];
   const units = {mm:1, cm:10, in:25.4};
   const model = {...initial};
@@ -1973,7 +2284,8 @@ const BoxView = (() => {
   const presetMap = new Map(BoxPage.presets.map(p => [p.id,p]));
   $('pageSize').textContent = '';
   $('pageSize').append(...BoxPage.presets.map(p => new Option(p.label, p.id)));
-  let geo, layout, toastTimer, cachedSvg, lastValid, printMode = 'print';
+  let geo, layout, toastTimer, cachedSvg, lastValid, lastEdited = '', printMode = 'print';
+  let lastFitSize = null;
   const migration = document.createElement('div');
   migration.className = 'bf-note';
   const migrationText = document.createElement('span');
@@ -2062,9 +2374,14 @@ const BoxView = (() => {
   function syncSheet() {
     const paper = presetMap.get(model.pageSize);
     const custom = paper.id === 'custom';
+    const held = paper.id === 'fit' && model.fitHoldWidth > 0 && model.fitHoldHeight > 0;
+    if (paper.id === 'fit' && layout.ok) lastFitSize = {pageWidth:layout.pageWidth,pageHeight:layout.pageHeight};
+    $('fit-held').hidden = !held;
+    if (held) $('fit-held').textContent = 'Fitted sheet held at '+sizeText(model.fitHoldWidth,model.fitHoldHeight)+'.';
+    $('fit-sheet').textContent = held ? 'Refit sheet to drawing' : 'Fit sheet to drawing';
     for (const [key, dimension] of [['pageWidth','width'],['pageHeight','height']]) {
       $(key).disabled = !custom;
-      if (!custom) $(key).value = shown(paper[dimension] ?? layout[key]);
+      if (!custom) $(key).value = shown(paper[dimension] ?? layout[key] ?? lastFitSize?.[key]);
     }
   }
   function syncTearStrip() {
@@ -2119,49 +2436,137 @@ const BoxView = (() => {
       : (model.packed ? 'Return to one centered net' : 'Place the fitted copies at actual size');
     $('live-state').classList.toggle('hold',!exportable);
     $('live-state').lastElementChild.textContent = exportable ? 'Live' : 'Check settings';
-    const issues = $('issues');
-    issues.textContent = '';
-    issues.hidden = exportable;
-    if (!exportable) {
-      const message = document.createElement('div');
-      message.textContent = layout.message || layout.errors.join(' ');
-      issues.append(message);
-      const actions = document.createElement('div');
-      actions.className = 'bf-recovery-actions';
-      issues.append(actions);
-      function recovery(id,label,action) {
-        const button = document.createElement('button');
-        button.id = id; button.type = 'button'; button.className = 'bf-text-btn';
-        button.textContent = label; button.addEventListener('click',action);
-        actions.append(button);
-      }
-      if (layout.ok && !layout.fits) {
-        recovery('repair-sheet','Fit sheet to drawing',fitSheet);
-      }
-      if (geo.ok && marksEnabled && (!BoxMarks.settings(model).ok || layout.marks?.ok === false)) {
-        const resetMarks = {...model};
-        for (const key of [...markFields,'markRingPercent']) resetMarks[key] = initial[key];
-        if (BoxPage.layout(geo,resetMarks).fits)
-          recovery('reset-marks','Reset mark dimensions',() => applySettings(resetMarks));
-      }
-      if (!geo.ok && model.tearMode !== 'none' && BoxGeo.build({...model,tearMode:'none'}).ok) {
-        const repaired = BoxProfiles.repairStrip(model,initial);
-        const off = repaired.tearMode === 'none';
-        recovery('reset-tear',off ? 'Turn off tear strip' : 'Reset tear strip',() => {
-          applySettings(repaired);
-          showToast(off ? 'Tear strip turned off' : 'Tear strip reset to fit this carton');
-        });
-      }
-      if (lastValid) recovery('restore-last-valid','Restore last valid settings',() => applySettings(lastValid));
-      recovery('reset-example','Restore example carton',restoreExample);
-    } else lastValid = {...model};
+    showIssues(exportable);
+    if (layout.ok) lastValid = {...model};
     if (layout.ok) {
       const saved = {...model, settingsVersion:2};
       if (legacyLocks) saved.legacyLocks = legacyLocks;
       try { localStorage.setItem(storageKey,JSON.stringify(saved)); } catch (_) {}
     }
   }
+  function sizeText(width,height) {
+    const format = n => Number((n/units[model.unit]).toFixed(model.unit === 'in' ? 4 : 3));
+    return format(width)+' × '+format(height)+' '+model.unit;
+  }
+  function openPageSettings() {
+    showPanel('page');
+    const invalidCustom = model.pageSize === 'custom' && ['pageWidth','pageHeight'].find(key =>
+      !Number.isFinite(model[key]) || model[key] <= 0 || model[key] > 10000);
+    $(invalidCustom || 'pageSize').focus();
+  }
+  function sheetAdvice() {
+    if (!layout.ok || (layout.packing?.limited && model.packed)) return '';
+    const current = sizeText(layout.pageWidth,layout.pageHeight);
+    if (layout.fits && layout.marginFits) return '';
+    const rotate = model.arrangement === 'horizontal';
+    const width = rotate ? geo.bounds.height : geo.bounds.width;
+    const height = rotate ? geo.bounds.width : geo.bounds.height;
+    const pad = Math.max(model.margin, BoxMarks.clearance(model));
+    const suggested = sizeText(width + pad*2,height + pad*2);
+    if (layout.fits)
+      return 'The carton fits on '+current+'. To keep the full margin, a '+suggested+' sheet accommodates one carton in this orientation.';
+    return 'The selected sheet is '+current+' and the unfolded carton is '+sizeText(width,height)+
+      '. A '+suggested+' sheet accommodates one carton in this orientation with the selected margins and marks.';
+  }
+  function editCarton() {
+    showPanel('box');
+    const tearConflict = model.tearMode !== 'none' && BoxGeo.build({...model,tearMode:'none'}).ok;
+    const control = $(tearConflict ? 'tearMode' : lastEdited) || $('length');
+    const field = $('box-panel').contains(control) && !control.disabled && control.getClientRects().length ? control : $('length');
+    field.focus();
+  }
+  function nearestValues() {
+    const repair = BoxRepair.nearest(model,initial,lastEdited,lastValid);
+    // One repair may fix the carton while the custom paper still needs a manual edit.
+    const keys = repair.ok ? repair.changedKeys.filter(key => !fixedSheetFields.includes(key)) : [];
+    return {settings:Object.fromEntries(keys.map(key => [key,repair.settings[key]])),keys};
+  }
+  function fieldName(key) {
+    return $(key)?.labels?.[0]?.firstChild?.textContent.trim() || key;
+  }
+  function applyRepairedDimensions(changes) {
+    const next = {...model,...changes};
+    if (next.pageSize === 'fit' && !next.fitHoldWidth && lastFitSize) {
+      const natural = BoxPage.layout(BoxGeo.build(next),next);
+      if (natural.ok && (Math.abs(natural.pageWidth-lastFitSize.pageWidth) > 1e-7 ||
+          Math.abs(natural.pageHeight-lastFitSize.pageHeight) > 1e-7)) {
+        next.fitHoldWidth = lastFitSize.pageWidth;
+        next.fitHoldHeight = lastFitSize.pageHeight;
+      }
+    }
+    applySettings(next);
+  }
+  function repairValues(repair) {
+    if ($('guide-dialog').hasAttribute('open')) closeBoxDialog($('guide-dialog'));
+    if (!repair.keys.length) {
+      if (!geo.ok) editCarton();
+      else if (!layout.ok || !layout.fits) openPageSettings();
+      else showToast('The current dimensions are valid.');
+      return;
+    }
+    applyRepairedDimensions(repair.settings);
+    const names = repair.keys.map(key => {
+      const unit = lengthFields.includes(key) ? ' '+model.unit
+        : ['tearPosition','markRingPercent'].includes(key) ? '%' : ['tearAngle','angle'].includes(key) ? '°' : '';
+      const value = lengthFields.includes(key) ? shown(model[key]) : model[key];
+      return fieldName(key)+' '+value+unit;
+    });
+    showToast('Adjusted '+names.join(', ')+'.');
+  }
+  function showIssues(exportable) {
+    const issues = $('issues');
+    issues.textContent = '';
+    const marginOnly = exportable && !layout.marginFits;
+    issues.hidden = exportable && !marginOnly;
+    if (issues.hidden) return;
+    const message = document.createElement('div');
+    message.textContent = layout.message || layout.errors.join(' ');
+    issues.append(message);
+    const advice = sheetAdvice();
+    if (advice) {
+      const info = document.createElement('div');
+      info.textContent = advice;
+      issues.append(info);
+    }
+    const actions = document.createElement('div');
+    actions.className = 'bf-recovery-actions';
+    function action(id,text,click,primary = false) {
+      const button = document.createElement('button');
+      button.type = 'button'; button.id = id;
+      button.className = primary ? 'bf-btn' : 'bf-text-btn';
+      button.textContent = text;
+      button.addEventListener('click',click);
+      actions.append(button);
+      return button;
+    }
+    const checkMarkFit = model.markStyle !== 'none' && layout.ok && !layout.fits &&
+      (layout.marks?.ok === false || model.packed && !layout.capacity);
+    if (!layout.ok || checkMarkFit) {
+      const fix = nearestValues();
+      if (fix.keys.length) {
+        const button = action('repair-dimensions','Use nearest valid values',() => repairValues(fix),true);
+        button.title = 'Adjust '+fix.keys.map(fieldName).join(', ')+'.';
+      } else if (lastValid && !geo.ok) {
+        // Restore earlier numeric carton dimensions while keeping all current
+        // feature choices, sheet, units, orientation and page controls.
+        const previous = {};
+        for (const key of numberFields) {
+          if (!['pageWidth','pageHeight','resolution','margin','copyGap',...markFields,'markRingPercent'].includes(key) &&
+              model[key] !== lastValid[key]) previous[key] = lastValid[key];
+        }
+        if (Object.keys(previous).length && BoxGeo.build({...model,...previous}).ok)
+          action('restore-last-valid','Restore last valid dimensions',() => applyRepairedDimensions(previous));
+      }
+    }
+    if (!actions.childElementCount && !geo.ok)
+      action('edit-carton','Edit carton settings',editCarton);
+    if (layout.ok || geo.ok && !actions.childElementCount || model.pageSize === 'custom' && ['pageWidth','pageHeight'].some(key =>
+        !Number.isFinite(model[key]) || model[key] <= 0 || model[key] > 10000))
+      action('edit-sheet','Page settings',openPageSettings);
+    if (actions.childElementCount) issues.append(actions);
+  }
   function fitSheet() {
+    lastFitSize = null; model.fitHoldWidth = model.fitHoldHeight = 0;
     model.packed = false; model.pageSize = 'fit';
     $('pageSize').value = 'fit';
     refresh();
@@ -2192,12 +2597,14 @@ const BoxView = (() => {
     const n = input.valueAsNumber;
     const value = Number.isFinite(n) ? n * (lengthFields.includes(input.id) ? units[model.unit] : 1) : null;
     if (value === model[input.id]) return;
+    lastEdited = input.id;
     model[input.id] = value;
     refresh();
   }
   $('box-form').addEventListener('input',changeNumber);
   $('box-form').addEventListener('change',event => {
     const id = event.target.id;
+    if (!numberFields.includes(id)) lastEdited = event.target.dataset.end ? 'closure' : id;
     if (event.target.dataset.end) {
       const end = event.target.dataset.end;
       const other = end === 'top' ? 'bottom' : 'top';
@@ -2206,6 +2613,7 @@ const BoxView = (() => {
         ? (isGlued(other) ? 'glue-both' : 'glue-' + end)
         : (isGlued(other) ? 'glue-' + other : 'tuck-both');
     } else if (id === 'pageSize') {
+      lastFitSize = null; model.fitHoldWidth = model.fitHoldHeight = 0;
       model.pageSize = event.target.value;
       if (model.pageSize === 'custom') {
         $('pageWidth').value = shown(model.pageWidth); $('pageHeight').value = shown(model.pageHeight);
@@ -2280,28 +2688,57 @@ const BoxView = (() => {
   $('marks-print').addEventListener('click',() => print('print-marks'));
   window.addEventListener('beforeprint',preparePrint);
   window.addEventListener('afterprint',() => { printMode = 'print'; $('print-output').textContent = ''; });
-  $('guide').addEventListener('click',() => $('guide-dialog').showModal());
-  $('guide-close').addEventListener('click',() => $('guide-dialog').close());
+  function openBoxDialog(dialog) {
+    if (typeof dialog.showModal === 'function') {
+      dialog.showModal();
+      return;
+    }
+    dialog.classList.add('bf-dialog-fallback');
+    dialog.setAttribute('open','');
+    document.body.classList.add('bf-dialog-open');
+    dialog.querySelector('button').focus();
+  }
+  function closeBoxDialog(dialog) {
+    if (!dialog.classList.contains('bf-dialog-fallback')) {
+      dialog.close();
+      return;
+    }
+    dialog.removeAttribute('open');
+    dialog.classList.remove('bf-dialog-fallback');
+    document.body.classList.remove('bf-dialog-open');
+    $(dialog.id === 'profiles-dialog' ? 'profiles' : 'guide').focus();
+  }
+  document.addEventListener('keydown',event => {
+    const panel = document.querySelector('.bf-dialog-fallback[open]');
+    if (!panel) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeBoxDialog(panel);
+    } else if (event.key === 'Tab') {
+      const buttons = panel.querySelectorAll('button:not(:disabled)');
+      const first = buttons[0], last = buttons[buttons.length-1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    }
+  });
+  $('guide').addEventListener('click',() => openBoxDialog($('guide-dialog')));
+  $('guide-close').addEventListener('click',() => closeBoxDialog($('guide-dialog')));
   function applySettings(settings) {
+    lastEdited = '';
     legacyLocks = '';
     Object.assign(model,settings);
     syncControls(); refresh();
   }
-  function restoreExample() {
-    if (!window.confirm('Restore the example carton and page settings?')) return;
-    applySettings(initial); showPanel('box');
-    if ($('guide-dialog').open) $('guide-dialog').close();
-  }
-  $('reset').addEventListener('click',restoreExample);
+  $('reset').addEventListener('click',() => repairValues(nearestValues()));
   const profileDialog = $('profiles-dialog'), profileInput = $('profile-file'), profileStatus = $('profile-status');
   let readSequence = 0;
   $('profiles').addEventListener('click',() => {
+    readSequence++;
     profileStatus.hidden = layout.ok;
     profileStatus.textContent = layout.ok ? '' : 'Correct the invalid settings to export this profile, or import a saved one.';
-    profileDialog.showModal();
+    openBoxDialog(profileDialog);
   });
-  $('profile-close').addEventListener('click',() => profileDialog.close());
-  profileDialog.addEventListener('close',() => { readSequence++; });
+  $('profile-close').addEventListener('click',() => closeBoxDialog(profileDialog));
   $('profile-import').addEventListener('click',() => profileInput.click());
   profileInput.addEventListener('change',async () => {
     const file = profileInput.files[0];
@@ -2310,13 +2747,20 @@ const BoxView = (() => {
     if (!file) return;
     try {
       if (file.size > 256*1024) throw new Error('Choose a Boxform JSON profile smaller than 256 KB.');
-      const settings = BoxProfiles.decode(await file.text(),initial);
-      if (sequence !== readSequence) return;
+      const contents = await new Promise((resolve,reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error('The browser could not read the selected file.'));
+        reader.readAsText(file);
+      });
+      if (sequence !== readSequence || !profileDialog.hasAttribute('open')) return;
+      const settings = BoxProfiles.decode(contents,initial);
+      lastFitSize = null;
       applySettings(settings);
-      profileDialog.close();
+      closeBoxDialog(profileDialog);
       showToast('Imported '+file.name);
     } catch (error) {
-      if (sequence !== readSequence) return;
+      if (sequence !== readSequence || !profileDialog.hasAttribute('open')) return;
       profileStatus.textContent = 'Import failed. '+error.message;
       profileStatus.hidden = false;
     }
@@ -2325,7 +2769,7 @@ const BoxView = (() => {
     if (!layout.ok) return;
     downloadFile(BoxProfiles.encode(model,initial),'application/json;charset=utf-8',
       'Boxform-'+dimensionsName()+'.json');
-    profileDialog.close();
+    closeBoxDialog(profileDialog);
     showToast('Settings profile exported');
   });
   syncControls(); showPanel('box'); refresh();
