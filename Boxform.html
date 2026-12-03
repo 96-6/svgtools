@@ -220,6 +220,17 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
   @page { margin: 0; }
 }
 
+.edit-hint { text-align:center; font-size:11px; color:var(--muted); padding:4px 0 6px; }
+#quick-edit { position:fixed; z-index:15; width:min(268px,calc(100vw - 16px)); max-height:calc(100vh - 16px); overflow:auto; padding:13px; background:white; border:1px solid #b5cabb; border-radius:10px; box-shadow:0 6px 28px #20352b30; }
+#quick-control { margin:9px 0; }
+#quick-warning { display:block; margin:7px 0; font-size:12px; color:#884509; }
+.quick-actions { display:flex; align-items:center; justify-content:space-between; }
+.quick-actions .bf-btn { height:31px; }
+.quick-actions #quick-show { padding:0; margin-right:auto; font-size:12px; }
+.quick-actions #quick-cancel { margin-right:6px; }
+.quick-active { outline:2px solid #36865b; outline-offset:3px; border-radius:4px; background:#edf7ed; }
+@media print { #quick-edit,.edit-hint { display:none !important; } }
+
 #viewport { min-width:0; }
 .bv-view {
   --bv-edge:#bac9bf; --bv-surface:#f8faf7; --bv-active:#e4eee5;
@@ -330,6 +341,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
   .bv-footer { gap:3px 6px; }
 }
 @media print { .bv-view { display:none !important; } }
+.bv-stage.bv-editable:not(.bv-drag) :is(.bv-copy,.bv-registration path) { cursor:pointer; }
 </style>
 </head>
 <body>
@@ -472,10 +484,14 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
             </div>
             <div id="angled-opening" class="bf-space" hidden>
               <div class="bf-pair">
-                <label class="bf-field" for="thumbFlat">Flat base width<span class="bf-entry"><input id="thumbFlat" type="number" value="16" min="0.001" step="any" inputmode="decimal" required><span data-length-unit>mm</span></span></label>
+                <label class="bf-field" for="thumbFlat">Base width before rounding<span class="bf-entry"><input id="thumbFlat" type="number" value="16" min="0.001" step="any" inputmode="decimal" required><span data-length-unit>mm</span></span></label>
                 <label class="bf-field" for="thumbDepth">Depth from rim<span class="bf-entry"><input id="thumbDepth" type="number" value="5" min="0" step="any" inputmode="decimal" required><span data-length-unit>mm</span></span></label>
                 <label class="bf-field" for="thumbAngle">Side angle from rim<span class="bf-entry"><input id="thumbAngle" type="number" value="50" min="0" max="90" step="any" inputmode="decimal" required><span>°</span></span></label>
-                <div class="bf-field">Width at rim<output id="thumbMouth" for="thumbFlat thumbDepth thumbAngle"></output></div>
+                <div class="bf-field">Width at rim<output id="thumbMouth" for="thumbFlat thumbDepth thumbAngle thumbRimRadius"></output></div>
+                <label class="bf-field" for="thumbRadius">Base corner radius<span class="bf-entry"><input id="thumbRadius" type="number" value="0" min="0" step="any" inputmode="decimal" required><span data-length-unit>mm</span></span></label>
+                <label class="bf-field" for="thumbRimRadius">Rim corner radius<span class="bf-entry"><input id="thumbRimRadius" type="number" value="0" min="0" step="any" inputmode="decimal" required><span data-length-unit>mm</span></span></label>
+              </div>
+              <div class="bf-note bf-space">Zero keeps a sharp corner. The straight base measures <output id="thumbStraight" for="thumbFlat thumbDepth thumbAngle thumbRadius"></output> after rounding.
               </div>
             </div></section>
             <section id="lock-settings" class="bf-section"><h3>Tuck locks</h3>
@@ -568,13 +584,25 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
         <div class="capacity-tools"><span id="capacity" aria-live="polite"></span><button type="button" id="fit-max" class="bf-fit-btn" aria-pressed="false">Fit max on page</button><span class="bf-live" id="live-state"><i></i><span>Live</span></span></div>
       </header>
       <div id="viewport"></div>
+      <div class="edit-hint">Double-click or double-tap a feature to edit it</div>
     </section>
   </main>
+  <section id="quick-edit" role="dialog" aria-label="Edit drawing feature" hidden>
+    <label class="bf-field">Edit feature<select id="quick-field"></select></label>
+    <div id="quick-control" class="bf-field"></div>
+    <small id="quick-warning" role="status" hidden></small>
+    <div class="quick-actions">
+      <button type="button" class="bf-text-btn" id="quick-show">Show setting</button>
+      <button type="button" class="bf-fit-btn" id="quick-cancel">Cancel</button>
+      <button type="button" class="bf-btn bf-primary" id="quick-done">Done</button>
+    </div>
+  </section>
   <dialog id="guide-dialog" class="bf-dialog" role="dialog" aria-modal="true" aria-labelledby="guide-title">
     <div class="bf-dialog-head"><h2 id="guide-title">Boxform guide</h2><button type="button" id="guide-close" class="bf-icon-btn" aria-label="Close guide"><svg class="bf-icon"><use href="#bf-close"/></svg></button></div>
     <div class="bf-dialog-body">
+      <h3>Edit from the drawing</h3><p>Double-click or double-tap a panel, edge, corner, slit, tear strip or target. The matching setting is highlighted. Choose a related measurement in the small editor. Changes appear immediately. Enter keeps them and Escape restores the previous settings. Use Show setting to continue in the menu. Double-click empty space to fit the view.</p>
       <h3>Measure the carton</h3><p>Length runs across the front panel, width runs front to back, and height runs along the vertical folds. These are distances between fold lines. Material thickness adjusts the clearance for the tuck flaps.</p>
-      <h3>Shape the thumb hole</h3><p>Choose a semicircle or an angled opening with a flat base. Depth runs inward from the rim. Both sides use the same angle measured from the rim. At 90° the sides are vertical. The calculated width at the rim shows how much of the panel the opening spans. Set depth or diameter to zero to omit the opening.</p>
+      <h3>Shape the thumb hole</h3><p>Choose a semicircle or an angled opening with a flat base. Depth runs inward from the rim. Both sides use the same angle measured from the rim. At 90° the sides are vertical. The calculated width at the rim shows how much of the panel the opening spans. Base radius smooths the two inside corners. Rim radius rounds the two transitions into the opening. Both use circular arcs tangent to the adjoining edges. The base width is measured before rounding. Set depth or diameter to zero to omit the opening.</p>
       <h3>Choose a sheet</h3><p>Rotate the net under Page, select a stock sheet or enter a custom size. Fit sheet to drawing makes a sheet around one net with the chosen margin. Fit max on page lays out repeated nets using your copy gap and rotation settings. Print at actual size (100%) and turn off browser headers and footers.</p>
       <h3>Align printed artwork</h3><p>Beside <strong>Corner targets</strong>, choose ringed targets or crop marks at the corners of the sheet or the full drawing. Both switches remember this choice when you hide the marks. Under Page, adjust the inset, arm length, ring diameter and stroke thickness.</p>
       <ol class="bf-mark-steps">
@@ -597,7 +625,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
       </figure>
       <h3>Close a glued end</h3><p>Choose Glue for the top, bottom or both ends. Each glued end has two rectangular flaps, one on each broad panel. Each measures the carton length across its crease and the full carton width from crease to tip. Fold in the narrow dust flaps, fold one rectangular flap over the opening, then glue the second flat onto the first. When gluing both ends, load the carton before sealing the second end.</p>
     </div>
-    <div class="bf-dialog-foot"><button type="button" class="bf-btn" id="reset">Use nearest valid values</button><small>Build 2026.12.03.1</small></div>
+    <div class="bf-dialog-foot"><button type="button" class="bf-btn" id="reset">Use nearest valid values</button><small>Build 2026.12.03.2</small></div>
   </dialog>
   <dialog class="bf-dialog" id="profiles-dialog" role="dialog" aria-modal="true" aria-labelledby="profiles-title">
     <div class="bf-dialog-head"><h2 id="profiles-title">Settings profiles</h2><button type="button" id="profile-close" class="bf-icon-btn" aria-label="Close profiles"><svg class="bf-icon"><use href="#bf-close"/></svg></button></div>
@@ -620,10 +648,19 @@ const BoxGeo = (() => {
   const coords = ([x, y]) => fmt(x) + " " + fmt(y);
   const minFeature = .001;
 
-  function thumbOpening({thumbShape = "round", thumb, thumbFlat = 16, thumbDepth = 5, thumbAngle = 50}) {
+  function thumbOpening({thumbShape = "round", thumb, thumbFlat = 16, thumbDepth = 5, thumbAngle = 50,
+    thumbRadius = 0, thumbRimRadius = 0}) {
     if (thumbShape !== "angled") return {width:thumb, depth:thumb/2, flat:0, angle:null};
-    const run = thumbAngle === 90 ? 0 : thumbDepth / Math.tan(thumbAngle * Math.PI / 180);
-    return {width:thumbDepth === 0 ? 0 : thumbFlat + 2*run, depth:thumbDepth, flat:thumbFlat, angle:thumbAngle};
+    const a = thumbAngle * Math.PI / 180;
+    const sin = Math.sin(a), cos = thumbAngle === 90 ? 0 : Math.cos(a);
+    // A fillet trims r tan(a/2) from each of the two adjoining segments.
+    // Keep the nominal sharp corners fixed as the operator changes either radius.
+    const tangent = thumbAngle === 90 ? 1 : Math.tan(a/2);
+    const trim = thumbRadius*tangent, rimTrim = thumbRimRadius*tangent;
+    const run = thumbDepth*cos/sin;
+    return {width:thumbDepth === 0 ? 0 : thumbFlat + 2*(run+rimTrim), depth:thumbDepth,
+      flat:thumbFlat, straight:thumbFlat-2*trim, angle:thumbAngle, sin, cos, trim, rimTrim,
+      radius:thumbRadius, rimRadius:thumbRimRadius};
   }
 
   function tearStrip(config, notched, notchDepth, errors) {
@@ -755,6 +792,7 @@ const BoxGeo = (() => {
     if (anyTuck) dimensions.push(["Tuck flap size",tuck,0], ["Rounded corners radius",radius,0]);
     if (anyNotch && thumbShape === "angled") {
       dimensions.push(["Thumb notch depth",opening.depth,0],["Flat bottom width",opening.flat,minFeature]);
+      dimensions.push(["Thumb base radius",opening.radius,0],["Thumb rim radius",opening.rimRadius,0]);
       if (!Number.isFinite(opening.angle) || opening.angle <= 0 || opening.angle > 90)
         errors.push("Thumb notch side angle must be greater than 0° and at most 90°.");
     } else if (anyNotch) dimensions.push(["Thumb hole diameter",thumb,0]);
@@ -793,9 +831,13 @@ const BoxGeo = (() => {
       if (thumbShape === "angled") {
         if (opening.depth < minFeature)
           errors.push("Set the thumb notch depth to at least 0.001 mm or enter zero to omit it.");
+        if (opening.straight < -1e-9)
+          errors.push("The rounded base corners overlap. Reduce the base radius or increase the nominal flat width.");
+        if ((opening.trim+opening.rimTrim)*opening.sin > opening.depth+1e-9)
+          errors.push("The thumb corner radii overlap along the sloping sides. Reduce either radius or deepen the notch.");
         // Keep the lower corners clear of both wall scores, including with vertical sides.
         if (opening.width > length + 1e-9 || opening.flat > length - 2*minFeature + 1e-9)
-          errors.push("The thumb notch reaches past the panel sides. Reduce the flat width or depth, or steepen the side angle.");
+          errors.push("The thumb notch reaches past the panel sides. Reduce its width, depth or rim radius, or steepen the side angle.");
       } else if (thumb > length) errors.push("Thumb hole diameter must fit across the front panel.");
       if (opening.depth >= height) errors.push("Reduce the thumb opening depth so the notch stays inside the panel.");
     }
@@ -948,9 +990,21 @@ const BoxGeo = (() => {
         const left = Math.max(0,(w-opening.width)/2);
         line(point(left));
         if (thumbShape === "angled") {
-          line(point((w-opening.flat)/2,opening.depth));
-          line(point((w+opening.flat)/2,opening.depth));
-          line(point(w-left));
+          const {flat,depth,trim,rimTrim,radius,rimRadius,sin,cos} = opening;
+          const base = (w-flat)/2;
+          const xRim = left + rimTrim*(1+cos), yRim = rimTrim*sin;
+          // Coincident tangent points share coordinates at the limiting radii,
+          // avoiding stray microscopic lines after SVG coordinate rounding.
+          const sideGone = depth-(trim+rimTrim)*sin <= 1e-9;
+          const xBase = sideGone ? xRim : base-trim*cos, yBase = sideGone ? yRim : depth-trim*sin;
+          const xFlat = opening.straight <= 1e-9 ? w/2 : base+trim;
+          arc(rimRadius,1,point(xRim,yRim));
+          line(point(xBase,yBase));
+          arc(radius,0,point(xFlat,depth));
+          line(point(w-xFlat,depth));
+          arc(radius,0,point(w-xBase,yBase));
+          line(point(w-xRim,yRim));
+          arc(rimRadius,1,point(w-left));
         } else {
           arc(opening.depth,0,point(w-left));
         }
@@ -1740,7 +1794,7 @@ const BoxProfiles = (() => {
 const BoxRepair = (() => {
   'use strict';
   const body = ['length','width','height'];
-  const angledFields = ['thumbAngle','thumbDepth','thumbFlat'];
+  const angledFields = ['thumbAngle','thumbDepth','thumbFlat','thumbRadius','thumbRimRadius'];
   const core = [...body,'thickness','angle','glue','thumb',...angledFields,'tuck','radius','lockLength','lockDepth'];
   const strip = ['tearPosition','tearWidth','tearStarter','tearAngle','tearPitch','tearBridge','tearBend'];
   const marks = ['markLength','markRingPercent','markStroke','markInset','markGap'];
@@ -1752,7 +1806,7 @@ const BoxRepair = (() => {
     if (key === 'tearPosition') return [.1,99.9];
     if (key === 'markRingPercent') return [1,99];
     if (body.includes(key)) return [1,10000];
-    const zero = ['thickness','radius','thumb','tuck','glue','markGap','markInset'].includes(key);
+    const zero = ['thickness','radius','thumb','thumbRadius','thumbRimRadius','tuck','glue','markGap','markInset'].includes(key);
     return [zero ? 0 : precision(key),10000];
   }
   const fieldValues = (source,keys) => Object.fromEntries(keys.map(key => [key,source[key]]));
@@ -1878,7 +1932,7 @@ const BoxRepair = (() => {
       if (key === 'lockLength') return locks;
       if (key === 'lockDepth') return locks && !m.lockAuto;
       if (key === 'thumb') return hasNotch && !angled;
-      if (angledFields.includes(key)) return hasNotch && angled;
+      if (angledFields.includes(key)) return hasNotch && angled && (key in m || key in defaults);
       return hasTuck || !['tuck','radius'].includes(key);
     });
     const fittingCore = coreAnchor(m,defaults);
@@ -1979,13 +2033,152 @@ const BoxView = (() => {
     const step = mm / unit;
     return (step >= 5 ? 5 : step >= 2 ? 2 : 1) * unit;
   }
+  // The generator uses only absolute moves, lines and minor circular arcs.
+  // Compare distances in die space so fine cuts stay selectable at any zoom.
+  function distanceToEdge(a,b,p) {
+    const dx=b.x-a.x,dy=b.y-a.y,dxp=p.x-a.x,dyp=p.y-a.y;
+    const square=dx*dx+dy*dy;
+    if (!square) return Math.hypot(dxp,dyp);
+    if (!b.radius) {
+      const t=Math.max(0,Math.min(1,(dxp*dx+dyp*dy)/square));
+      return Math.hypot(dxp-t*dx,dyp-t*dy);
+    }
+    const side=b.sweep?1:-1, radius=Math.max(b.radius,Math.sqrt(square)/2);
+    const offset=side*Math.sqrt(Math.max(0,radius*radius/square-.25));
+    const cx=(a.x+b.x)/2-dy*offset, cy=(a.y+b.y)/2+dx*offset;
+    const x=p.x-cx,y=p.y-cy;
+    if (side*((a.x-cx)*y-(a.y-cy)*x)>=0 && side*(x*(b.y-cy)-y*(b.x-cx))>=0)
+      return Math.abs(Math.hypot(x,y)-radius);
+    return Math.min(Math.hypot(dxp,dyp),Math.hypot(p.x-b.x,p.y-b.y));
+  }
+  function addSegments(list,d,fields) {
+    const tokens=d.trim().split(/\s+/);
+    let a;
+    for (let i=0;i<tokens.length;) {
+      const command=tokens[i++];
+      if (command==="Z") continue; // Only used after a complete registration ring.
+      const arc=command==="A", radius=arc?Number(tokens[i]):0, sweep=arc?Number(tokens[i+4]):0;
+      if (arc) i+=5;
+      const b={x:Number(tokens[i++]),y:Number(tokens[i++]),radius,sweep};
+      if (command!=="M") list.push([a,b,fields]);
+      a=b;
+    }
+  }
+  function makePicker(geo,c,layout,outline) {
+    const edges = [], marks = [], corners = [];
+    const {length:L,width:W,height:H} = c, span = 2*(L+W);
+    const opening = BoxGeo.thumbOpening(c), angled = c.thumbShape === "angled";
+    const first = (key,list) => [key,...list.filter(x=>x!==key)];
+    const thumb = angled
+      ? ["thumbDepth","thumbFlat","thumbAngle","thumbRadius","thumbRimRadius","thumbShape","thumbEnd"]
+      : ["thumb","thumbShape","thumbEnd"];
+    const glue = ["glue","angle","height","thickness"];
+    const lock = ["lockLength","lockDepth","lockAuto","thickness","locks"];
+    const tongue = ["tuck","radius","thickness","locks","closure"];
+    const lid = ["width","length","thickness","closure","tuck"];
+    const dust = ["width","length","thickness","lockLength","locks","closure"];
+    const tear = ["tearWidth","tearPosition","tearStarter","tearDirection","tearPitch","tearBridge",
+      "tearBend","tearAngle","tearStagger","tearMode"];
+    const mark = ["markStroke","markLength","markRingPercent","markInset","markGap","markAnchor","markStyle"];
+    const dims = ["length","width","height","thickness"];
+    const ends = ["top","bottom"].map((name,i)=>{
+      const glued = c.closure === "glue-both" || c.closure === "glue-"+name;
+      const locked = geo.cuts.some(p=>p.end===name);
+      const notch = !glued && opening.depth>0 && (c.closure!=="tuck-both" || ["both",name].includes(c.thumbEnd));
+      const shoulder = locked ? W+i*c.thickness : geo.details.lidDepth;
+      return {glued,notch,shoulder,cx:(i?0:L+W)+L/2, rim:i*H,sign:i?-1:1};
+    });
+    function panel(x) { return x<=L ? 0 : x<L+W ? 1 : x<=2*L+W ? 2 : 3; }
+    function flap(x,y) {
+      const end = ends[+(y>H/2)], i = panel(x);
+      if (i%2) return dust;
+      if (end.glued) return lid;
+      if (x>=end.cx-L/2 && x<=end.cx+L/2) return ["length","thumbEnd","thumbShape",...thumb.slice(0,-2),"closure"];
+      return (end.rim-y)*end.sign >= end.shoulder-1e-8 ? tongue : lid;
+    }
+    for (const m of layout.marks?.paths || []) addSegments(marks,m.d,mark);
+    const kinds = {body:first("height",dims),glue,lock,lid,tuck:tongue,dust,cover:lid,lap:lid,
+      starter:first("tearStarter",tear),"seam-release":first("tearStarter",tear),
+      perforation:tear,zipper:first("tearPitch",tear)};
+    for (const p of [...geo.cuts,...geo.tearCuts,...geo.tearGuides,...geo.folds])
+      addSegments(edges,p.d,kinds[p.kind]);
+    function edgeFields(a,b) {
+      const x=(a.x+b.x)/2, y=(a.y+b.y)/2;
+      if (x<0) return a.x!==b.x && a.y!==b.y ? first("angle",glue) : glue;
+      if ((x===span || x===0) && y>0 && y<H) return first("height",dims);
+      for (const end of ends) {
+        if (!end.notch || Math.abs(x-end.cx)>opening.width/2+1e-8) continue;
+        const depth=(y-end.rim)*end.sign;
+        if (depth<0 || depth>opening.depth+1e-8) continue;
+        if (!angled) return thumb;
+        if (b.radius) return first(b.sweep ? "thumbRimRadius" : "thumbRadius",thumb);
+        return first(a.y===b.y ? "thumbFlat" : "thumbAngle",thumb);
+      }
+      return b.radius ? first("radius",tongue) : flap(x,y);
+    }
+    // Include the implicit closing segment. A sharp notch vertex can be
+    // selected to introduce a radius before any arc exists.
+    geo.contour.forEach((a,i)=>{
+      const b=geo.contour[(i+1)%geo.contour.length];
+      edges.push([a,b,edgeFields(a,b)]);
+      for (const end of ends) if (angled && end.notch) {
+        const dx=Math.abs(a.x-end.cx), depth=(a.y-end.rim)*end.sign;
+        if (!c.thumbRadius && Math.abs(dx-opening.flat/2)<1e-8 && Math.abs(depth-opening.depth)<1e-8)
+          corners.push([a,first("thumbRadius",thumb)]);
+        if (!c.thumbRimRadius && Math.abs(dx-opening.width/2)<1e-8 && Math.abs(depth)<1e-8)
+          corners.push([a,first("thumbRimRadius",thumb)]);
+      }
+    });
+    function interior(p) {
+      const {x,y}=p;
+      const point=outline.ownerSVGElement.createSVGPoint();
+      point.x=x; point.y=y;
+      if (!outline.isPointInFill(point)) {
+        for (const end of ends) if (end.notch && Math.abs(x-end.cx)<=opening.width/2 &&
+          (y-end.rim)*end.sign>=0 && (y-end.rim)*end.sign<=opening.depth) return thumb;
+        return null;
+      }
+      if (x<0) return glue;
+      if (y<0 || y>H) return flap(x,y);
+      if (c.tearMode!=="none" && Math.abs(y-H*c.tearPosition/100)<c.tearWidth/2)
+        return first("tearPosition",tear);
+      return panel(x)%2 ? first("width",dims) : dims;
+    }
+    return (p,mm,touch,net,showMargin)=>{
+      // Compare actual stroke distances in a screen-sized tolerance. This lets
+      // users select a short lock slit beside a crease even when zoomed out.
+      let best=(touch?12:6)*mm, selection=null, area=null;
+      function probe(paths,q,ink=0) {
+        for (const [a,b,fields] of paths) {
+          const distance=Math.max(0,distanceToEdge(a,b,q)-ink);
+          if (distance<best) { best=distance; selection=fields; }
+        }
+      }
+      probe(marks,p,(layout.marks?.stroke||0)/2);
+      layout.placements.forEach((box,i)=>{
+        if (p.x<box.x-best || p.y<box.y-best || p.x>box.x+box.width+best || p.y>box.y+box.height+best) return;
+        const local=p.matrixTransform(net.children[i].transform.baseVal.getItem(0).matrix.inverse());
+        probe(edges,local);
+        for (const [vertex,fields] of corners)
+          if (Math.hypot(local.x-vertex.x,local.y-vertex.y)<=Math.min(3*mm,opening.depth/4,opening.flat/4)) selection=fields;
+        area=interior(local)||area;
+      });
+      if (selection || area) return selection||area;
+      const {pageWidth:w,pageHeight:h,margin:m}=layout;
+      const border=d=>p.x>=d-best && p.y>=d-best && p.x<=w-d+best && p.y<=h-d+best &&
+        Math.min(p.x-d,p.y-d,w-d-p.x,h-d-p.y)<=best;
+      if (showMargin && m>0 && border(m)) return ["margin","copyGap","pageSize"];
+      if (border(0)) return ["pageSize","pageWidth","pageHeight","margin"];
+      return null;
+    };
+  }
   let instances = 0;
   function create(mount) {
     const gridId = "boxview-grid-" + (++instances);
     const view = document.createElement("div");
     view.className = "bv-view";
     view.innerHTML = `
-      <div class="bv-stage" tabindex="0" role="region" aria-label="Drawing preview. Drag to pan, scroll or pinch to zoom. Home fits the drawing.">
+      <div class="bv-stage" tabindex="0" role="region" aria-label="Drawing preview. Double-click or double-tap a feature to edit it. Drag to pan, scroll or pinch to zoom. Home fits the drawing.">
         <svg class="bv-canvas" xmlns="${ns}" role="img" aria-label="Carton cut paths, folds and optional tear strip on the sheet">
           <defs>
             <pattern id="${gridId}" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".85" fill="#aac0b4"/></pattern>
@@ -2048,6 +2241,7 @@ const BoxView = (() => {
     const lockFrames = new Map();
     const targetFrames = new Map();
     const pointers = new Map();
+    let edit=null, pick=null, buildPicker=null, tap=null, previousTap=null, ignoreDoubleUntil=0;
     function frameBox() {
       if (camera.mode === "net" && netBox) return netBox;
       if (camera.mode === "lock" && lockFrames.has(lockChoice.value)) return lockFrames.get(lockChoice.value);
@@ -2144,6 +2338,10 @@ const BoxView = (() => {
       if (last && (lastPreset !== config.pageSize || lastPacked !== Boolean(config.packed) ||
           lastArrangement !== config.arrangement || (config.pageSize === "custom" &&
           (last.pageWidth !== layout.pageWidth || last.pageHeight !== layout.pageHeight)))) fit("sheet");
+      // Keep picking aligned with the last displayed drawing during invalid edits.
+      const snapshot={...config};
+      pick=null;
+      buildPicker=()=>makePicker(geo,snapshot,layout,outline);
       last = layout;
       lastPreset = config.pageSize;
       lastArrangement = config.arrangement;
@@ -2249,7 +2447,20 @@ const BoxView = (() => {
     actions.minus.addEventListener("click",()=>zoomBy(.8));
     actions.plus.addEventListener("click",()=>zoomBy(1.25));
     actions.reset.addEventListener("click",()=>fit(camera.mode));
-    stage.addEventListener("dblclick",()=>fit(camera.mode));
+    function inspect(event,touch) {
+      if (edit && buildPicker) {
+        const matrix=world.getScreenCTM();
+        if (!matrix) return;
+        const p=new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse());
+        if (!pick) pick=buildPicker();
+        const fields=pick(p,1/Math.hypot(matrix.a,matrix.b),touch,net,visible.margin);
+        if (fields) { edit(fields.slice(),event.clientX,event.clientY); return; }
+      }
+      fit(camera.mode);
+    }
+    stage.addEventListener("dblclick",e=>{
+      if (performance.now()>=ignoreDoubleUntil) inspect(e,false);
+    });
     stage.addEventListener("wheel", e=>{
       if (!last) return;
       e.preventDefault();
@@ -2258,12 +2469,18 @@ const BoxView = (() => {
     },{passive:false});
     stage.addEventListener("pointerdown", e=>{
       if (!last || e.button !== 0) return;
+      // The stage manages focus itself. Suppress compatibility mouse events
+      // that would move focus back from the editor after the second tap.
+      if (e.pointerType !== "mouse") e.preventDefault();
+      tap=e.pointerType!=="mouse" && !pointers.size ? {id:e.pointerId,x:e.clientX,y:e.clientY,time:performance.now()} : null;
+      if (!tap) previousTap=null;
       stage.focus({preventScroll:true}); stage.setPointerCapture(e.pointerId);
       pointers.set(e.pointerId,position(e)); stage.classList.add("bv-drag");
     });
     stage.addEventListener("pointermove", e=>{
       const prev = pointers.get(e.pointerId);
       if (!prev) return;
+      if (tap && Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>9) tap=previousTap=null;
       const p = position(e);
       pointers.set(e.pointerId,p);
       if (pointers.size === 1) shift(p.x-prev.x,p.y-prev.y);
@@ -2275,6 +2492,20 @@ const BoxView = (() => {
         zoomBy(next/span,{x:(prev.x+other.x)/2,y:(prev.y+other.y)/2});
         shift((p.x-prev.x)/2,(p.y-prev.y)/2);
       }
+    });
+    // Native dblclick is inconsistent for touch. Exclude pinches, long presses,
+    // and pans, then suppress any duplicate mouse event synthesized by the UA.
+    stage.addEventListener("pointerup",e=>{
+      if (!tap || tap.id!==e.pointerId) return;
+      const now=performance.now(), start=tap;
+      tap=null;
+      if (now-start.time>450) { previousTap=null; return; }
+      if (previousTap && now-previousTap.time<430 && Math.hypot(e.clientX-previousTap.x,e.clientY-previousTap.y)<22) {
+        previousTap=null;
+        ignoreDoubleUntil=now+650;
+        e.preventDefault();
+        inspect(e,true);
+      } else previousTap={time:now,x:e.clientX,y:e.clientY};
     });
     for (const event of ["lostpointercapture","pointerup","pointercancel"])
       stage.addEventListener(event,e=>{ pointers.delete(e.pointerId); if (!pointers.size) stage.classList.remove("bv-drag"); });
@@ -2295,7 +2526,11 @@ const BoxView = (() => {
     if (observer) observer.observe(stage);
     else window.addEventListener("resize",schedule);
     fit("sheet");
-    return {update, destroy() {
+    return {update, onEdit(fn) {
+      edit=fn;
+      stage.classList.toggle("bv-editable",Boolean(fn));
+      stage.title=fn ? "Double-click or double-tap a feature to edit it. Drag to pan." : "";
+    }, destroy() {
       if (observer) observer.disconnect(); else window.removeEventListener("resize",schedule);
       if (frame) cancelAnimationFrame(frame);
       view.remove();
@@ -2309,7 +2544,7 @@ const BoxView = (() => {
   const $ = id => document.getElementById(id);
   const initial = {
     length:66, width:10, height:151, thumb:10, tuck:10, glue:8, angle:80, thickness:0.3,
-    thumbShape:'round', thumbFlat:16, thumbDepth:5, thumbAngle:50,
+    thumbShape:'round', thumbFlat:16, thumbDepth:5, thumbAngle:50, thumbRadius:0, thumbRimRadius:0,
     radius:15, thumbEnd:'top', pageSize:'a4-landscape', pageWidth:297, pageHeight:210,
     fitHoldWidth:0, fitHoldHeight:0, margin:25, resolution:72, arrangement:'vertical', copyGap:2, rotateCopies:true,
     packed:false, unit:'mm', closure:'tuck-both', locks:'both', lockLength:5,
@@ -2322,7 +2557,7 @@ const BoxView = (() => {
   const markFields = ['markInset','markGap','markLength','markStroke'];
   const bentFields = ['tearPitch','tearBridge','tearBend'];
   const lengthFields = ['length','width','height','thumb','tuck','glue','thickness','radius','lockLength','lockDepth',
-    'thumbFlat','thumbDepth',
+    'thumbFlat','thumbDepth','thumbRadius','thumbRimRadius',
     'margin','copyGap','pageWidth','pageHeight','tearWidth','tearStarter',...bentFields,...markFields];
   const fixedSheetFields = ['pageSize','pageWidth','pageHeight','fitHoldWidth','fitHoldHeight','arrangement','packed','rotateCopies','unit'];
   const numberFields = [...lengthFields, 'angle', 'resolution', 'tearPosition', 'tearAngle', 'thumbAngle', 'markRingPercent'];
@@ -2430,15 +2665,19 @@ const BoxView = (() => {
     const hasOpening = hasTuck && (!!open || model.thumbEnd !== 'none');
     const angled = hasOpening && model.thumbShape === 'angled';
     $('thumbShape').disabled = !hasOpening;
-    $('thumb').disabled = $('thumb').closest('label').hidden = !hasOpening || angled;
+    $('thumb').disabled = !hasOpening || angled;
+    $('thumb').closest('label').hidden = $('thumb').disabled;
     $('angled-opening').hidden = !angled;
-    for (const key of ['thumbFlat','thumbDepth','thumbAngle']) $(key).disabled = !angled;
+    for (const key of ['thumbFlat','thumbDepth','thumbRadius','thumbRimRadius','thumbAngle']) $(key).disabled = !angled;
     if (angled) {
-      const valid = model.thumbFlat > 0 && Number.isFinite(model.thumbDepth) && model.thumbDepth >= 0 &&
+      const valid = Number.isFinite(model.thumbRadius) && Number.isFinite(model.thumbRimRadius) && model.thumbFlat > 0 &&
+        Number.isFinite(model.thumbDepth) && model.thumbDepth >= 0 &&
         model.thumbAngle > 0 && model.thumbAngle <= 90;
-      const width = valid ? BoxGeo.thumbOpening(model).width / units[model.unit] : NaN;
-      $('thumbMouth').textContent = Number.isFinite(width)
-        ? Number(width.toFixed(model.unit === 'in' ? 4 : 3))+' '+model.unit : '—';
+      const opening = valid ? BoxGeo.thumbOpening(model) : {};
+      const measure = mm => Number.isFinite(mm) && mm >= -1e-8
+        ? Number((Math.max(0,mm)/units[model.unit]).toFixed(model.unit === 'in' ? 4 : 3))+' '+model.unit : '—';
+      $('thumbMouth').textContent = measure(opening.width);
+      $('thumbStraight').textContent = measure(model.thumbDepth === 0 ? 0 : opening.straight);
     }
     $('locks').disabled = !hasTuck;
     $('lockLength').disabled = $('lockAuto').disabled = !useLocks;
@@ -2861,6 +3100,142 @@ const BoxView = (() => {
       'Boxform-'+dimensionsName()+'.json');
     closeBoxDialog(profileDialog);
     showToast('Settings profile exported');
+  });
+  // Keep the form as the single editing path, including units, validation and persistence.
+  const popup = $('quick-edit'), picker = $('quick-field');
+  let editing = null;
+  const quickLabels = {closure:'End closures',thumbShape:'Thumb hole shape',thumb:'Thumb hole diameter',
+    lockAuto:'Automatic hook depth',radius:'Tuck corner radius',markAnchor:'Mark position'};
+  const labelFor = key => quickLabels[key] || fieldName(key);
+  function destination(key) {
+    if (key === 'closure') return $('bf-top-end').closest('section');
+    return $(key).closest('label') || $(key);
+  }
+  function revealField(key) {
+    document.querySelector('.quick-active')?.classList.remove('quick-active');
+    const field = destination(key);
+    showPanel(field.closest('#page-panel') ? 'page' : 'box');
+    field.classList.add('quick-active');
+    const pane = $('box-form');
+    pane.scrollTop += field.getBoundingClientRect().top - pane.getBoundingClientRect().top
+      - (pane.clientHeight - field.offsetHeight)/2;
+  }
+  function positionEditor() {
+    if (!editing) return;
+    const {x,y} = editing, w = popup.offsetWidth, h = popup.offsetHeight;
+    const vx = window.visualViewport;
+    const left = (vx?.offsetLeft || 0)+8, top = (vx?.offsetTop || 0)+8;
+    const right = left+(vx?.width || innerWidth)-16, bottom = top+(vx?.height || innerHeight)-16;
+    const stageLeft = $('viewport').getBoundingClientRect().left;
+    const minimum = Math.max(left,Math.min(stageLeft,right-w));
+    popup.style.left = Math.max(minimum,Math.min(right-w,x+w+18 <= right ? x+18 : x-w-18))+'px';
+    popup.style.top = Math.max(top,Math.min(bottom-h,y+h+18 <= bottom ? y+18 : y-h-18))+'px';
+  }
+  function warnEditor() {
+    const warning = $('quick-warning');
+    warning.hidden = layout.ok && layout.fits;
+    warning.textContent = warning.hidden ? '' : layout.message || layout.errors.join(' ');
+    positionEditor();
+  }
+  function closeEditor(cancel=false) {
+    if (!editing) return;
+    const previous = editing;
+    editing = null;
+    popup.hidden = true;
+    document.querySelector('.quick-active')?.classList.remove('quick-active');
+    if (cancel) {
+      Object.assign(model,previous.model);
+      ({lastEdited,legacyLocks,lastFitSize,lastValid} = previous);
+      syncControls(); refresh();
+    }
+  }
+  function editorFields(preferred) {
+    // Re-evaluate availability when a shape, closure or automatic setting changes.
+    const keys = editing.keys.filter(key => {
+      const el = $(key);
+      return el && !el.disabled && !el.readOnly &&
+        !destination(key).closest('[hidden]:not(#box-panel):not(#page-panel)');
+    });
+    if (!keys.length) { closeEditor(); return; }
+    picker.textContent = '';
+    keys.forEach(key => picker.add(new Option(labelFor(key),key)));
+    picker.value = keys.includes(preferred) ? preferred : keys[0];
+    editField();
+  }
+  function editField() {
+    const key = picker.value, original = $(key), slot = $('quick-control');
+    revealField(key);
+    slot.textContent = '';
+    const numeric = numberFields.includes(key);
+    const control = document.createElement(numeric ? 'input' : 'select');
+    control.id = 'quick-value';
+    control.setAttribute('aria-label',labelFor(key));
+    if (numeric) {
+      control.type = 'number'; control.step = 'any'; control.inputMode = 'decimal';
+      control.required = true;
+      const entry = document.createElement('span'), unit = document.createElement('span');
+      entry.className = 'bf-entry';
+      unit.textContent = original.parentElement.querySelector('span')?.textContent || '';
+      entry.append(control,unit); slot.append(entry);
+      control.value = original.value;
+      control.addEventListener('input',() => {
+        original.value = control.value;
+        original.dispatchEvent(new Event('input',{bubbles:true}));
+        warnEditor();
+      });
+    } else {
+      const check = original.type === 'checkbox';
+      if (check) {
+        control.add(new Option('On','true')); control.add(new Option('Off','false'));
+      } else {
+        for (const option of original.options) if (!option.disabled && !option.hidden)
+          control.add(new Option(option.text,option.value));
+      }
+      slot.append(control);
+      control.value = check ? String(original.checked) : original.value;
+      control.addEventListener('change',() => {
+        if (check) original.checked = control.value === 'true';
+        else original.value = control.value;
+        original.dispatchEvent(new Event('change',{bubbles:true}));
+        editorFields(key);
+      });
+    }
+    warnEditor();
+    control.focus({preventScroll:true});
+    if (numeric) control.select();
+  }
+  picker.addEventListener('change',editField);
+  $('quick-done').onclick = () => closeEditor();
+  $('quick-cancel').onclick = () => closeEditor(true);
+  $('quick-show').onclick = () => {
+    const key = picker.value, field = destination(key);
+    closeEditor();
+    (key === 'closure' ? field.querySelector('input:checked') : $(key)).focus({preventScroll:true});
+    field.scrollIntoView({block:'center'});
+  };
+  popup.addEventListener('keydown',event => {
+    if (event.key === 'Escape' || (event.key === 'Enter' && event.target.type === 'number')) {
+      event.preventDefault(); event.stopPropagation(); closeEditor(event.key === 'Escape');
+    }
+  });
+  function dismissOutside(event) {
+    if (editing && !popup.contains(event.target)) closeEditor();
+  }
+  document.addEventListener('pointerdown',dismissOutside,true);
+  // Touch browsers can refocus the stage after a double tap. Only dismiss on intentional navigation.
+  document.addEventListener('keydown',dismissOutside,true);
+  window.addEventListener('resize',positionEditor);
+  window.visualViewport?.addEventListener('resize',positionEditor);
+  window.visualViewport?.addEventListener('scroll',positionEditor);
+  view.onEdit((keys,x,y) => {
+    closeEditor();
+    const related = [...keys];
+    if (keys.includes('thumbShape')) related.push('thumb','thumbFlat','thumbDepth','thumbAngle','thumbRadius','thumbRimRadius');
+    if (keys.includes('lockAuto')) related.push('lockDepth');
+    if (keys.includes('tearMode')) related.push('tearPitch','tearBridge','tearBend','tearAngle','tearStagger');
+    editing = {keys:[...new Set(related)],x,y,model:{...model},lastEdited,legacyLocks,lastFitSize,lastValid};
+    popup.hidden = false;
+    editorFields(keys[0]);
   });
   syncControls(); showPanel('box'); refresh();
 })();
