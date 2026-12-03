@@ -93,6 +93,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .bf-entry > span { padding: 0 8px 0 5px; color: #6b796b; white-space: nowrap; font-size: 10.5px; }
 .bf-entry:has(input:disabled), .bf-entry:has(input:read-only) { background: #f1f4ef; }
 .bf-entry input:disabled, .bf-entry input:read-only { color: #728070; }
+#thumbMouth { display:flex; align-items:center; height:34px; padding:0 9px; border-radius:5px; background:#f1f4ef; color:#345540; font:12px var(--mono); }
 .bf-field select { width:100%; min-width: 0; height: 34px; border: 1px solid #ced8cc; padding: 0 5px 0 7px; border-radius: 5px; background: #fff; color: var(--ink); font-size:12px; }
 .bf-tear-row { display: grid; grid-template-columns: minmax(66px,.9fr) minmax(142px,1.6fr); align-items: center; gap: 10px; }
 .bf-tear-row h3 { margin: 0; color: var(--ink); }
@@ -134,17 +135,25 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .bf-fit-btn { min-height: 31px; padding: 0 9px; font-size: 11.5px; }
 .bf-fit-btn[aria-pressed="true"] { color:#285638; border-color:#a2ba9a; background:#edf4e8; }
 .capacity-tools .bf-live { border-left: 1px solid var(--line); padding-left: 11px; }
-.bf-preview-head { flex-wrap: wrap; row-gap: 4px; padding-top: 6px; padding-bottom: 6px; }
+.bf-panel-head.bf-preview-head { flex-wrap: wrap; gap: 4px 0; padding-top: 6px; padding-bottom: 6px; }
+.bf-preview-head > div:first-child { margin-right: 12px; }
 .bf-preview-head .capacity-tools { margin-left: auto; }
 .bf-target-switch { display: inline-flex; position: relative; align-items: center; gap: 7px; min-height: 32px; color: #345540; white-space: nowrap; font-size: 12px; font-weight: 600; cursor: pointer; }
-.bf-preview-target-switch { margin-right: auto; padding: 0 6px; }
+.bf-preview-head .bf-preview-targets { margin-right: auto; gap: 0; }
+.bf-preview-targets .bf-target-switch { gap: 0; margin-right: 8px; }
+.bf-preview-targets .bf-target-switch input { margin-left: 6px; }
+#target-mode { min-width: 0; height: 30px; padding: 0 4px 0 7px; font-size: 12px; color: var(--ink); border: 1px solid #cdd7cc; border-radius: 6px; background: white; cursor: pointer; }
 .bf-page-target-switch { justify-content: space-between; width: 100%; margin-bottom: 8px; }
 .bf-target-switch input { display: block; flex: none; position: relative; appearance: none; -webkit-appearance: none; width: 30px; height: 17px; margin: 0; border: 1px solid #97a796; border-radius: 10px; background: #d1d9cf; cursor: pointer; }
 .bf-target-switch input::after { content: ''; position: absolute; left: 2px; top: 2px; width: 11px; height: 11px; border-radius: 50%; background: white; box-shadow: 0 1px 2px #19331d33; }
 .bf-target-switch input:checked { background: var(--green); border-color: var(--green); }
 .bf-target-switch input:checked::after { transform: translateX(13px); }
 .bf-target-switch input:focus-visible { outline: 2px solid #668d70; outline-offset: 3px; }
-@media (max-width:850px) { .bf-preview-target-switch { padding: 0 2px; font-size: 11px; } }
+@media (max-width:500px), (min-width:701px) and (max-width:820px) {
+  .bf-preview-targets { order: 1; width: 100%; }
+  .bf-preview-targets .bf-target-switch { font-size: 11px; }
+  #target-mode { flex: 1; max-width: 165px; font-size: 11px; }
+}
 #viewport { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 .bf-dialog { width: min(440px,calc(100% - 24px)); max-height: 82vh; padding: 0; color: var(--ink); border: 1px solid #cbd7c7; border-radius: 12px; box-shadow: 0 10px 65px #1b3d2840; }
 .bf-dialog::backdrop { background:#17281e6e; }
@@ -449,11 +458,25 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
             </div>
           </section>
           <div id="tuck-settings">
-            <section class="bf-section"><h3>Tuck &amp; thumb hole</h3><div class="bf-pair">
+            <section class="bf-section"><h3>Tuck flap</h3><div class="bf-pair">
               <label class="bf-field" for="tuck">Tuck flap depth<span class="bf-entry"><input id="tuck" type="number" value="10" step="any" inputmode="decimal" required><span data-length-unit>mm</span></span></label>
               <label class="bf-field" for="radius">Corner radius<span class="bf-entry"><input id="radius" type="number" value="15" step="any" inputmode="decimal" required><span data-length-unit>mm</span></span></label>
-              <label class="bf-field" for="thumb">Thumb hole diameter<span class="bf-entry"><input id="thumb" type="number" value="10" step="any" inputmode="decimal" required><span data-length-unit>mm</span></span></label>
+            </div></section>
+            <section class="bf-section"><h3>Thumb hole</h3><div class="bf-pair">
               <label id="thumb-end-field" class="bf-field" for="thumbEnd">Thumb hole position<select id="thumbEnd"><option value="top" selected>Top</option><option value="bottom">Bottom</option><option value="both">Both ends</option><option value="none">None</option></select></label>
+              <label class="bf-field" for="thumbShape">Shape<select id="thumbShape">
+                <option value="round">Semicircle</option>
+                <option value="angled">Angled, flat base</option>
+              </select></label>
+              <label class="bf-field" for="thumb">Diameter<span class="bf-entry"><input id="thumb" type="number" value="10" min="0" step="any" inputmode="decimal" required><span data-length-unit>mm</span></span></label>
+            </div>
+            <div id="angled-opening" class="bf-space" hidden>
+              <div class="bf-pair">
+                <label class="bf-field" for="thumbFlat">Flat base width<span class="bf-entry"><input id="thumbFlat" type="number" value="16" min="0.001" step="any" inputmode="decimal" required><span data-length-unit>mm</span></span></label>
+                <label class="bf-field" for="thumbDepth">Depth from rim<span class="bf-entry"><input id="thumbDepth" type="number" value="5" min="0" step="any" inputmode="decimal" required><span data-length-unit>mm</span></span></label>
+                <label class="bf-field" for="thumbAngle">Side angle from rim<span class="bf-entry"><input id="thumbAngle" type="number" value="50" min="0" max="90" step="any" inputmode="decimal" required><span>°</span></span></label>
+                <div class="bf-field">Width at rim<output id="thumbMouth" for="thumbFlat thumbDepth thumbAngle"></output></div>
+              </div>
             </div></section>
             <section id="lock-settings" class="bf-section"><h3>Tuck locks</h3>
               <label id="lock-end-field" class="bf-field" for="locks">Lock placement<select id="locks">
@@ -477,7 +500,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
         </div>
         <div id="page-panel" hidden>
           <section class="bf-section"><h3>Sheet</h3>
-            <label class="bf-target-switch bf-page-target-switch" for="page-corner-targets"><span>Page corner targets</span><input id="page-corner-targets" type="checkbox" role="switch" title="Include a ringed crosshair at each page corner"></label>
+            <label class="bf-target-switch bf-page-target-switch" for="page-corner-targets"><span>Corner targets</span><input id="page-corner-targets" type="checkbox" role="switch" title="Show or hide the selected corner marks"></label>
             <label class="bf-field" for="pageSize">Page size<select id="pageSize"><option value="a4-landscape">A4 landscape</option></select></label>
             <p id="fit-held" class="bf-note" hidden></p>
             <button type="button" id="fit-sheet" class="bf-text-btn">Fit sheet to drawing</button>
@@ -533,7 +556,15 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
     <section class="bf-card bf-preview" aria-labelledby="bf-preview-title">
       <header class="bf-panel-head bf-preview-head">
         <div><svg class="bf-icon"><use href="#bf-dieline"/></svg><h2 id="bf-preview-title">Dieline preview</h2></div>
-        <label class="bf-target-switch bf-preview-target-switch" for="corner-targets" title="Include a ringed crosshair at each page corner"><span>Corner targets</span><input id="corner-targets" type="checkbox" role="switch" aria-label="Page corner targets"></label>
+        <div class="bf-preview-targets">
+          <label class="bf-target-switch" for="corner-targets" title="Show or hide the selected corner marks"><span>Corner targets</span><input id="corner-targets" type="checkbox" role="switch"></label>
+          <select id="target-mode" aria-label="Corner target mode" title="Choose the marks and where to place them">
+            <option value="cross-sheet">Sheet targets</option>
+            <option value="cross-drawing">Drawing targets</option>
+            <option value="crop-sheet">Sheet crop marks</option>
+            <option value="crop-drawing">Drawing crop marks</option>
+          </select>
+        </div>
         <div class="capacity-tools"><span id="capacity" aria-live="polite"></span><button type="button" id="fit-max" class="bf-fit-btn" aria-pressed="false">Fit max on page</button><span class="bf-live" id="live-state"><i></i><span>Live</span></span></div>
       </header>
       <div id="viewport"></div>
@@ -543,8 +574,9 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
     <div class="bf-dialog-head"><h2 id="guide-title">Boxform guide</h2><button type="button" id="guide-close" class="bf-icon-btn" aria-label="Close guide"><svg class="bf-icon"><use href="#bf-close"/></svg></button></div>
     <div class="bf-dialog-body">
       <h3>Measure the carton</h3><p>Length runs across the front panel, width runs front to back, and height runs along the vertical folds. These are distances between fold lines. Material thickness adjusts the clearance for the tuck flaps.</p>
+      <h3>Shape the thumb hole</h3><p>Choose a semicircle or an angled opening with a flat base. Depth runs inward from the rim. Both sides use the same angle measured from the rim. At 90° the sides are vertical. The calculated width at the rim shows how much of the panel the opening spans. Set depth or diameter to zero to omit the opening.</p>
       <h3>Choose a sheet</h3><p>Rotate the net under Page, select a stock sheet or enter a custom size. Fit sheet to drawing makes a sheet around one net with the chosen margin. Fit max on page lays out repeated nets using your copy gap and rotation settings. Print at actual size (100%) and turn off browser headers and footers.</p>
-      <h3>Align printed artwork</h3><p>Turn on <strong>Corner targets</strong> above the preview to place a circle with extending crosshairs inside each corner of the paper. Under Page, adjust its inset, arm length, ring diameter and stroke thickness. Drawing marks surround the whole layout, including all copies.</p>
+      <h3>Align printed artwork</h3><p>Beside <strong>Corner targets</strong>, choose ringed targets or crop marks at the corners of the sheet or the full drawing. Both switches remember this choice when you hide the marks. Under Page, adjust the inset, arm length, ring diameter and stroke thickness.</p>
       <ol class="bf-mark-steps">
         <li>Export the marks-only SVG. Place it on a page of the same size in your artwork editor, matching the top-left page origins. Print the artwork with the black marks at 100%.</li>
         <li>For LightBurn Print and Cut, choose ringed crosshair targets. Open the full SVG, then align two diagonally opposite green cross centers to the matching printed centers. Turn off output for the green layer before cutting the black lines and scoring the blue lines.</li>
@@ -565,7 +597,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
       </figure>
       <h3>Close a glued end</h3><p>Choose Glue for the top, bottom or both ends. Each glued end has two rectangular flaps, one on each broad panel. Each measures the carton length across its crease and the full carton width from crease to tip. Fold in the narrow dust flaps, fold one rectangular flap over the opening, then glue the second flat onto the first. When gluing both ends, load the carton before sealing the second end.</p>
     </div>
-    <div class="bf-dialog-foot"><button type="button" class="bf-btn" id="reset">Use nearest valid values</button><small>Build 2026.12.02.1</small></div>
+    <div class="bf-dialog-foot"><button type="button" class="bf-btn" id="reset">Use nearest valid values</button><small>Build 2026.12.03.1</small></div>
   </dialog>
   <dialog class="bf-dialog" id="profiles-dialog" role="dialog" aria-modal="true" aria-labelledby="profiles-title">
     <div class="bf-dialog-head"><h2 id="profiles-title">Settings profiles</h2><button type="button" id="profile-close" class="bf-icon-btn" aria-label="Close profiles"><svg class="bf-icon"><use href="#bf-close"/></svg></button></div>
@@ -588,10 +620,16 @@ const BoxGeo = (() => {
   const coords = ([x, y]) => fmt(x) + " " + fmt(y);
   const minFeature = .001;
 
-  function tearStrip(config, notched, errors) {
+  function thumbOpening({thumbShape = "round", thumb, thumbFlat = 16, thumbDepth = 5, thumbAngle = 50}) {
+    if (thumbShape !== "angled") return {width:thumb, depth:thumb/2, flat:0, angle:null};
+    const run = thumbAngle === 90 ? 0 : thumbDepth / Math.tan(thumbAngle * Math.PI / 180);
+    return {width:thumbDepth === 0 ? 0 : thumbFlat + 2*run, depth:thumbDepth, flat:thumbFlat, angle:thumbAngle};
+  }
+
+  function tearStrip(config, notched, notchDepth, errors) {
     const {tearMode = "none", tearDirection = "forward", tearPosition = 50, tearWidth = 6,
       tearStarter = 6, tearPitch = 6, tearBridge = 1.2, tearBend = 1, tearAngle = 45,
-      tearStagger = false, length, width, height, thumb} = config;
+      tearStagger = false, length, width, height} = config;
     if (tearMode === "none") return null;
     const zipper = tearMode === "zipper";
     if (tearMode !== "continuous" && !zipper) errors.push("Choose a supported tear strip mode.");
@@ -609,8 +647,8 @@ const BoxGeo = (() => {
     if (errors.length) return null;
 
     const mid = height * tearPosition / 100, top = mid - tearWidth/2, bottom = mid + tearWidth/2;
-    const clearTop = notched("top") ? thumb/2 : 0;
-    const clearBottom = notched("bottom") ? thumb/2 : 0;
+    const clearTop = notched("top") ? notchDepth : 0;
+    const clearBottom = notched("bottom") ? notchDepth : 0;
     if (top < clearTop + minFeature || bottom > height - clearBottom - minFeature)
       errors.push("Move the strip or reduce its width to clear the body ends and thumb opening.");
     const reverse = tearDirection === "reverse";
@@ -698,7 +736,7 @@ const BoxGeo = (() => {
 
   function build(config) {
     const {length, width, height, thumb, tuck, glue, angle, thickness, radius, thumbEnd = "both",
-      closure = "tuck-both", locks = tuck > 0 ? "both" : "none", lockLength = 5} = config || {};
+      thumbShape = "round", closure = "tuck-both", locks = tuck > 0 ? "both" : "none", lockLength = 5} = config || {};
     const autoDepth = config?.lockAuto ?? (config?.lockDepth == null);
     const hook = autoDepth ? 2 * thickness : config?.lockDepth;
     const glued = end => closure === "glue-both" || closure === "glue-" + end;
@@ -708,12 +746,18 @@ const BoxGeo = (() => {
     const anyTuck = !glued("top") || !glued("bottom");
     const anyGlue = glued("top") || glued("bottom");
     const anyLock = locked("top") || locked("bottom");
+    const anyNotch = notched("top") || notched("bottom");
+    const opening = thumbOpening(config || {});
     const errors = [];
     const invalid = () => ({ok:false, errors, outline:"", cuts:[], folds:[], panels:[], tearCuts:[], tearGuides:[], bounds:null});
     const dimensions = [["Length",length,minFeature], ["Width",width,minFeature], ["Height",height,minFeature],
       ["Glue flap size",glue,0], ["Material thickness",thickness,0]];
     if (anyTuck) dimensions.push(["Tuck flap size",tuck,0], ["Rounded corners radius",radius,0]);
-    if (notched("top") || notched("bottom")) dimensions.push(["Thumb hole diameter",thumb,0]);
+    if (anyNotch && thumbShape === "angled") {
+      dimensions.push(["Thumb notch depth",opening.depth,0],["Flat bottom width",opening.flat,minFeature]);
+      if (!Number.isFinite(opening.angle) || opening.angle <= 0 || opening.angle > 90)
+        errors.push("Thumb notch side angle must be greater than 0° and at most 90°.");
+    } else if (anyNotch) dimensions.push(["Thumb hole diameter",thumb,0]);
     if (anyLock) dimensions.push(["Lock length",lockLength,minFeature]);
     if (anyLock && (!Number.isFinite(hook) || hook < minFeature || hook > 10000)) {
       errors.push(autoDepth && thickness === 0
@@ -728,6 +772,8 @@ const BoxGeo = (() => {
       errors.push("Glue flap angle must be greater than 0° and at most 90°.");
     if (!["top","bottom","both","none"].includes(thumbEnd))
       errors.push("Choose the end or ends for the thumb notch.");
+    if (!["round","angled"].includes(thumbShape))
+      errors.push("Choose a round or angled thumb opening.");
     if (!["tuck-both","glue-bottom","glue-top","glue-both"].includes(closure))
       errors.push("Choose a valid end closure.");
     if (!["top","bottom","both","none"].includes(locks))
@@ -743,9 +789,15 @@ const BoxGeo = (() => {
     if (glue > width) errors.push("Glue flap size must fit on the adjoining side panel. Reduce it or increase the width.");
     if (glueInset > height / 2 + 1e-9)
       errors.push("The glue flap tapers past its midpoint. Increase the angle, reduce the flap size, or increase the height.");
-    if (notched("top") || notched("bottom")) {
-      if (thumb > length) errors.push("Thumb hole diameter must fit across the front panel.");
-      if (thumb / 2 >= height) errors.push("Reduce the thumb hole diameter so the notch stays inside the panel.");
+    if (anyNotch && opening.depth > 0) {
+      if (thumbShape === "angled") {
+        if (opening.depth < minFeature)
+          errors.push("Set the thumb notch depth to at least 0.001 mm or enter zero to omit it.");
+        // Keep the lower corners clear of both wall scores, including with vertical sides.
+        if (opening.width > length + 1e-9 || opening.flat > length - 2*minFeature + 1e-9)
+          errors.push("The thumb notch reaches past the panel sides. Reduce the flat width or depth, or steepen the side angle.");
+      } else if (thumb > length) errors.push("Thumb hole diameter must fit across the front panel.");
+      if (opening.depth >= height) errors.push("Reduce the thumb opening depth so the notch stays inside the panel.");
     }
 
     const plainDustDepth = Math.min(width, .48 * length);
@@ -765,7 +817,7 @@ const BoxGeo = (() => {
     if (anyGlue && Math.min(width,length) - 2*thickness < minFeature)
       errors.push("The glued end needs interior clearance for overlapping flaps. Reduce the material thickness.");
     if (errors.length) return invalid();
-    const strip = tearStrip(config,notched,errors);
+    const strip = tearStrip(config,notched,opening.depth,errors);
     if (errors.length) return invalid();
 
     const widths = [length, width, length, width], starts = [0, length, length+width, 2*length+width];
@@ -892,10 +944,16 @@ const BoxGeo = (() => {
       if (i % 2 === 1) dustFlap(point,end,i,locked(id));
       else if (glued(id)) glueEnd(point,end,cover);
       else if (cover) tuckEnd(point,end,top,locked(id));
-      else if (notched(id) && thumb > 0) {
-        const r = thumb/2;
-        line(point(w/2-r));
-        arc(r,0,point(w/2+r));
+      else if (notched(id) && opening.depth > 0) {
+        const left = Math.max(0,(w-opening.width)/2);
+        line(point(left));
+        if (thumbShape === "angled") {
+          line(point((w-opening.flat)/2,opening.depth));
+          line(point((w+opening.flat)/2,opening.depth));
+          line(point(w-left));
+        } else {
+          arc(opening.depth,0,point(w-left));
+        }
       }
       line(point(w));
     }
@@ -926,7 +984,7 @@ const BoxGeo = (() => {
         dustDepth:anyLock ? lockDustDepth : plainDustDepth, glueInset, hookDepth:anyLock ? hook : 0,
         glueCoverDepth:anyGlue ? width : 0}};
   }
-  return Object.freeze({build});
+  return Object.freeze({build,thumbOpening});
 })();
 
 /* One-to-one sheet layouts. Packing uses rectangular net bounds and physical gaps. */
@@ -1610,9 +1668,10 @@ const BoxProfiles = (() => {
   const version = 1;
   const core = ['length','width','height','tuck','glue','angle','thickness','radius','thumb'];
   const choices = {
+    thumbShape:['round','angled'],
     unit:['mm','cm','in'], closure:['tuck-both','glue-top','glue-bottom','glue-both'],
     thumbEnd:['none','top','bottom','both'], locks:['none','top','bottom','both'],
-    arrangement:['vertical','horizontal'], markStyle:['none','crop','cross'], markAnchor:['sheet','drawing'],
+    arrangement:['vertical','horizontal'], markStyle:['none','crop','cross'], lastMarkStyle:['crop','cross'], markAnchor:['sheet','drawing'],
     tearMode:['none','continuous','zipper'], tearDirection:['forward','reverse']
   };
   const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -1681,14 +1740,15 @@ const BoxProfiles = (() => {
 const BoxRepair = (() => {
   'use strict';
   const body = ['length','width','height'];
-  const core = [...body,'thickness','angle','glue','thumb','tuck','radius','lockLength','lockDepth'];
+  const angledFields = ['thumbAngle','thumbDepth','thumbFlat'];
+  const core = [...body,'thickness','angle','glue','thumb',...angledFields,'tuck','radius','lockLength','lockDepth'];
   const strip = ['tearPosition','tearWidth','tearStarter','tearAngle','tearPitch','tearBridge','tearBend'];
   const marks = ['markLength','markRingPercent','markStroke','markInset','markGap'];
   const clamp = (n,lo,hi) => Math.max(lo,Math.min(n,hi));
   const precision = key => ['markStroke','thickness','lockDepth','tearBend','tearBridge'].includes(key) ? .05 : .1;
   function limits(key) {
     if (key === 'tearAngle') return [5,85];
-    if (key === 'angle') return [.1,90];
+    if (key === 'angle' || key === 'thumbAngle') return [.1,90];
     if (key === 'tearPosition') return [.1,99.9];
     if (key === 'markRingPercent') return [1,99];
     if (body.includes(key)) return [1,10000];
@@ -1725,6 +1785,7 @@ const BoxRepair = (() => {
     for (const key of keys) {
       const raw = model[key];
       const fallback = Number.isFinite(previous?.[key]) ? previous[key] : defaults[key];
+      if (key === 'thumbDepth' && raw === 0) continue;
       if (!Number.isFinite(raw) || !validNumber(key,raw)) {
         const [lo,hi] = limits(key);
         wanted[key] = clamp(Number.isFinite(raw) ? raw : fallback,lo,hi);
@@ -1778,14 +1839,16 @@ const BoxRepair = (() => {
     const small = Math.min(length,width,height);
     return {...defaults,length,width,height,thickness:Math.min(defaults.thickness,small/40),
       glue:Math.min(defaults.glue,width*.7,height*.2),thumb:Math.min(defaults.thumb,length*.7,height*.35),
+      thumbFlat:Math.min(defaults.thumbFlat,length*.4),thumbDepth:Math.min(defaults.thumbDepth,length*.2,height*.2),
       tuck:Math.min(defaults.tuck,height*.65,width),lockLength:Math.min(defaults.lockLength,small/5),
       lockDepth:Math.min(defaults.lockDepth,small/10)};
   }
   function stripAnchor(m,defaults) {
     const glued = end => m.closure === 'glue-both' || m.closure === 'glue-'+end;
     const notch = end => !glued(end) && (m.closure !== 'tuck-both' || m.thumbEnd === end || m.thumbEnd === 'both');
-    const top = notch('top') ? m.thumb/2 : 0;
-    const bottom = m.height-(notch('bottom') ? m.thumb/2 : 0);
+    const {depth} = BoxGeo.thumbOpening(m);
+    const top = notch('top') ? depth : 0;
+    const bottom = m.height-(notch('bottom') ? depth : 0);
     const side = Math.min(m.width,m.length);
     const face = m.tearDirection === 'reverse' ? m.width : m.length;
     const width = Math.min(defaults.tearWidth,(bottom-top)/3);
@@ -1809,10 +1872,13 @@ const BoxRepair = (() => {
     const topLock = m.closure !== 'glue-top' && ['both','top'].includes(m.locks);
     const bottomLock = m.closure !== 'glue-bottom' && ['both','bottom'].includes(m.locks);
     const locks = hasTuck && (topLock || bottomLock);
+    const hasNotch = hasTuck && (m.closure !== 'tuck-both' || m.thumbEnd !== 'none');
+    const angled = m.thumbShape === 'angled';
     const active = core.filter(key => {
       if (key === 'lockLength') return locks;
       if (key === 'lockDepth') return locks && !m.lockAuto;
-      if (key === 'thumb') return hasTuck && (m.closure !== 'tuck-both' || m.thumbEnd !== 'none');
+      if (key === 'thumb') return hasNotch && !angled;
+      if (angledFields.includes(key)) return hasNotch && angled;
       return hasTuck || !['tuck','radius'].includes(key);
     });
     const fittingCore = coreAnchor(m,defaults);
@@ -1840,10 +1906,11 @@ const BoxRepair = (() => {
       if (!validStrip(m)) {
         // Opposing thumb openings can consume the entire height available to
         // the strip. Preserve the panel dimensions and both enabled features.
-        const shortened = {...m,thumb:Math.min(m.thumb,m.height/4,m.length/2)};
+        const depthKey = angled ? 'thumbDepth' : 'thumb';
+        const shortened = {...m,[depthKey]:Math.min(m[depthKey],m.height/4,m.length/2)};
         const anchor = {...shortened,...fieldValues(stripAnchor(shortened,defaults),fields)};
-        if (active.includes('thumb')) {
-          const crossFields = [...fields.filter(k => k !== 'tearPosition'),'thumb','tearPosition'];
+        if (active.includes(depthKey)) {
+          const crossFields = [...fields.filter(k => k !== 'tearPosition'),depthKey,'tearPosition'];
           m = repairGroup(m,crossFields,validStrip,defaults,lastValid,lastChangedKey,anchor);
         }
         if (!validStrip(m) && body.includes(lastChangedKey))
@@ -2242,21 +2309,23 @@ const BoxView = (() => {
   const $ = id => document.getElementById(id);
   const initial = {
     length:66, width:10, height:151, thumb:10, tuck:10, glue:8, angle:80, thickness:0.3,
+    thumbShape:'round', thumbFlat:16, thumbDepth:5, thumbAngle:50,
     radius:15, thumbEnd:'top', pageSize:'a4-landscape', pageWidth:297, pageHeight:210,
     fitHoldWidth:0, fitHoldHeight:0, margin:25, resolution:72, arrangement:'vertical', copyGap:2, rotateCopies:true,
     packed:false, unit:'mm', closure:'tuck-both', locks:'both', lockLength:5,
     lockDepth:0.6, lockAuto:true,
     tearMode:'none', tearPosition:50, tearWidth:6, tearStarter:6, tearDirection:'forward',
     tearPitch:6, tearBridge:1.2, tearBend:1, tearAngle:45, tearStagger:false,
-    markStyle:'none', markAnchor:'sheet', markInset:3, markGap:1, markLength:2.5, markStroke:.2, markRingPercent:60
+    markStyle:'none', lastMarkStyle:'cross', markAnchor:'sheet', markInset:3, markGap:1, markLength:2.5, markStroke:.2, markRingPercent:60
   };
   const storageKey = 'boxform.settings.v1';
   const markFields = ['markInset','markGap','markLength','markStroke'];
   const bentFields = ['tearPitch','tearBridge','tearBend'];
   const lengthFields = ['length','width','height','thumb','tuck','glue','thickness','radius','lockLength','lockDepth',
+    'thumbFlat','thumbDepth',
     'margin','copyGap','pageWidth','pageHeight','tearWidth','tearStarter',...bentFields,...markFields];
   const fixedSheetFields = ['pageSize','pageWidth','pageHeight','fitHoldWidth','fitHoldHeight','arrangement','packed','rotateCopies','unit'];
-  const numberFields = [...lengthFields, 'angle', 'resolution', 'tearPosition', 'tearAngle', 'markRingPercent'];
+  const numberFields = [...lengthFields, 'angle', 'resolution', 'tearPosition', 'tearAngle', 'thumbAngle', 'markRingPercent'];
   const units = {mm:1, cm:10, in:25.4};
   const model = {...initial};
   let legacyLocks = '';
@@ -2276,6 +2345,7 @@ const BoxView = (() => {
       } else if (['enabled','plain'].includes(saved.legacyLocks)) legacyLocks = saved.legacyLocks;
       if (!Object.prototype.hasOwnProperty.call(units,model.unit)) model.unit = initial.unit;
       if (!BoxPage.presets.some(p => p.id === model.pageSize)) model.pageSize = initial.pageSize;
+      if (!['cross','crop'].includes(model.lastMarkStyle)) model.lastMarkStyle = initial.lastMarkStyle;
     }
   } catch (_) { Object.assign(model,initial); }
   const view = BoxView.create($('viewport'));
@@ -2323,12 +2393,11 @@ const BoxView = (() => {
     }
     $('pageSize').value = model.pageSize;
     $('thumbEnd').value = model.thumbEnd;
+    $('thumbShape').value = model.thumbShape;
     $('closure').value = model.closure;
     $('tearMode').value = model.tearMode;
     $('tearDirection').value = model.tearDirection;
     $('tearStagger').checked = model.tearStagger;
-    $('markStyle').value = model.markStyle;
-    $('markAnchor').value = model.markAnchor;
     $('rotateCopies').checked = model.rotateCopies;
     document.querySelectorAll('[data-length-unit]').forEach(el => { el.textContent = model.unit; });
     markButtons('data-unit',model.unit);
@@ -2356,8 +2425,21 @@ const BoxView = (() => {
     $('lock-settings').hidden = !hasTuck;
     $('lock-dimensions').hidden = !useLocks;
     $('glue-end-settings').hidden = model.closure === 'tuck-both';
-    for (const key of ['tuck','radius','thumb']) $(key).disabled = !hasTuck;
+    for (const key of ['tuck','radius']) $(key).disabled = !hasTuck;
     $('thumbEnd').disabled = !hasTuck || !!open;
+    const hasOpening = hasTuck && (!!open || model.thumbEnd !== 'none');
+    const angled = hasOpening && model.thumbShape === 'angled';
+    $('thumbShape').disabled = !hasOpening;
+    $('thumb').disabled = $('thumb').closest('label').hidden = !hasOpening || angled;
+    $('angled-opening').hidden = !angled;
+    for (const key of ['thumbFlat','thumbDepth','thumbAngle']) $(key).disabled = !angled;
+    if (angled) {
+      const valid = model.thumbFlat > 0 && Number.isFinite(model.thumbDepth) && model.thumbDepth >= 0 &&
+        model.thumbAngle > 0 && model.thumbAngle <= 90;
+      const width = valid ? BoxGeo.thumbOpening(model).width / units[model.unit] : NaN;
+      $('thumbMouth').textContent = Number.isFinite(width)
+        ? Number(width.toFixed(model.unit === 'in' ? 4 : 3))+' '+model.unit : '—';
+    }
     $('locks').disabled = !hasTuck;
     $('lockLength').disabled = $('lockAuto').disabled = !useLocks;
     migration.hidden = !legacyLocks || !hasTuck;
@@ -2409,8 +2491,12 @@ const BoxView = (() => {
     syncTearStrip();
     const exportable = layout.ok && layout.fits;
     const marksEnabled = model.markStyle !== 'none';
-    $('corner-targets').checked = $('page-corner-targets').checked =
-      model.markStyle === 'cross' && model.markAnchor === 'sheet';
+    // While marks are hidden, the anchor and all dimensions stay in the model.
+    if (marksEnabled) model.lastMarkStyle = model.markStyle;
+    $('corner-targets').checked = $('page-corner-targets').checked = marksEnabled;
+    $('target-mode').value = model.lastMarkStyle + '-' + model.markAnchor;
+    $('markStyle').value = model.markStyle;
+    $('markAnchor').value = model.markAnchor;
     $('mark-settings').hidden = !marksEnabled;
     $('mark-position-hint').textContent = model.markAnchor === 'drawing'
       ? 'One set of marks surrounds the full layout, including all copies.'
@@ -2507,7 +2593,7 @@ const BoxView = (() => {
     applyRepairedDimensions(repair.settings);
     const names = repair.keys.map(key => {
       const unit = lengthFields.includes(key) ? ' '+model.unit
-        : ['tearPosition','markRingPercent'].includes(key) ? '%' : ['tearAngle','angle'].includes(key) ? '°' : '';
+        : ['tearPosition','markRingPercent'].includes(key) ? '%' : ['tearAngle','thumbAngle','angle'].includes(key) ? '°' : '';
       const value = lengthFields.includes(key) ? shown(model[key]) : model[key];
       return fieldName(key)+' '+value+unit;
     });
@@ -2618,6 +2704,8 @@ const BoxView = (() => {
       if (model.pageSize === 'custom') {
         $('pageWidth').value = shown(model.pageWidth); $('pageHeight').value = shown(model.pageHeight);
       }
+    } else if (id === 'thumbShape') {
+      model.thumbShape = event.target.value;
     } else if (id === 'locks') {
       legacyLocks = '';
       const open = singleOpenEnd();
@@ -2651,11 +2739,13 @@ const BoxView = (() => {
     });
   }
   $('fit-sheet').addEventListener('click',fitSheet);
+  $('target-mode').addEventListener('change',event => {
+    [model.markStyle,model.markAnchor] = event.target.value.split('-');
+    refresh();
+  });
   for (const toggle of [$('corner-targets'),$('page-corner-targets')]) {
     toggle.addEventListener('change',() => {
-      model.markStyle = toggle.checked ? 'cross' : 'none';
-      model.markAnchor = 'sheet';
-      $('markStyle').value = model.markStyle; $('markAnchor').value = model.markAnchor;
+      model.markStyle = toggle.checked ? model.lastMarkStyle : 'none';
       refresh();
     });
   }
