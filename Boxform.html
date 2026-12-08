@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <title>Boxform</title>
-  <meta name="version" content="2026.12.08.4">
+  <meta name="version" content="2026.12.08.5">
   <style>:root {
   --ink: #20352b;
   --muted: #617069;
@@ -236,7 +236,12 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
   .bf-preview-head .capacity-tools { flex:1 0 auto; }
 }
 
-.tab-title { font-size:12px; margin:14px 0 8px; }
+.tab-title { display:flex; align-items:center; justify-content:space-between; margin:10px 0 8px; }
+.tab-title h4 { font-size:12px; margin:0; }
+.tab-title .bf-toggle { gap:0; }
+.tab-title .bf-track { margin-left:8px; }
+.tab-title svg { vertical-align:middle; margin-right:4px; }
+.tab-size.shared-radius { grid-column:1/-1; }
 .tab-size { position:relative; }
 .tab-size label { padding-right:38px; }
 .tab-auto { position:absolute; right:0; top:-3px; background:white; border:1px solid #cdd7cc; border-radius:4px; color:#56695e; padding:2px 5px; font-size:10px; line-height:1.2; }
@@ -491,7 +496,13 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
                 <label class="bf-field" for="tearPosition">Center from top<span class="bf-entry"><input id="tearPosition" type="number" value="50" step="any" min="0" max="100" inputmode="decimal" title="Distance from the top of the body, as a percentage of body height" required><span>%</span></span></label>
                 <label class="bf-field" for="tearWidth">Strip width<span class="bf-entry"><input id="tearWidth" type="number" value="6" step="any" inputmode="decimal" required><span data-length-unit>mm</span></span></label>
               </div>
-              <h4 class="tab-title">Pull tab</h4>
+              <div class="tab-title">
+                <h4>Pull tab</h4>
+                <label class="bf-toggle" for="tearLink" title="Use the top radius for both corners. Unlink to edit them separately.">
+                  <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 8H7a4 4 0 0 0 0 8h3m4-8h3a4 4 0 0 1 0 8h-3M8 12h8"/></svg>Link radii</span>
+                  <input id="tearLink" type="checkbox" role="switch"><span class="bf-track" aria-hidden="true"></span>
+                </label>
+              </div>
               <div class="bf-pair">
                 <div class="bf-field tab-size">
                   <label for="tearRadiusTop">Top radius</label>
@@ -510,7 +521,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
                   <button type="button" class="tab-auto" data-auto-tab="tearGap" aria-label="Automatic bridge length" aria-pressed="true" title="Use automatic sizing. Type a value to set this dimension manually.">Auto</button>
                 </div>
               </div>
-              <label class="bf-toggle bf-space" for="tearRelease" title="Cut the bridge between the side seam and the rounded pull tab."><span>Cut pull-tab bridge</span><input id="tearRelease" type="checkbox" role="switch"></label>
+              <label class="bf-toggle bf-space" for="tearRelease" title="Cut the bridge between the side seam and the rounded pull tab."><span>Cut pull-tab bridge</span><input id="tearRelease" type="checkbox" role="switch"><span class="bf-track" aria-hidden="true"></span></label>
               <label class="bf-field bf-space" for="tearDirection">Pull direction on net<select id="tearDirection"><option value="forward" selected>Left to right</option><option value="reverse">Right to left</option></select></label>
               <div id="slit-fields" class="bf-pair bf-space" hidden>
                 <label class="bf-field" for="tearPitch" hidden>Target cut pitch<span class="bf-entry"><input id="tearPitch" type="number" value="6" step="any" inputmode="decimal" title="Desired spacing from one bent cut to the next. Spacing adjusts to fit whole repeats." required><span data-length-unit>mm</span></span></label>
@@ -756,7 +767,8 @@ const BoxGeo = (() => {
   // -1 follows the original proportional sizing, even after changing
   // pull direction. Manual distances are always measured from the seam.
   function tabShape({tearWidth=6,tearStarter=6,tearDirection="forward",length,width,
-    tearRadiusTop=-1,tearRadiusBottom=-1,tearGap=-1}) {
+    tearRadiusTop=-1,tearRadiusBottom=-1,tearGap=-1,tearLink=false}) {
+    if (tearLink) tearRadiusBottom=tearRadiusTop;
     const radius=Math.min(tearWidth,tearStarter)/2;
     const face=tearDirection==="reverse" ? width : length;
     return {
@@ -803,9 +815,9 @@ const BoxGeo = (() => {
       errors.push("Set the seam-to-tab distance to at least 0.001 mm.");
     const maxRadius=Math.min(tearWidth/2,tearStarter);
     for (const [side,r,requested] of [["Top",topRadius,config.tearRadiusTop],["Bottom",bottomRadius,config.tearRadiusBottom]]) {
-      if (requested===undefined || requested===-1) continue;
+      if ((config.tearLink && side==="Bottom") || requested===undefined || requested===-1) continue;
       if (!Number.isFinite(r) || r<0 || (r>0 && r<minFeature) || r>maxRadius+1e-9)
-        errors.push(side+" pull-tab radius must be zero or between 0.001 and "+fmt(maxRadius)+" mm.");
+        errors.push((config.tearLink ? "The" : side)+" pull-tab radius must be zero or between 0.001 and "+fmt(maxRadius)+" mm.");
     }
     if (arms > faces[0] - minFeature)
       errors.push("Reduce the seam-to-tab distance, shorten the starter or change pull direction so the starter fits on its first panel.");
@@ -2451,7 +2463,8 @@ const BoxDimensions = (() => {
       const thumb=['thumbShape','thumbEnd','thumb','thumbDepth','thumbFlat','thumbAngle','thumbRadius','thumbRimRadius'];
       const tuck=['tuck','radius','thickness','locks','closure'];
       const locks=['lockLength','lockDepth','lockAuto','thickness','locks'];
-      const tears=['tearWidth','tearStarter','tearGap','tearRadiusTop','tearRadiusBottom','tearRelease','tearPosition','tearPitch','tearBridge','tearBend','tearAngle','tearDirection','tearMode'];
+      const radiusKeys=c.tearLink?['tearRadiusTop']:['tearRadiusTop','tearRadiusBottom'];
+      const tears=['tearWidth','tearStarter','tearGap',...radiusKeys,'tearLink','tearRelease','tearPosition','tearPitch','tearBridge','tearBend','tearAngle','tearDirection','tearMode'];
       const bend=['bendSpacing','bendCount','bendScope'];
       const overview=mode==='sheet'||mode==='net';
       // On a small or densely packed sheet, label the three controlling dimensions.
@@ -2496,9 +2509,11 @@ const BoxDimensions = (() => {
         // Witnesses span the actual strip edge and nose even without a seam cut.
         axis(measure(first('tearGap',tears),'Seam to pull tab',gap),
           [Math.min(seam,nose),mid],[Math.max(seam,nose),mid],false,0,-sign);
+        // Linked corners share a dimension key. If the top leader doesn't fit,
+        // the bottom corner can still display that same editable measurement.
         for (const [key,title,r,y,side] of [
-          ['tearRadiusTop','Top pull-tab radius',topRadius,t,-1],
-          ['tearRadiusBottom','Bottom pull-tab radius',bottomRadius,b,1]
+          ['tearRadiusTop',c.tearLink?'Linked pull-tab radius':'Top pull-tab radius',topRadius,t,-1],
+          [c.tearLink?'tearRadiusTop':'tearRadiusBottom',c.tearLink?'Linked pull-tab radius':'Bottom pull-tab radius',bottomRadius,b,1]
         ]) {
           // Aim at the 45° point of the arc, or the vertex if the corner is square.
           const d=r*(1-Math.SQRT1_2);
@@ -2642,7 +2657,9 @@ const BoxView = (() => {
     const tongue = ["tuck","radius","thickness","locks","closure"];
     const lid = ["width","length","thickness","closure","tuck"];
     const dust = ["width","length","thickness","lockLength","locks","closure"];
-    const tear = ["tearWidth","tearPosition","tearStarter","tearGap","tearRadiusTop","tearRadiusBottom","tearRelease","tearDirection","tearPitch","tearBridge",
+    const bottomKey = c.tearLink ? "tearRadiusTop" : "tearRadiusBottom";
+    const radiusKeys = c.tearLink ? ["tearRadiusTop"] : ["tearRadiusTop",bottomKey];
+    const tear = ["tearWidth","tearPosition","tearStarter","tearGap",...radiusKeys,"tearLink","tearRelease","tearDirection","tearPitch","tearBridge",
       "tearBend","tearAngle","tearLeading","tearCross","tearStagger","tearMode"];
     const mark = ["markStroke","markLength","markRingPercent","markInset","markGap","markAnchor","markStyle"];
     const dims = ["length","width","height","thickness"];
@@ -2668,7 +2685,7 @@ const BoxView = (() => {
     const nose=tab ? seam+(seam ? -tab.gap : tab.gap) : 0;
     const gapFields=first("tearGap",tear);
     function starterFields(a,b) {
-      if (b.radius) return first((a.y+b.y)/2<mid ? "tearRadiusTop" : "tearRadiusBottom",tear);
+      if (b.radius) return first((a.y+b.y)/2<mid ? "tearRadiusTop" : bottomKey,tear);
       return a.x===b.x ? gapFields : first("tearStarter",tear);
     }
     const kinds = {body:first("height",dims),glue,lock,lid,tuck:tongue,dust,cover:lid,lap:lid,
@@ -2746,7 +2763,7 @@ const BoxView = (() => {
           if (!tab.topRadius && Math.hypot(local.x-nose,local.y-mid+c.tearWidth/2)<=radius)
             selection=first("tearRadiusTop",tear);
           if (!tab.bottomRadius && Math.hypot(local.x-nose,local.y-mid-c.tearWidth/2)<=radius)
-            selection=first("tearRadiusBottom",tear);
+            selection=first(bottomKey,tear);
         }
         area=interior(local)||area;
       });
@@ -3164,7 +3181,7 @@ const BoxView = (() => {
     packed:false, unit:'mm', closure:'tuck-both', locks:'both', lockLength:5,
     lockDepth:0.6, lockAuto:true, dimensions:false,
     bendCount:1, bendSpacing:0.6, bendScope:'all',
-    tearGap:-1, tearRadiusTop:-1, tearRadiusBottom:-1,
+    tearGap:-1, tearLink:false, tearRadiusTop:-1, tearRadiusBottom:-1,
     tearMode:'none', tearPosition:50, tearWidth:6, tearStarter:6, tearDirection:'forward',
     tearPitch:6, tearBridge:1.2, tearBend:1, tearAngle:45, tearRelease:false, tearStagger:false, tearLeading:true, tearCross:true,
     markStyle:'none', lastMarkStyle:'cross', markAnchor:'sheet', markInset:3, markGap:1, markLength:2.5, markStroke:.2, markRingPercent:60
@@ -3253,7 +3270,7 @@ const BoxView = (() => {
     $('closure').value = model.closure;
     $('tearMode').value = model.tearMode;
     $('tearDirection').value = model.tearDirection;
-    for (const key of ['tearRelease','tearLeading','tearCross','tearStagger']) $(key).checked = model[key];
+    for (const key of ['tearLink','tearRelease','tearLeading','tearCross','tearStagger']) $(key).checked = model[key];
     $('rotateCopies').checked = model.rotateCopies;
     document.querySelectorAll('[data-length-unit]').forEach(el => { el.textContent = model.unit; });
     markButtons('data-unit',model.unit);
@@ -3339,17 +3356,24 @@ const BoxView = (() => {
     const enabled = model.tearMode !== 'none';
     const bent = model.tearMode === 'zipper';
     $('tear-settings').hidden = !enabled;
-    for (const key of ['tearPosition','tearWidth','tearStarter','tearDirection','tearRelease']) $(key).disabled = !enabled;
+    for (const key of ['tearPosition','tearWidth','tearStarter','tearDirection','tearLink','tearRelease']) $(key).disabled = !enabled;
     for (const key of [...bentFields,'tearAngle','tearLeading','tearCross','tearStagger']) {
       const field = $(key);
       field.disabled = !bent;
       field.closest('label').hidden = !bent;
     }
     $('slit-fields').hidden = !bent;
+    const top = $('tearRadiusTop').closest('.tab-size');
+    top.classList.toggle('shared-radius',model.tearLink);
+    top.querySelector('label').textContent = model.tearLink ? 'Pull-tab radius' : 'Top radius';
+    top.querySelector('button').setAttribute('aria-label',model.tearLink ? 'Automatic pull-tab radius' : 'Automatic top radius');
+    $('tearRadiusTop').title = (model.tearLink ? 'Both corners.' : 'Upper corner radius.')+' Enter zero for a square corner.';
+    $('tearRadiusBottom').closest('.tab-size').hidden = model.tearLink;
+    if (model.tearLink) $('tearRadiusBottom').value = shown(actualValue('tearRadiusTop'));
     for (const key of Object.keys(tabFields)) {
-      $(key).disabled = !enabled;
+      $(key).disabled = !enabled || (model.tearLink && key === 'tearRadiusBottom');
       const button = $(key).closest('.tab-size').querySelector('button');
-      button.disabled = !enabled;
+      button.disabled = $(key).disabled;
       button.setAttribute('aria-pressed',String(isAutoTab(key)));
       if (isAutoTab(key)) $(key).value = shown(actualValue(key));
     }
@@ -3384,6 +3408,8 @@ const BoxView = (() => {
     refresh();
   });
   function refresh() {
+    // Keep the common value (including Auto) when the user separates the corners.
+    if (model.tearLink) model.tearRadiusBottom = model.tearRadiusTop;
     syncBends();
     geo = BoxGeo.build(model);
     layout = BoxPage.layout(geo,model);
@@ -3618,7 +3644,7 @@ const BoxView = (() => {
         model.locks = enabled ? (keepOther ? 'both' : open) : (keepOther ? other : 'none');
       } else model.locks = event.target.value;
     } else if (['bendScope','thumbEnd','closure','markStyle','markAnchor','tearMode','tearDirection'].includes(id)) model[id] = event.target.value;
-    else if (id === 'lockAuto' || id === 'rotateCopies' || ['tearRelease','tearLeading','tearCross','tearStagger'].includes(id)) {
+    else if (id === 'lockAuto' || id === 'rotateCopies' || ['tearLink','tearRelease','tearLeading','tearCross','tearStagger'].includes(id)) {
       model[id] = event.target.checked;
       if (id === 'lockAuto' && !model.lockAuto) $('lockDepth').value = shown(model.lockDepth);
     }
@@ -3765,7 +3791,7 @@ const BoxView = (() => {
   // Keep the form as the single editing path, including units, validation and persistence.
   const popup = $('quick-edit'), picker = $('quick-field');
   let editing = null;
-  const quickLabels = {closure:'End closures',thumbShape:'Thumb hole shape',thumb:'Thumb hole diameter',
+  const quickLabels = {tearLink:'Link radii',closure:'End closures',thumbShape:'Thumb hole shape',thumb:'Thumb hole diameter',
     lockAuto:'Automatic hook depth',radius:'Tuck corner radius',markAnchor:'Mark position'};
   const labelFor = key => quickLabels[key] || fieldName(key);
   function destination(key) {
@@ -3917,7 +3943,7 @@ const BoxView = (() => {
     const related = [...keys];
     if (keys.includes('thumbShape')) related.push('thumb','thumbFlat','thumbDepth','thumbAngle','thumbRadius','thumbRimRadius');
     if (keys.includes('lockAuto')) related.push('lockDepth');
-    if (keys.includes('tearMode')) related.push(...Object.keys(tabFields),'tearRelease','tearPitch','tearBridge','tearBend','tearAngle','tearLeading','tearCross','tearStagger');
+    if (keys.includes('tearMode')) related.push('tearLink',...Object.keys(tabFields),'tearRelease','tearPitch','tearBridge','tearBend','tearAngle','tearLeading','tearCross','tearStagger');
     if (keys.some(k=>k.startsWith('bend'))) related.push('bendCount','bendSpacing','bendScope');
     editing = {keys:[...new Set(related)],x,y,millimetres,model:{...model},lastEdited,legacyLocks,lastFitSize,lastValid};
     popup.hidden = false;
