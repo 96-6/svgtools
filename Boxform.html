@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>Boxform · Folding carton designer</title>
+  <title>Boxform</title>
+  <meta name="version" content="2026.12.08.4">
   <style>:root {
   --ink: #20352b;
   --muted: #617069;
@@ -32,13 +33,12 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
   height: 67px; display: flex; align-items: center; justify-content: space-between;
   padding: 0 25px; background: #fcfdf9; border-bottom: 1px solid var(--line);
 }
-.bf-identity, .bf-actions, .bf-btn, .bf-panel-head, .bf-panel-head > div, .bf-live,
+.bf-identity, .bf-actions, .bf-btn, .bf-panel-head, .bf-panel-head > div,
 .bf-tabs, .bf-tabs button, .bf-units, .bf-segment, .bf-segment button,
 .bf-toggle, .bf-dialog-head, .bf-dialog-foot { display: flex; align-items: center; }
 .bf-identity { min-width: 0; gap: 10px; }
 .bf-mark { width: 35px; height: 35px; flex: none; }
 .bf-identity h1 { font-size: 23px; letter-spacing: -.85px; line-height: 1; margin: 0; font-weight: 700; }
-.bf-caption { border-left: 1px solid #cfd9cb; padding-left: 17px; margin-left: 7px; font-size: 13px; color: #58685e; }
 .bf-actions { gap: 9px; }
 .bf-btn, .bf-icon-btn, .bf-fit-btn {
   border: 1px solid #cdd7cc; color: var(--ink); background: #fff; border-radius: 7px;
@@ -126,15 +126,10 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .bf-recovery-actions, .bf-profile-actions { display: flex; flex-wrap: wrap; gap: 4px 12px; }
 #profile-status { color: #7d4915; }
 .bf-preview > .bf-panel-head { border-bottom:1px solid var(--line); }
-.bf-live { gap: 6px; color: #557153; font-size: 11px; font-weight: 600; white-space: nowrap; }
-.bf-live i { width: 7px; height: 7px; border-radius: 50%; background: #508650; }
-.bf-live.hold, .bf-live.warn, .bf-live.error { color: #97652a; }
-.bf-live.hold i, .bf-live.warn i, .bf-live.error i { background:#bd8d43; }
 .capacity-tools { justify-content: flex-end; flex-wrap: wrap; }
 #capacity { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .bf-fit-btn { min-height: 31px; padding: 0 9px; font-size: 11.5px; }
 .bf-fit-btn[aria-pressed="true"] { color:#285638; border-color:#a2ba9a; background:#edf4e8; }
-.capacity-tools .bf-live { border-left: 1px solid var(--line); padding-left: 11px; }
 .bf-panel-head.bf-preview-head { flex-wrap: wrap; gap: 4px 0; padding-top: 6px; padding-bottom: 6px; }
 .bf-preview-head > div:first-child { margin-right: 12px; }
 .bf-preview-head .capacity-tools { margin-left: auto; }
@@ -183,13 +178,11 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
   .bf-dimension-grid { grid-template-columns: 1.1fr 1fr; gap:8px; }
   .bf-dimension-inputs .bf-entry { width: 68px; }
 }
-@media (max-width:800px) and (min-width:701px) { .capacity-tools .bf-live { display: none; } }
 @media (max-width:700px) {
   .bf-bar { height: 54px; padding: 0 12px; }
   .bf-identity { gap: 7px; }
   .bf-mark { width:29px; height:29px; }
   .bf-identity h1 { font-size:21px; }
-  .bf-caption { display: none; }
   .bf-actions { gap: 5px; }
   .bf-btn { height: 32px; padding: 0 8px; font-size: 12px; gap: 4px; }
   .bf-actions .bf-btn:not(.bf-primary) { width:31px; padding:0; }
@@ -203,7 +196,6 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
   .bf-panel-head h2 { font-size: 13px; }
   .bf-panel-head > div { gap: 5px; }
   .bf-panel-head .bf-icon { width: 15px; height:15px; }
-  .capacity-tools .bf-live { display:none; }
   #capacity, .bf-fit-btn { font-size:10.5px; }
   .bf-fit-btn { min-height: 26px; padding: 0 6px; }
   .bf-scroll { padding: 0 12px 8px; }
@@ -220,7 +212,6 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
   @page { margin: 0; }
 }
 
-.edit-hint { text-align:center; font-size:11px; color:var(--muted); padding:4px 0 6px; }
 #quick-edit { position:fixed; z-index:15; width:min(268px,calc(100vw - 16px)); max-height:calc(100vh - 16px); overflow:auto; padding:13px; background:white; border:1px solid #b5cabb; border-radius:10px; box-shadow:0 6px 28px #20352b30; }
 #quick-control { margin:9px 0; }
 #quick-warning { display:block; margin:7px 0; font-size:12px; color:#884509; }
@@ -229,7 +220,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .quick-actions #quick-show { padding:0; margin-right:auto; font-size:12px; }
 .quick-actions #quick-cancel { margin-right:6px; }
 .quick-active { outline:2px solid #36865b; outline-offset:3px; border-radius:4px; background:#edf7ed; }
-@media print { #quick-edit,.edit-hint { display:none !important; } }
+@media print { #quick-edit { display:none !important; } }
 
 .dimension-toggle { display:inline-flex; align-items:center; min-height:32px; margin-right:15px; color:#345540; font-size:12px; font-weight:600; cursor:pointer; }
 .dimension-toggle input { width:15px; height:15px; margin:0 6px 0 0; accent-color:var(--green); cursor:pointer; }
@@ -244,6 +235,14 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
   .dimension-toggle { margin-right:4px; font-size:11px; }
   .bf-preview-head .capacity-tools { flex:1 0 auto; }
 }
+
+.tab-title { font-size:12px; margin:14px 0 8px; }
+.tab-size { position:relative; }
+.tab-size label { padding-right:38px; }
+.tab-auto { position:absolute; right:0; top:-3px; background:white; border:1px solid #cdd7cc; border-radius:4px; color:#56695e; padding:2px 5px; font-size:10px; line-height:1.2; }
+.tab-auto[aria-pressed=true] { color:#184d38; background:#e1efe5; border-color:#a3c2aa; }
+.tab-auto:hover { border-color:var(--green); }
+#reset { margin-right:auto; }
 
 #viewport { min-width:0; }
 .bv-view {
@@ -293,7 +292,8 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .bv-frames { display:flex; flex-wrap:wrap; gap:5px; align-items:flex-start; }
 .bv-compact-tools .bv-frames { flex-direction:column; }
 .bv-compact-tools .bv-frames button[data-bv="sheet"] span,
-.bv-compact-tools .bv-frames button[data-bv="net"] span { display:none; }
+.bv-compact-tools .bv-frames button[data-bv="net"] span,
+.bv-icons-only .bv-frames button span { display:none; }
 .bv-lock-choice, .bv-target-choice {
   pointer-events:auto; align-self:center; width:auto; padding:4px 6px; min-height:26px;
   border:1px solid #cad6cc; border-radius:5px; background:#fbfdfb; color:#395342;
@@ -323,13 +323,6 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .bv-key i { display:block;width:16px; border-top:2px solid #24342a; }
 .bv-key b { font-weight:500; }
 .bv-fold-key i { border-color:#3b68b4; }
-.bv-mark-key {
-  display:inline-flex; align-items:center; gap:5px; padding:2px 6px;
-  color:#15633a; background:#f7faf6; border:1px solid #b9ccbf; border-radius:4px;
-  font:inherit; white-space:nowrap; cursor:pointer;
-}
-.bv-mark-key:hover, .bv-mark-key[aria-pressed="true"] { color:#174b30; background:#e3eee4; }
-.bv-mark-key:focus-visible { outline:2px solid #457e60; outline-offset:1px; }
 .bv-tear-key i { border-color:#ff0000; }
 .bv-key [hidden] { display:none; }
 .bv-sizes { flex-wrap:wrap; justify-content:flex-end; gap:4px 12px; color:#526458; }
@@ -374,7 +367,6 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 </head>
 <body>
   <svg class="bf-icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-    <symbol id="bf-book" viewBox="0 0 24 24"><path d="M12 6c-2-2-6-2.4-9-1v14c3-1.4 6.5-1.2 9 1 2.5-2.2 6-2.4 9-1V5c-3-1.4-7-1-9 1Zm0 0v14"/></symbol>
     <symbol id="bf-print" viewBox="0 0 24 24"><path d="M7 9V3.5h10V9m-10 8H4a1.5 1.5 0 0 1-1.5-1.5v-5A2 2 0 0 1 4.5 8.5h15a2 2 0 0 1 2 2v5A1.5 1.5 0 0 1 20 17h-3"/><path d="M7 14h10v6.5H7zM17.5 11.4h.1"/></symbol>
     <symbol id="bf-save" viewBox="0 0 24 24"><path d="M12 3v12m-4.5-4.5L12 15l4.5-4.5M4 15v4a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-4"/></symbol>
     <symbol id="bf-box" viewBox="0 0 24 24"><path d="m3.5 7.2 8.5-4 8.5 4v10l-8.5 4-8.5-4zM3.5 7.2l8.5 4.1 8.5-4.1M12 11.3v10M8 5.1l8.4 4.1"/></symbol>
@@ -394,10 +386,9 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
           <path fill="#b9d8ab" stroke="#b9d8ab" d="m8.6 12.8 3.2-5.4 9.8-3.6-3.4 4.6z"/>
         </g>
       </svg>
-      <h1>Boxform</h1><span class="bf-caption">Folding carton designer</span>
+      <h1>Boxform</h1>
     </div>
     <nav class="bf-actions" aria-label="Document actions">
-      <button type="button" id="guide" class="bf-btn bf-quiet" title="Guide" aria-label="Guide"><svg class="bf-icon"><use href="#bf-book"/></svg><span>Guide</span></button>
       <button type="button" id="print" class="bf-btn" title="Print at actual size" aria-label="Print"><svg class="bf-icon"><use href="#bf-print"/></svg><span>Print</span></button>
       <button type="button" id="export" class="bf-btn bf-primary"><svg class="bf-icon"><use href="#bf-save"/></svg><span>Export SVG</span></button>
     </nav>
@@ -499,19 +490,37 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
               <div class="bf-pair">
                 <label class="bf-field" for="tearPosition">Center from top<span class="bf-entry"><input id="tearPosition" type="number" value="50" step="any" min="0" max="100" inputmode="decimal" title="Distance from the top of the body, as a percentage of body height" required><span>%</span></span></label>
                 <label class="bf-field" for="tearWidth">Strip width<span class="bf-entry"><input id="tearWidth" type="number" value="6" step="any" inputmode="decimal" required><span data-length-unit>mm</span></span></label>
+              </div>
+              <h4 class="tab-title">Pull tab</h4>
+              <div class="bf-pair">
+                <div class="bf-field tab-size">
+                  <label for="tearRadiusTop">Top radius</label>
+                  <span class="bf-entry"><input id="tearRadiusTop" type="number" min="0" step="any" inputmode="decimal" title="Upper corner radius. Enter zero for a square corner." required><span data-length-unit>mm</span></span>
+                  <button type="button" class="tab-auto" data-auto-tab="tearRadiusTop" aria-label="Automatic top radius" aria-pressed="true" title="Use automatic sizing. Type a value to set this dimension manually.">Auto</button>
+                </div>
+                <div class="bf-field tab-size">
+                  <label for="tearRadiusBottom">Bottom radius</label>
+                  <span class="bf-entry"><input id="tearRadiusBottom" type="number" min="0" step="any" inputmode="decimal" title="Lower corner radius. Enter zero for a square corner." required><span data-length-unit>mm</span></span>
+                  <button type="button" class="tab-auto" data-auto-tab="tearRadiusBottom" aria-label="Automatic bottom radius" aria-pressed="true" title="Use automatic sizing. Type a value to set this dimension manually.">Auto</button>
+                </div>
                 <label class="bf-field" for="tearStarter">Starter length<span class="bf-entry"><input id="tearStarter" type="number" value="6" step="any" inputmode="decimal" title="Distance from the rounded nose to the ends of the two starter arms" required><span data-length-unit>mm</span></span></label>
-                <label class="bf-field" for="tearDirection">Pull direction on net<select id="tearDirection"><option value="forward" selected>Left to right</option><option value="reverse">Right to left</option></select></label>
+                <div class="bf-field tab-size">
+                  <label for="tearGap">Bridge length</label>
+                  <span class="bf-entry"><input id="tearGap" type="number" min="0" step="any" inputmode="decimal" title="Distance from the side seam to the pull tab, whether the bridge is cut or left intact." required><span data-length-unit>mm</span></span>
+                  <button type="button" class="tab-auto" data-auto-tab="tearGap" aria-label="Automatic bridge length" aria-pressed="true" title="Use automatic sizing. Type a value to set this dimension manually.">Auto</button>
+                </div>
+              </div>
+              <label class="bf-toggle bf-space" for="tearRelease" title="Cut the bridge between the side seam and the rounded pull tab."><span>Cut pull-tab bridge</span><input id="tearRelease" type="checkbox" role="switch"></label>
+              <label class="bf-field bf-space" for="tearDirection">Pull direction on net<select id="tearDirection"><option value="forward" selected>Left to right</option><option value="reverse">Right to left</option></select></label>
+              <div id="slit-fields" class="bf-pair bf-space" hidden>
                 <label class="bf-field" for="tearPitch" hidden>Target cut pitch<span class="bf-entry"><input id="tearPitch" type="number" value="6" step="any" inputmode="decimal" title="Desired spacing from one bent cut to the next. Spacing adjusts to fit whole repeats." required><span data-length-unit>mm</span></span></label>
                 <label class="bf-field" for="tearBridge" hidden>Uncut bridge<span class="bf-entry"><input id="tearBridge" type="number" value="1.2" step="any" inputmode="decimal" title="Uncut gap between adjacent cuts, measured along the strip" required><span data-length-unit>mm</span></span></label>
                 <label class="bf-field" for="tearBend" hidden>Bend depth<span class="bf-entry"><input id="tearBend" type="number" value="1" step="any" inputmode="decimal" title="Distance each angled tip turns toward the strip center" required><span data-length-unit>mm</span></span></label>
                 <label class="bf-field" for="tearAngle" hidden>Bend angle<span class="bf-entry"><input id="tearAngle" type="number" value="45" min="5" max="85" step="any" inputmode="decimal" title="Angle of the bent tip from the strip edge, from 5° to 85°" required><span>°</span></span></label>
               </div>
-              <label class="bf-toggle bf-space" for="tearRelease" title="Add a short cut from the side seam to the rounded pull tab. Leave off to keep the bridge intact."><span>Cut pull-tab bridge</span><input id="tearRelease" type="checkbox" role="switch"><span class="bf-track" aria-hidden="true"></span></label>
               <label class="bf-toggle bf-space" for="tearLeading" hidden><span>Angled tips face the starter</span><input id="tearLeading" type="checkbox" role="switch" checked><span class="bf-track" aria-hidden="true"></span></label>
               <label class="bf-toggle bf-space" for="tearCross" hidden><span>Cut across bend lines</span><input id="tearCross" type="checkbox" role="switch" checked><span class="bf-track" aria-hidden="true"></span></label>
               <label class="bf-toggle bf-space" for="tearStagger" title="Offset the lower row by half a repeat where the panel permits." hidden><span>Stagger lower row</span><input id="tearStagger" type="checkbox" role="switch"><span class="bf-track" aria-hidden="true"></span></label>
-              <p id="tear-mode-hint" class="bf-note"></p>
-              <p id="tear-glue-hint" class="bf-note" hidden>Glue the side flap above and below its gap so the strip pulls free.</p>
             </div>
           </section>
           <div id="tuck-settings">
@@ -617,7 +626,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
     </aside>
     <section class="bf-card bf-preview" aria-labelledby="bf-preview-title">
       <header class="bf-panel-head bf-preview-head">
-        <div><svg class="bf-icon"><use href="#bf-dieline"/></svg><h2 id="bf-preview-title">Dieline preview</h2></div>
+        <div><svg class="bf-icon"><use href="#bf-dieline"/></svg><h2 id="bf-preview-title">Preview</h2></div>
         <label class="dimension-toggle" title="Show editable measurements in millimetres on the preview"><input type="checkbox" id="dimensions">Dimensions</label>
         <div class="bf-preview-targets">
           <label class="bf-target-switch" for="corner-targets" title="Show or hide the selected corner marks"><span>Corner targets</span><input id="corner-targets" type="checkbox" role="switch"></label>
@@ -628,10 +637,9 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
             <option value="crop-drawing">Drawing crop marks</option>
           </select>
         </div>
-        <div class="capacity-tools"><span id="capacity" aria-live="polite"></span><button type="button" id="fit-max" class="bf-fit-btn" aria-pressed="false">Fit max on page</button><span class="bf-live" id="live-state"><i></i><span>Live</span></span></div>
+        <div class="capacity-tools"><span id="capacity" aria-live="polite"></span><button type="button" id="fit-max" class="bf-fit-btn" aria-pressed="false">Fit max on page</button></div>
       </header>
       <div id="viewport"></div>
-      <div class="edit-hint">Double-click or double-tap a feature to edit it</div>
     </section>
   </main>
   <section id="quick-edit" role="dialog" aria-label="Edit drawing feature" hidden>
@@ -645,40 +653,6 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
       <button type="button" class="bf-btn bf-primary" id="quick-done">Done</button>
     </div>
   </section>
-  <dialog id="guide-dialog" class="bf-dialog" role="dialog" aria-modal="true" aria-labelledby="guide-title">
-    <div class="bf-dialog-head"><h2 id="guide-title">Boxform guide</h2><button type="button" id="guide-close" class="bf-icon-btn" aria-label="Close guide"><svg class="bf-icon"><use href="#bf-close"/></svg></button></div>
-    <div class="bf-dialog-body">
-      <h3>Edit from the drawing</h3><p>Double-click or double-tap a panel, edge, corner, slit, tear strip or target. The matching setting is highlighted. Choose a related measurement in the small editor. Changes appear immediately. Enter keeps them and Escape restores the previous settings. Use Show setting to continue in the menu. Double-click empty space to fit the view.</p>
-      <h3>Dimension arrows</h3><p>Tick Dimensions above the preview. Select a measurement to edit it directly in millimetres, even when the menu uses another unit. Zoom in for small features. On a packed sheet, one representative copy carries the measurements and edits apply to every copy. Arrows appear only in the preview.</p>
-      <h3>Parallel bend lines</h3><p>Under Box, choose 1 to 9 lines per fold. Three lines at 0.6 mm spacing put one on the original crease and one 0.6 mm to either side. Even counts straddle the crease. The first and last lines span the spacing multiplied by one less than the count. Folds outside the selected group retain a single line.</p>
-      <p>All blue lines are separate score paths. The outline and nominal panel sizes stay fixed. Choose the scoring depth in the laser software and test on a scrap of the same stock. The SVG specifies the path geometry only.</p>
-      <h3>Measure the carton</h3><p>Length runs across the front panel, width runs front to back, and height runs along the vertical folds. These are distances between fold lines. Material thickness adjusts the clearance for the tuck flaps.</p>
-      <h3>Shape the thumb hole</h3><p>Choose a semicircle or an angled opening with a flat base. Depth runs inward from the rim. Both sides use the same angle measured from the rim. At 90° the sides are vertical. The calculated width at the rim shows how much of the panel the opening spans. Base radius smooths the two inside corners. Rim radius rounds the two transitions into the opening. Both use circular arcs tangent to the adjoining edges. The base width is measured before rounding. Set depth or diameter to zero to omit the opening.</p>
-      <h3>Choose a sheet</h3><p>Rotate the net under Page, select a stock sheet or enter a custom size. Fit sheet to drawing makes a sheet around one net with the chosen margin. Fit max on page lays out repeated nets using your copy gap and rotation settings. Print at actual size (100%) and turn off browser headers and footers.</p>
-      <h3>Align printed artwork</h3><p>Beside <strong>Corner targets</strong>, choose ringed targets or crop marks at the corners of the sheet or the full drawing. Both switches remember this choice when you hide the marks. Under Page, adjust the inset, arm length, ring diameter and stroke thickness.</p>
-      <ol class="bf-mark-steps">
-        <li>Export the marks-only SVG. Place it on a page of the same size in your artwork editor, matching the top-left page origins. Print the artwork with the black marks at 100%.</li>
-        <li>For LightBurn Print and Cut, choose ringed crosshair targets. Open the full SVG. The Registration marks group uses dark purple (#500A78) for LightBurn layer C25. Keep C25 visible and disable its output before cutting. Black C00 contains the cuts. Align two diagonally opposite cross centers with the matching printed centers.</li>
-      </ol>
-      <h3>Cut and form the sleeve</h3><p>Use black for through-cuts, including the lock slits. The blue layer contains continuous crease lines. Fold the four panels into a sleeve and glue the side seam flap to the inside of the opposite panel.</p>
-      <h3>Add a tear strip</h3><p>Under Box, choose a tear strip style. The strip wraps around the carton and opens from a rounded pull tab. Its center is measured down from the top of the box body. Keep glue above and below the strip so the tab lifts freely.</p>
-      <p><strong>LightBurn perforation</strong> exports two solid red lines. Enable Perforation Mode on the red layer and set its cut and skip lengths. <strong>Bent cuts</strong> exports two rows of individual black cuts with gaps of uncut board between them. Both styles cut the rounded starter on the black layer.</p>
-      <p>The narrow bridge between the side seam and the rounded pull tab stays intact by default. Enable <strong>Cut pull-tab bridge</strong> to cut through it so the two sections can separate when the strip is removed.</p>
-      <p>Pull direction sets the starter end on the flat net. In Bent cuts, the bend angle is measured from the strip edge. By default the angled tips face the starter, and both rows cut across the body folds. Reversing the pull direction mirrors the pattern. Stagger lower row shifts the lower cuts where space permits. To reproduce the previous pattern, switch off both Angled tips face the starter and Cut across bend lines.</p>
-      <h3>Close a tuck end</h3><p>Fold the two narrow dust flaps inward, bring the lid down and slide the rounded tongue inside the opposite wall. At each shoulder, a black slit runs toward the center, then turns 45° into the lid. These paired cuts catch the dust flaps. The blue tongue crease joins their inner tips.</p>
-      <p>Choose <strong>Lock detail</strong> in the preview to inspect either shoulder. Lock length sets the distance from the lid edge to the bend. With automatic hook depth, the diagonal runs 0.6, 1.6 or 4 mm along each axis for 0.3, 0.8 or 2 mm board, respectively.</p>
-      <figure class="bf-lock-detail">
-        <svg viewBox="0 0 320 86" role="img" aria-label="Two mirrored black slits turn into the lid and meet the ends of the blue tongue crease.">
-          <path d="M33 78V54H36V38Q36 10 64 10H256Q284 10 284 38V54H287V78" fill="none" stroke="#202522" stroke-width="2"/>
-          <path d="M36 54H54L62 62 M284 54H266L258 62" fill="none" stroke="#202522" stroke-width="2"/>
-          <path d="M62 62H258" fill="none" stroke="#2456c4" stroke-width="1.6"/>
-        </svg>
-        <figcaption>Top tuck. Black slits at both shoulders meet the blue crease.</figcaption>
-      </figure>
-      <h3>Close a glued end</h3><p>Choose Glue for the top, bottom or both ends. Each glued end has two rectangular flaps, one on each broad panel. Each measures the carton length across its crease and the full carton width from crease to tip. Fold in the narrow dust flaps, fold one rectangular flap over the opening, then glue the second flat onto the first. When gluing both ends, load the carton before sealing the second end.</p>
-    </div>
-    <div class="bf-dialog-foot"><button type="button" class="bf-btn" id="reset">Use nearest valid values</button><small>Build 2026.12.08.3</small></div>
-  </dialog>
   <dialog class="bf-dialog" id="profiles-dialog" role="dialog" aria-modal="true" aria-labelledby="profiles-title">
     <div class="bf-dialog-head"><h2 id="profiles-title">Settings profiles</h2><button type="button" id="profile-close" class="bf-icon-btn" aria-label="Close profiles"><svg class="bf-icon"><use href="#bf-close"/></svg></button></div>
     <div class="bf-dialog-body">
@@ -687,6 +661,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
       <p id="profile-status" role="status" hidden></p>
     </div>
     <div class="bf-dialog-foot bf-profile-actions">
+      <button type="button" class="bf-text-btn" id="reset">Use nearest valid values</button>
       <button type="button" class="bf-btn" id="profile-import">Import profile…</button>
       <button type="button" class="bf-btn bf-primary" id="profile-export">Export profile</button>
     </div>
@@ -778,6 +753,19 @@ const BoxGeo = (() => {
     });
   }
 
+  // -1 follows the original proportional sizing, even after changing
+  // pull direction. Manual distances are always measured from the seam.
+  function tabShape({tearWidth=6,tearStarter=6,tearDirection="forward",length,width,
+    tearRadiusTop=-1,tearRadiusBottom=-1,tearGap=-1}) {
+    const radius=Math.min(tearWidth,tearStarter)/2;
+    const face=tearDirection==="reverse" ? width : length;
+    return {
+      topRadius:tearRadiusTop===-1 ? radius : tearRadiusTop,
+      bottomRadius:tearRadiusBottom===-1 ? radius : tearRadiusBottom,
+      gap:tearGap===-1 ? Math.min(1,face/20) : tearGap
+    };
+  }
+
   function tearStrip(config, notched, notchDepth, errors) {
     const {tearMode = "none", tearDirection = "forward", tearPosition = 50, tearWidth = 6,
       tearStarter = 6, tearPitch = 6, tearBridge = 1.2, tearBend = 1, tearAngle = 45,
@@ -809,9 +797,18 @@ const BoxGeo = (() => {
     const reverse = tearDirection === "reverse";
     const faces = reverse ? [width,length,width,length] : [length,width,length,width];
     const span = 2 * (length + width);
-    const nose = Math.min(1,faces[0]/20), arms = nose + tearStarter;
+    const {topRadius,bottomRadius,gap:nose}=tabShape(config);
+    const arms = nose + tearStarter;
+    if (config.tearGap!==undefined && config.tearGap!==-1 && !validLength(nose))
+      errors.push("Set the seam-to-tab distance to at least 0.001 mm.");
+    const maxRadius=Math.min(tearWidth/2,tearStarter);
+    for (const [side,r,requested] of [["Top",topRadius,config.tearRadiusTop],["Bottom",bottomRadius,config.tearRadiusBottom]]) {
+      if (requested===undefined || requested===-1) continue;
+      if (!Number.isFinite(r) || r<0 || (r>0 && r<minFeature) || r>maxRadius+1e-9)
+        errors.push(side+" pull-tab radius must be zero or between 0.001 and "+fmt(maxRadius)+" mm.");
+    }
     if (arms > faces[0] - minFeature)
-      errors.push("Shorten the starter or change pull direction so the starter fits on its first panel.");
+      errors.push("Reduce the seam-to-tab distance, shorten the starter or change pull direction so the starter fits on its first panel.");
     const run = zipper ? tearBend / Math.tan(tearAngle * Math.PI / 180) : 0;
     if (zipper && tearWidth - 2*tearBend < minFeature)
       errors.push("Reduce bend depth below half the strip width to keep material between the tips.");
@@ -821,12 +818,13 @@ const BoxGeo = (() => {
 
     const point = (x,y) => coords([reverse ? span-x : x,y]);
     const line = (x,y) => " L "+point(x,y);
-    const radius = Math.min(tearWidth/2, tearStarter/2);
-    const tangent = nose + radius;
-    const round = (x,y) => " A "+fmt(radius)+" "+fmt(radius)+" 0 0 "+(reverse ? 1 : 0)+" "+point(x,y);
-    let starter = "M "+point(arms,top)+line(tangent,top)+round(nose,top+radius);
-    if (tearWidth > 2*radius) starter += line(nose,bottom-radius);
-    starter += round(tangent,bottom)+line(arms,bottom);
+    const round = (r,x,y) => " A "+fmt(r)+" "+fmt(r)+" 0 0 "+(reverse ? 1 : 0)+" "+point(x,y);
+    let starter = "M "+point(arms,top);
+    if (tearStarter>topRadius+1e-9) starter += line(nose+topRadius,top);
+    if (topRadius) starter += round(topRadius,nose,top+topRadius);
+    if (tearWidth>topRadius+bottomRadius+1e-9) starter += line(nose,bottom-bottomRadius);
+    if (bottomRadius) starter += round(bottomRadius,nose+bottomRadius,bottom);
+    if (tearStarter>bottomRadius+1e-9) starter += line(arms,bottom);
 
     const cuts = [{kind:"starter",label:"Tear strip pull tab",d:starter}];
     if (tearRelease) {
@@ -994,13 +992,10 @@ const BoxGeo = (() => {
         // A starter may have a vertical flat between its two arcs. A score
         // can cross a slit, but must never retrace that same cut.
         if (vertical && strip) {
-          const {length,width,tearDirection,tearStarter=6}=config;
-          const reversePull=tearDirection==="reverse";
-          const nose=Math.min(1,(reversePull ? width : length)/20);
-          const x=reversePull ? 2*(length+width)-nose : nose;
-          const radius=Math.min(strip.bottom-strip.top,tearStarter)/2;
-          if (Math.abs(at-x)<1e-8 && strip.bottom-strip.top>2*radius)
-            exclude.push([strip.top+radius,strip.bottom-radius]);
+          const {gap,topRadius,bottomRadius}=tabShape(config);
+          const x=config.tearDirection==="reverse" ? 2*(config.length+config.width)-gap : gap;
+          if (Math.abs(at-x)<1e-8 && strip.bottom-strip.top>topRadius+bottomRadius)
+            exclude.push([strip.top+topRadius,strip.bottom-bottomRadius]);
         }
         const intervals=scoreIntervals(edges,vertical?"x":"y",at,lo,hi,exclude);
         if (!intervals.length) return fail(source.label,"has a bend line outside the available material");
@@ -1284,7 +1279,7 @@ const BoxGeo = (() => {
         dustDepth:anyLock ? lockDustDepth : plainDustDepth, glueInset, hookDepth:anyLock ? hook : 0,
         glueCoverDepth:anyGlue ? width : 0}};
   }
-  return Object.freeze({build,thumbOpening});
+  return Object.freeze({build,thumbOpening,tabShape});
 })();
 
 /* One-to-one sheet layouts. Packing uses rectangular net bounds and physical gaps. */
@@ -2048,7 +2043,7 @@ const BoxRepair = (() => {
   const strip = ['tearPosition','tearWidth','tearStarter','tearAngle','tearPitch','tearBridge','tearBend'];
   const marks = ['markLength','markRingPercent','markStroke','markInset','markGap'];
   const clamp = (n,lo,hi) => Math.max(lo,Math.min(n,hi));
-  const precision = key => key === 'bendSpacing' ? .001
+  const precision = key => ['bendSpacing','tearGap'].includes(key) ? .001
     : ['markStroke','thickness','lockDepth','tearBend','tearBridge'].includes(key) ? .05 : .1;
   function limits(key) {
     if (key === 'tearAngle') return [5,85];
@@ -2194,10 +2189,45 @@ const BoxRepair = (() => {
     return single;
   }
 
+  // Adjust the pull tab to the repaired strip, keeping the carton and its
+  // stock fixed. Automatic values follow the strip and must stay automatic.
+  function repairTab(model,previous,edited) {
+    if (model.tearMode==='none') return model;
+    const m={...model};
+    for (const key of ['tearRadiusTop','tearRadiusBottom','tearGap']) {
+      if (key in m && !Number.isFinite(m[key]))
+        m[key]=Number.isFinite(previous?.[key]) ? previous[key] : -1;
+    }
+    const max=Math.min(m.tearWidth/2,m.tearStarter);
+    for (const key of ['tearRadiusTop','tearRadiusBottom']) {
+      if (!(key in m) || m[key]===-1) continue;
+      const r=clamp(m[key],0,max);
+      m[key]=r<.001 ? (r>=.0005 && max>=.001 ? .001 : 0) : r;
+    }
+    if (!('tearGap' in m) || m.tearGap===-1) return m;
+    m.tearGap=clamp(m.tearGap,.001,10000);
+    // When editing the gap itself, first try keeping the entire score band.
+    // Otherwise score spacing can be repaired independently below.
+    const fits = s => BoxGeo.build(s).ok;
+    const plain = s => BoxGeo.build({...s,bendCount:1,bendScope:'all'}).ok;
+    const start={...m,tearGap:.001};
+    const valid=edited==='tearGap' && fits(start) ? fits : plain;
+    if (valid(m) || !valid(start)) return m;
+    return approach(start,'tearGap',m.tearGap,valid);
+  }
+
   function nearest(model, defaults, lastChangedKey = '', lastValid = null) {
     // Resolve carton and strip dimensions independently of the added score
     // lines. A wide band must never cause a larger carton or a moved tear strip.
-    const validStrip = m => BoxGeo.build({...m,bendCount:1,bendScope:'all'}).ok;
+    const validStrip = m => {
+      const test={...m,bendCount:1,bendScope:'all',tearRadiusTop:-1,tearRadiusBottom:-1};
+      if ('tearGap' in test && !Number.isFinite(test.tearGap))
+        test.tearGap=Number.isFinite(lastValid?.tearGap) ? lastValid.tearGap : -1;
+      // A user-defined gap can shrink before any panel or strip dimensions
+      // need to change. Check the requested value first to retain exact fits.
+      return BoxGeo.build(test).ok || ('tearGap' in test && test.tearGap!==-1 &&
+        BoxGeo.build({...test,tearGap:.001}).ok);
+    };
     const validCore = m => validStrip({...m,tearMode:'none'});
     const validInk = m => BoxMarks.settings(m).ok;
     let m = {...model};
@@ -2250,6 +2280,7 @@ const BoxRepair = (() => {
           m = repairGroup(m,[lastChangedKey,...fields],validStrip,defaults,lastValid,lastChangedKey,anchor);
       }
     }
+    m = repairTab(m,lastValid,lastChangedKey);
     m = repairBends(m,defaults,lastValid);
     // A blank custom paper dimension is left for the operator. All other sheet
     // choices survive recovery; an oversized valid carton still needs its sheet warning.
@@ -2347,7 +2378,7 @@ const BoxDimensions = (() => {
     }
     // The witness points need not lie on the same perpendicular coordinate.
     // Project them onto a dimension line, moving short-span labels outside.
-    function linear(m,a,b,u,n,offset=22) {
+    function linear(m,a,b,u,n,offset=22,preferredSide=1) {
       if (used.has(m.keys[0])) return;
       const dot=(v,d)=>v[0]*d[0]+v[1]*d[1];
       const length=dot(add(b,a,-1),u);
@@ -2367,7 +2398,7 @@ const BoxDimensions = (() => {
           return Math.abs(d)<5?'':line(add(p,n,Math.sign(d)*3),add(q,n,Math.sign(d)*4));
         };
         const ext=extension(a,start)+extension(b,end);
-        const options=outside?[1,-1]:[0,1,-1];
+        const options=outside?[preferredSide,-preferredSide]:[0,preferredSide,-preferredSide];
         for (const side of options) {
           const center=side?add(side>0?end:start,u,side*(along/2+12)):mid;
           const box=room(center,m);
@@ -2412,7 +2443,7 @@ const BoxDimensions = (() => {
       const matrix=net.children[index].transform.baseVal.getItem(0).matrix;
       const X=[matrix.a,matrix.b],Y=[matrix.c,matrix.d];
       const P=(x,y)=>page([matrix.a*x+matrix.c*y+matrix.e,matrix.b*x+matrix.d*y+matrix.f]);
-      const axis=(m,a,b,vertical,offset)=>linear(m,P(...a),P(...b),vertical?Y:X,vertical?X:Y,offset);
+      const axis=(m,a,b,vertical,offset,side)=>linear(m,P(...a),P(...b),vertical?Y:X,vertical?X:Y,offset,side);
       const {length:L,width:W,height:H,glue:G,thickness:T}=c, span=2*(L+W);
       const dims=['length','width','height','thickness'];
       const first=(k,list)=>[k,...list.filter(v=>v!==k)];
@@ -2420,7 +2451,7 @@ const BoxDimensions = (() => {
       const thumb=['thumbShape','thumbEnd','thumb','thumbDepth','thumbFlat','thumbAngle','thumbRadius','thumbRimRadius'];
       const tuck=['tuck','radius','thickness','locks','closure'];
       const locks=['lockLength','lockDepth','lockAuto','thickness','locks'];
-      const tears=['tearWidth','tearStarter','tearPosition','tearPitch','tearBridge','tearBend','tearAngle','tearDirection','tearMode'];
+      const tears=['tearWidth','tearStarter','tearGap','tearRadiusTop','tearRadiusBottom','tearRelease','tearPosition','tearPitch','tearBridge','tearBend','tearAngle','tearDirection','tearMode'];
       const bend=['bendSpacing','bendCount','bendScope'];
       const overview=mode==='sheet'||mode==='net';
       // On a small or densely packed sheet, label the three controlling dimensions.
@@ -2457,12 +2488,27 @@ const BoxDimensions = (() => {
       }
       if (c.tearMode!=='none' && (main||mode==='tear')) {
         const mid=H*c.tearPosition/100, t=mid-c.tearWidth/2, b=mid+c.tearWidth/2;
-        const reverse=c.tearDirection==='reverse', x=mode==='tear'?(reverse?span:0):L+W+L*.65;
-        axis(measure(tears,'Tear strip width',c.tearWidth),[x,t],[x,b],true,reverse?-23:23);
-        if (mode==='tear') {
-          const nose=Math.min(1,(reverse?W:L)/20);
-          const start=reverse?span-nose-c.tearStarter:nose;
-          axis(measure(first('tearStarter',tears),'Pull tab length',c.tearStarter),[start,t],[start+c.tearStarter,t],false,-25);
+        const {gap,topRadius,bottomRadius}=BoxGeo.tabShape(c);
+        const reverse=c.tearDirection==='reverse', sign=reverse?-1:1;
+        const seam=reverse?span:0, nose=seam+sign*gap, arms=nose+sign*c.tearStarter;
+        const detail=mode==='tear';
+        const x=detail?arms:L+W+L*.65;
+        // Witnesses span the actual strip edge and nose even without a seam cut.
+        axis(measure(first('tearGap',tears),'Seam to pull tab',gap),
+          [Math.min(seam,nose),mid],[Math.max(seam,nose),mid],false,0,-sign);
+        for (const [key,title,r,y,side] of [
+          ['tearRadiusTop','Top pull-tab radius',topRadius,t,-1],
+          ['tearRadiusBottom','Bottom pull-tab radius',bottomRadius,b,1]
+        ]) {
+          // Aim at the 45° point of the arc, or the vertex if the corner is square.
+          const d=r*(1-Math.SQRT1_2);
+          const outward=add([-sign*X[0],-sign*X[1]],Y,side);
+          leader(measure(first(key,tears),title,r,'R'),P(nose+sign*d,y-side*d),outward);
+        }
+        axis(measure(tears,'Tear strip width',c.tearWidth),[x,t],[x,b],true,sign*23);
+        if (detail) {
+          axis(measure(first('tearStarter',tears),'Pull tab length',c.tearStarter),
+            [Math.min(nose,arms),t],[Math.max(nose,arms),t],false,-25,sign);
         }
         if (mode==='tear' && c.tearMode==='zipper') {
           const a=geo.tearCuts.find(f=>f.kind==='zipper');
@@ -2579,7 +2625,7 @@ const BoxView = (() => {
       const arc=command==="A", radius=arc?Number(tokens[i]):0, sweep=arc?Number(tokens[i+4]):0;
       if (arc) i+=5;
       const b={x:Number(tokens[i++]),y:Number(tokens[i++]),radius,sweep};
-      if (command!=="M") list.push([a,b,fields]);
+      if (command!=="M") list.push([a,b,typeof fields==="function" ? fields(a,b) : fields]);
       a=b;
     }
   }
@@ -2596,7 +2642,7 @@ const BoxView = (() => {
     const tongue = ["tuck","radius","thickness","locks","closure"];
     const lid = ["width","length","thickness","closure","tuck"];
     const dust = ["width","length","thickness","lockLength","locks","closure"];
-    const tear = ["tearWidth","tearPosition","tearStarter","tearRelease","tearDirection","tearPitch","tearBridge",
+    const tear = ["tearWidth","tearPosition","tearStarter","tearGap","tearRadiusTop","tearRadiusBottom","tearRelease","tearDirection","tearPitch","tearBridge",
       "tearBend","tearAngle","tearLeading","tearCross","tearStagger","tearMode"];
     const mark = ["markStroke","markLength","markRingPercent","markInset","markGap","markAnchor","markStyle"];
     const dims = ["length","width","height","thickness"];
@@ -2616,11 +2662,23 @@ const BoxView = (() => {
       return (end.rim-y)*end.sign >= end.shoulder-1e-8 ? tongue : lid;
     }
     for (const m of layout.marks?.paths || []) addSegments(marks,m.d,mark);
+    const mid=H*c.tearPosition/100;
+    const tab=c.tearMode!=="none" ? BoxGeo.tabShape(c) : null;
+    const seam=c.tearDirection==="reverse" ? span : 0;
+    const nose=tab ? seam+(seam ? -tab.gap : tab.gap) : 0;
+    const gapFields=first("tearGap",tear);
+    function starterFields(a,b) {
+      if (b.radius) return first((a.y+b.y)/2<mid ? "tearRadiusTop" : "tearRadiusBottom",tear);
+      return a.x===b.x ? gapFields : first("tearStarter",tear);
+    }
     const kinds = {body:first("height",dims),glue,lock,lid,tuck:tongue,dust,cover:lid,lap:lid,
-      starter:first("tearStarter",tear),"seam-release":first("tearRelease",tear),
+      starter:starterFields,"seam-release":gapFields,
       perforation:tear,zipper:first("tearPitch",tear)};
     for (const p of [...geo.cuts,...geo.tearCuts,...geo.tearGuides])
       addSegments(edges,p.d,kinds[p.kind]);
+    // Make the seam-to-tab distance selectable even with its cut disabled.
+    // This is only a hit area. It adds nothing to the drawing or export.
+    if (tab && !c.tearRelease) edges.push([{x:seam,y:mid},{x:nose,y:mid},gapFields]);
     for (const p of geo.folds)
       addSegments(edges,p.d,[...(kinds[p.kind]||dims),"bendCount","bendSpacing","bendScope"]);
     function edgeFields(a,b) {
@@ -2682,6 +2740,14 @@ const BoxView = (() => {
         probe(edges,local);
         for (const [vertex,fields] of corners)
           if (Math.hypot(local.x-vertex.x,local.y-vertex.y)<=Math.min(3*mm,opening.depth/4,opening.flat/4)) selection=fields;
+        if (tab) {
+          const radius=Math.min(3*mm,c.tearWidth/5,c.tearStarter/3);
+          if (Math.hypot(local.x-nose,local.y-mid)<=radius) selection=gapFields;
+          if (!tab.topRadius && Math.hypot(local.x-nose,local.y-mid+c.tearWidth/2)<=radius)
+            selection=first("tearRadiusTop",tear);
+          if (!tab.bottomRadius && Math.hypot(local.x-nose,local.y-mid-c.tearWidth/2)<=radius)
+            selection=first("tearRadiusBottom",tear);
+        }
         area=interior(local)||area;
       });
       if (selection || area) return selection||area;
@@ -2726,6 +2792,7 @@ const BoxView = (() => {
         <div class="bv-frames">
           <div class="bv-buttons" role="group" aria-label="Fit drawing">
             ${button("sheet","Sheet","Fit sheet",true)}${button("net","Net","Fit net",true)}${button("lock","Lock detail","Zoom to a locking slit",true)}${button("tear","Tear detail","Zoom to the tear-strip starter",true)}
+            <button class="bv-mark-key" type="button" data-bv="target" title="Zoom to a registration mark" aria-label="Inspect corner registration marks" hidden>${icon('target')}<span>Target detail</span></button>
           </div>
           <select class="bv-lock-choice" data-bv-lock-select aria-label="Lock shoulder to inspect" hidden></select>
           <select class="bv-target-choice" data-bv-target-select aria-label="Corner target to inspect" hidden>
@@ -2742,7 +2809,7 @@ const BoxView = (() => {
       </div>
       <div class="bv-status" role="status" hidden></div>
       <div class="bv-footer">
-        <div class="bv-key"><span><i></i>Cut</span><span class="bv-fold-key"><i></i><b>Score</b></span><span class="bv-tear-key" hidden><i></i>Perforation</span><button class="bv-mark-key" type="button" data-bv="target" title="Zoom to a registration mark" aria-label="Inspect corner registration marks" hidden>${icon('target')}<span>Target detail</span></button></div>
+        <div class="bv-key"><span><i></i>Cut</span><span class="bv-fold-key"><i></i><b>Score</b></span><span class="bv-tear-key" hidden><i></i>Perforation</span></div>
         <div class="bv-sizes"><span><b>Net</b> <output class="bv-net-size">—</output></span><span><b>Sheet</b> <output class="bv-paper-size">—</output></span></div>
       </div>`;
     mount.textContent = "";
@@ -2777,7 +2844,9 @@ const BoxView = (() => {
       frame = 0;
       const w = stage.clientWidth, h = stage.clientHeight;
       if (!w || !h || !last) return;
-      view.classList.toggle("bv-compact-tools",w < 400 && !actions.tear.hidden);
+      const detailCount=[actions.lock,actions.tear,actions.target].filter(b=>!b.hidden).length;
+      view.classList.toggle("bv-compact-tools",w < 225+detailCount*89);
+      view.classList.toggle("bv-icons-only",w < 160+detailCount*89);
       const box = frameBox(), compact = w < 520 || h < 300;
       const room = visible.dimensions && !compact ? 23 : 0;
       const side = (compact ? 14 : 30)+room;
@@ -2860,7 +2929,9 @@ const BoxView = (() => {
         const available = reverse ? b.x : 2*(config.length+config.width)-b.x-b.width;
         const run = Math.max(0,Math.min(extra,available));
         const pad = Math.max(1,b.height*.5);
-        tearBox = placedFrame(reverse ? b.x-run : b.x,b.y,b.width+run,b.height,pad,matrix);
+        // Include the seam even when the bridge cut is hidden or the gap is wide.
+        const gap=BoxGeo.tabShape(config).gap;
+        tearBox = placedFrame(reverse ? b.x-run : b.x-gap,b.y,b.width+run+gap,b.height,pad,matrix);
       }
       actions.tear.hidden = !tearBox;
       if (!tearBox && camera.mode === "tear") fit("sheet");
@@ -3093,16 +3164,20 @@ const BoxView = (() => {
     packed:false, unit:'mm', closure:'tuck-both', locks:'both', lockLength:5,
     lockDepth:0.6, lockAuto:true, dimensions:false,
     bendCount:1, bendSpacing:0.6, bendScope:'all',
+    tearGap:-1, tearRadiusTop:-1, tearRadiusBottom:-1,
     tearMode:'none', tearPosition:50, tearWidth:6, tearStarter:6, tearDirection:'forward',
     tearPitch:6, tearBridge:1.2, tearBend:1, tearAngle:45, tearRelease:false, tearStagger:false, tearLeading:true, tearCross:true,
     markStyle:'none', lastMarkStyle:'cross', markAnchor:'sheet', markInset:3, markGap:1, markLength:2.5, markStroke:.2, markRingPercent:60
   };
   const storageKey = 'boxform.settings.v1';
   const markFields = ['markInset','markGap','markLength','markStroke'];
+  const tabFields = {tearGap:'gap',tearRadiusTop:'topRadius',tearRadiusBottom:'bottomRadius'};
+  const isAutoTab = key => key in tabFields && model[key] === -1;
+  const actualValue = key => isAutoTab(key) ? BoxGeo.tabShape(model)[tabFields[key]] : model[key];
   const bentFields = ['tearPitch','tearBridge','tearBend'];
   const lengthFields = ['length','width','height','thumb','tuck','glue','thickness','radius','lockLength','lockDepth',
     'thumbFlat','thumbDepth','thumbRadius','thumbRimRadius',
-    'bendSpacing','margin','copyGap','pageWidth','pageHeight','tearWidth','tearStarter',...bentFields,...markFields];
+    'bendSpacing','margin','copyGap','pageWidth','pageHeight','tearWidth','tearStarter',...Object.keys(tabFields),...bentFields,...markFields];
   const fixedSheetFields = ['pageSize','pageWidth','pageHeight','fitHoldWidth','fitHoldHeight','arrangement','packed','rotateCopies','unit'];
   const numberFields = [...lengthFields, 'bendCount', 'angle', 'resolution', 'tearPosition', 'tearAngle', 'thumbAngle', 'markRingPercent'];
   const units = {mm:1, cm:10, in:25.4};
@@ -3168,7 +3243,7 @@ const BoxView = (() => {
   }
   function syncControls() {
     for (const key of numberFields) {
-      $(key).value = lengthFields.includes(key) ? shown(model[key]) : model[key] ?? '';
+      $(key).value = lengthFields.includes(key) ? shown(actualValue(key)) : model[key] ?? '';
     }
     $('dimensions').checked = model.dimensions;
     $('bendScope').value = model.bendScope;
@@ -3251,6 +3326,15 @@ const BoxView = (() => {
       if (!custom) $(key).value = shown(paper[dimension] ?? layout[key] ?? lastFitSize?.[key]);
     }
   }
+  for (const button of document.querySelectorAll('[data-auto-tab]')) {
+    const key = button.dataset.autoTab;
+    button.addEventListener('click',() => {
+      model[key] = isAutoTab(key) ? actualValue(key) : -1;
+      lastEdited = key;
+      $(key).value = shown(actualValue(key));
+      refresh();
+    });
+  }
   function syncTearStrip() {
     const enabled = model.tearMode !== 'none';
     const bent = model.tearMode === 'zipper';
@@ -3261,12 +3345,14 @@ const BoxView = (() => {
       field.disabled = !bent;
       field.closest('label').hidden = !bent;
     }
-    $('tear-mode-hint').textContent = bent
-      ? (model.tearCross
-        ? 'Cuts span the body folds. Spacing adjusts near each fold to keep the bridges clear.'
-        : 'Each body fold sits in an uncut gap between slits.')
-      : 'Enable Perforation Mode on the red layer in LightBurn. Cut the black starter as an ordinary line.';
-    $('tear-glue-hint').hidden = !(model.glue > 0);
+    $('slit-fields').hidden = !bent;
+    for (const key of Object.keys(tabFields)) {
+      $(key).disabled = !enabled;
+      const button = $(key).closest('.tab-size').querySelector('button');
+      button.disabled = !enabled;
+      button.setAttribute('aria-pressed',String(isAutoTab(key)));
+      if (isAutoTab(key)) $(key).value = shown(actualValue(key));
+    }
   }
   function syncBends() {
     const {bendCount:n,bendSpacing:gap} = model;
@@ -3304,9 +3390,6 @@ const BoxView = (() => {
     cachedSvg = null;
     view.update(geo,model,layout);
     view.setDimensions(model.dimensions);
-    document.querySelector('.edit-hint').textContent = model.dimensions
-      ? 'Select a measurement to edit in mm, or double-click a feature'
-      : 'Double-click or double-tap a feature to edit it';
     syncClosure();
     syncSheet();
     syncTearStrip();
@@ -3341,8 +3424,6 @@ const BoxView = (() => {
     $('fit-max').textContent = model.packed ? 'Single box' : 'Fit max on page';
     $('fit-max').title = layout.packing?.limited ? (layout.packing.limitMessage || 'Choose a smaller sheet or a larger gap to place up to 2,000 copies per sheet.')
       : (model.packed ? 'Return to one centered net' : 'Place the fitted copies at actual size');
-    $('live-state').classList.toggle('hold',!exportable);
-    $('live-state').lastElementChild.textContent = exportable ? 'Live' : 'Check settings';
     showIssues(exportable);
     if (layout.ok) lastValid = {...model};
     if (layout.ok) {
@@ -3404,7 +3485,7 @@ const BoxView = (() => {
     applySettings(next);
   }
   function repairValues(repair) {
-    if ($('guide-dialog').hasAttribute('open')) closeBoxDialog($('guide-dialog'));
+    if (profileDialog.hasAttribute('open')) closeBoxDialog(profileDialog);
     if (!repair.keys.length) {
       if (!geo.ok) editCarton();
       else if (!layout.ok || !layout.fits) openPageSettings();
@@ -3415,7 +3496,7 @@ const BoxView = (() => {
     const names = repair.keys.map(key => {
       const unit = lengthFields.includes(key) ? ' '+model.unit
         : ['tearPosition','markRingPercent'].includes(key) ? '%' : ['tearAngle','thumbAngle','angle'].includes(key) ? '°' : '';
-      const value = lengthFields.includes(key) ? shown(model[key]) : model[key];
+      const value = lengthFields.includes(key) ? shown(actualValue(key)) : model[key];
       return fieldName(key)+' '+value+unit;
     });
     showToast('Adjusted '+names.join(', ')+'.');
@@ -3505,7 +3586,7 @@ const BoxView = (() => {
     const value = Number.isFinite(n) ? n * (lengthFields.includes(input.id) ? units[model.unit] : 1) : null;
     if (value === model[input.id]) return;
     lastEdited = input.id;
-    model[input.id] = value;
+    model[input.id] = input.id in tabFields && value === -1 ? null : value;
     refresh();
   }
   $('box-form').addEventListener('input',changeNumber);
@@ -3617,7 +3698,7 @@ const BoxView = (() => {
     dialog.removeAttribute('open');
     dialog.classList.remove('bf-dialog-fallback');
     document.body.classList.remove('bf-dialog-open');
-    $(dialog.id === 'profiles-dialog' ? 'profiles' : 'guide').focus();
+    $('profiles').focus();
   }
   document.addEventListener('keydown',event => {
     const panel = document.querySelector('.bf-dialog-fallback[open]');
@@ -3632,8 +3713,6 @@ const BoxView = (() => {
       else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
     }
   });
-  $('guide').addEventListener('click',() => openBoxDialog($('guide-dialog')));
-  $('guide-close').addEventListener('click',() => closeBoxDialog($('guide-dialog')));
   function applySettings(settings) {
     lastEdited = '';
     legacyLocks = '';
@@ -3691,7 +3770,7 @@ const BoxView = (() => {
   const labelFor = key => quickLabels[key] || fieldName(key);
   function destination(key) {
     if (key === 'closure') return $('bf-top-end').closest('section');
-    return $(key).closest('label') || $(key);
+    return $(key).closest('label,.tab-size') || $(key);
   }
   function revealField(key) {
     document.querySelector('.quick-active')?.classList.remove('quick-active');
@@ -3773,10 +3852,12 @@ const BoxView = (() => {
       entry.className = 'bf-entry';
       unit.textContent = inMM ? 'mm' : original.parentElement.querySelector('span')?.textContent || '';
       entry.append(control,unit); slot.append(entry);
-      control.value = inMM ? (Number.isFinite(model[key]) ? Number(model[key].toFixed(8)) : '') : original.value;
+      const actual = actualValue(key);
+      control.value = inMM ? (Number.isFinite(actual) ? Number(actual.toFixed(8)) : '') : original.value;
       control.addEventListener('input',() => {
         if (inMM) {
-          model[key] = Number.isFinite(control.valueAsNumber) ? control.valueAsNumber : null;
+          const mm = control.valueAsNumber;
+          model[key] = Number.isFinite(mm) && !(key in tabFields && mm === -1) ? mm : null;
           original.value = shown(model[key]);
           lastEdited = key;
           refresh();
@@ -3836,7 +3917,7 @@ const BoxView = (() => {
     const related = [...keys];
     if (keys.includes('thumbShape')) related.push('thumb','thumbFlat','thumbDepth','thumbAngle','thumbRadius','thumbRimRadius');
     if (keys.includes('lockAuto')) related.push('lockDepth');
-    if (keys.includes('tearMode')) related.push('tearRelease','tearPitch','tearBridge','tearBend','tearAngle','tearLeading','tearCross','tearStagger');
+    if (keys.includes('tearMode')) related.push(...Object.keys(tabFields),'tearRelease','tearPitch','tearBridge','tearBend','tearAngle','tearLeading','tearCross','tearStagger');
     if (keys.some(k=>k.startsWith('bend'))) related.push('bendCount','bendSpacing','bendScope');
     editing = {keys:[...new Set(related)],x,y,millimetres,model:{...model},lastEdited,legacyLocks,lastFitSize,lastValid};
     popup.hidden = false;
