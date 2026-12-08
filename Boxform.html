@@ -506,6 +506,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
                 <label class="bf-field" for="tearBend" hidden>Bend depth<span class="bf-entry"><input id="tearBend" type="number" value="1" step="any" inputmode="decimal" title="Distance each angled tip turns toward the strip center" required><span data-length-unit>mm</span></span></label>
                 <label class="bf-field" for="tearAngle" hidden>Bend angle<span class="bf-entry"><input id="tearAngle" type="number" value="45" min="5" max="85" step="any" inputmode="decimal" title="Angle of the bent tip from the strip edge, from 5° to 85°" required><span>°</span></span></label>
               </div>
+              <label class="bf-toggle bf-space" for="tearRelease" title="Add a short cut from the side seam to the rounded pull tab. Leave off to keep the bridge intact."><span>Cut pull-tab bridge</span><input id="tearRelease" type="checkbox" role="switch"><span class="bf-track" aria-hidden="true"></span></label>
               <label class="bf-toggle bf-space" for="tearLeading" hidden><span>Angled tips face the starter</span><input id="tearLeading" type="checkbox" role="switch" checked><span class="bf-track" aria-hidden="true"></span></label>
               <label class="bf-toggle bf-space" for="tearCross" hidden><span>Cut across bend lines</span><input id="tearCross" type="checkbox" role="switch" checked><span class="bf-track" aria-hidden="true"></span></label>
               <label class="bf-toggle bf-space" for="tearStagger" title="Offset the lower row by half a repeat where the panel permits." hidden><span>Stagger lower row</span><input id="tearStagger" type="checkbox" role="switch"><span class="bf-track" aria-hidden="true"></span></label>
@@ -662,6 +663,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
       <h3>Cut and form the sleeve</h3><p>Use black for through-cuts, including the lock slits. The blue layer contains continuous crease lines. Fold the four panels into a sleeve and glue the side seam flap to the inside of the opposite panel.</p>
       <h3>Add a tear strip</h3><p>Under Box, choose a tear strip style. The strip wraps around the carton and opens from a rounded pull tab. Its center is measured down from the top of the box body. Keep glue above and below the strip so the tab lifts freely.</p>
       <p><strong>LightBurn perforation</strong> exports two solid red lines. Enable Perforation Mode on the red layer and set its cut and skip lengths. <strong>Bent cuts</strong> exports two rows of individual black cuts with gaps of uncut board between them. Both styles cut the rounded starter on the black layer.</p>
+      <p>The narrow bridge between the side seam and the rounded pull tab stays intact by default. Enable <strong>Cut pull-tab bridge</strong> to cut through it so the two sections can separate when the strip is removed.</p>
       <p>Pull direction sets the starter end on the flat net. In Bent cuts, the bend angle is measured from the strip edge. By default the angled tips face the starter, and both rows cut across the body folds. Reversing the pull direction mirrors the pattern. Stagger lower row shifts the lower cuts where space permits. To reproduce the previous pattern, switch off both Angled tips face the starter and Cut across bend lines.</p>
       <h3>Close a tuck end</h3><p>Fold the two narrow dust flaps inward, bring the lid down and slide the rounded tongue inside the opposite wall. At each shoulder, a black slit runs toward the center, then turns 45° into the lid. These paired cuts catch the dust flaps. The blue tongue crease joins their inner tips.</p>
       <p>Choose <strong>Lock detail</strong> in the preview to inspect either shoulder. Lock length sets the distance from the lid edge to the bend. With automatic hook depth, the diagonal runs 0.6, 1.6 or 4 mm along each axis for 0.3, 0.8 or 2 mm board, respectively.</p>
@@ -675,7 +677,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
       </figure>
       <h3>Close a glued end</h3><p>Choose Glue for the top, bottom or both ends. Each glued end has two rectangular flaps, one on each broad panel. Each measures the carton length across its crease and the full carton width from crease to tip. Fold in the narrow dust flaps, fold one rectangular flap over the opening, then glue the second flat onto the first. When gluing both ends, load the carton before sealing the second end.</p>
     </div>
-    <div class="bf-dialog-foot"><button type="button" class="bf-btn" id="reset">Use nearest valid values</button><small>Build 2026.12.08.2</small></div>
+    <div class="bf-dialog-foot"><button type="button" class="bf-btn" id="reset">Use nearest valid values</button><small>Build 2026.12.08.3</small></div>
   </dialog>
   <dialog class="bf-dialog" id="profiles-dialog" role="dialog" aria-modal="true" aria-labelledby="profiles-title">
     <div class="bf-dialog-head"><h2 id="profiles-title">Settings profiles</h2><button type="button" id="profile-close" class="bf-icon-btn" aria-label="Close profiles"><svg class="bf-icon"><use href="#bf-close"/></svg></button></div>
@@ -779,9 +781,10 @@ const BoxGeo = (() => {
   function tearStrip(config, notched, notchDepth, errors) {
     const {tearMode = "none", tearDirection = "forward", tearPosition = 50, tearWidth = 6,
       tearStarter = 6, tearPitch = 6, tearBridge = 1.2, tearBend = 1, tearAngle = 45,
-      tearStagger = false, tearLeading = true, tearCross = true, length, width, height} = config;
+      tearRelease = false, tearStagger = false, tearLeading = true, tearCross = true, length, width, height} = config;
     if (tearMode === "none") return null;
     const zipper = tearMode === "zipper";
+    if (typeof tearRelease !== "boolean") errors.push("Choose whether to cut the pull-tab bridge.");
     if (tearMode !== "continuous" && !zipper) errors.push("Choose a supported tear strip mode.");
     if (!["forward","reverse"].includes(tearDirection)) errors.push("Choose a tear strip pull direction.");
     const validLength = n => Number.isFinite(n) && n >= minFeature && n <= 10000;
@@ -825,12 +828,10 @@ const BoxGeo = (() => {
     if (tearWidth > 2*radius) starter += line(nose,bottom-radius);
     starter += round(tangent,bottom)+line(arms,bottom);
 
-    // The access slit connects the U to the seam. Leaving this ligament intact
-    // would keep the two halves of the carton attached after peeling the strip.
-    const cuts = [
-      {kind:"starter",label:"Tear strip pull tab",d:starter},
-      {kind:"seam-release",label:"Pull tab seam release",d:"M "+point(0,mid)+line(nose,mid)}
-    ];
+    const cuts = [{kind:"starter",label:"Tear strip pull tab",d:starter}];
+    if (tearRelease) {
+      cuts.push({kind:"seam-release",label:"Pull tab seam release",d:"M "+point(0,mid)+line(nose,mid)});
+    }
     const guides = [];
     if (!zipper) {
       for (const [y,name] of [[top,"upper"],[bottom,"lower"]])
@@ -2595,7 +2596,7 @@ const BoxView = (() => {
     const tongue = ["tuck","radius","thickness","locks","closure"];
     const lid = ["width","length","thickness","closure","tuck"];
     const dust = ["width","length","thickness","lockLength","locks","closure"];
-    const tear = ["tearWidth","tearPosition","tearStarter","tearDirection","tearPitch","tearBridge",
+    const tear = ["tearWidth","tearPosition","tearStarter","tearRelease","tearDirection","tearPitch","tearBridge",
       "tearBend","tearAngle","tearLeading","tearCross","tearStagger","tearMode"];
     const mark = ["markStroke","markLength","markRingPercent","markInset","markGap","markAnchor","markStyle"];
     const dims = ["length","width","height","thickness"];
@@ -2616,7 +2617,7 @@ const BoxView = (() => {
     }
     for (const m of layout.marks?.paths || []) addSegments(marks,m.d,mark);
     const kinds = {body:first("height",dims),glue,lock,lid,tuck:tongue,dust,cover:lid,lap:lid,
-      starter:first("tearStarter",tear),"seam-release":first("tearStarter",tear),
+      starter:first("tearStarter",tear),"seam-release":first("tearRelease",tear),
       perforation:tear,zipper:first("tearPitch",tear)};
     for (const p of [...geo.cuts,...geo.tearCuts,...geo.tearGuides])
       addSegments(edges,p.d,kinds[p.kind]);
@@ -3093,7 +3094,7 @@ const BoxView = (() => {
     lockDepth:0.6, lockAuto:true, dimensions:false,
     bendCount:1, bendSpacing:0.6, bendScope:'all',
     tearMode:'none', tearPosition:50, tearWidth:6, tearStarter:6, tearDirection:'forward',
-    tearPitch:6, tearBridge:1.2, tearBend:1, tearAngle:45, tearStagger:false, tearLeading:true, tearCross:true,
+    tearPitch:6, tearBridge:1.2, tearBend:1, tearAngle:45, tearRelease:false, tearStagger:false, tearLeading:true, tearCross:true,
     markStyle:'none', lastMarkStyle:'cross', markAnchor:'sheet', markInset:3, markGap:1, markLength:2.5, markStroke:.2, markRingPercent:60
   };
   const storageKey = 'boxform.settings.v1';
@@ -3177,7 +3178,7 @@ const BoxView = (() => {
     $('closure').value = model.closure;
     $('tearMode').value = model.tearMode;
     $('tearDirection').value = model.tearDirection;
-    for (const key of ['tearLeading','tearCross','tearStagger']) $(key).checked = model[key];
+    for (const key of ['tearRelease','tearLeading','tearCross','tearStagger']) $(key).checked = model[key];
     $('rotateCopies').checked = model.rotateCopies;
     document.querySelectorAll('[data-length-unit]').forEach(el => { el.textContent = model.unit; });
     markButtons('data-unit',model.unit);
@@ -3254,7 +3255,7 @@ const BoxView = (() => {
     const enabled = model.tearMode !== 'none';
     const bent = model.tearMode === 'zipper';
     $('tear-settings').hidden = !enabled;
-    for (const key of ['tearPosition','tearWidth','tearStarter','tearDirection']) $(key).disabled = !enabled;
+    for (const key of ['tearPosition','tearWidth','tearStarter','tearDirection','tearRelease']) $(key).disabled = !enabled;
     for (const key of [...bentFields,'tearAngle','tearLeading','tearCross','tearStagger']) {
       const field = $(key);
       field.disabled = !bent;
@@ -3536,7 +3537,7 @@ const BoxView = (() => {
         model.locks = enabled ? (keepOther ? 'both' : open) : (keepOther ? other : 'none');
       } else model.locks = event.target.value;
     } else if (['bendScope','thumbEnd','closure','markStyle','markAnchor','tearMode','tearDirection'].includes(id)) model[id] = event.target.value;
-    else if (id === 'lockAuto' || id === 'rotateCopies' || ['tearLeading','tearCross','tearStagger'].includes(id)) {
+    else if (id === 'lockAuto' || id === 'rotateCopies' || ['tearRelease','tearLeading','tearCross','tearStagger'].includes(id)) {
       model[id] = event.target.checked;
       if (id === 'lockAuto' && !model.lockAuto) $('lockDepth').value = shown(model.lockDepth);
     }
@@ -3835,7 +3836,7 @@ const BoxView = (() => {
     const related = [...keys];
     if (keys.includes('thumbShape')) related.push('thumb','thumbFlat','thumbDepth','thumbAngle','thumbRadius','thumbRimRadius');
     if (keys.includes('lockAuto')) related.push('lockDepth');
-    if (keys.includes('tearMode')) related.push('tearPitch','tearBridge','tearBend','tearAngle','tearLeading','tearCross','tearStagger');
+    if (keys.includes('tearMode')) related.push('tearRelease','tearPitch','tearBridge','tearBend','tearAngle','tearLeading','tearCross','tearStagger');
     if (keys.some(k=>k.startsWith('bend'))) related.push('bendCount','bendSpacing','bendScope');
     editing = {keys:[...new Set(related)],x,y,millimetres,model:{...model},lastEdited,legacyLocks,lastFitSize,lastValid};
     popup.hidden = false;
