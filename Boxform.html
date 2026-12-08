@@ -267,8 +267,8 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .bv-folds path { stroke:#3b68b4; stroke-width:var(--score-width,1.3px); stroke-linecap:butt; fill:none; }
 .bv-cuts path, .bv-tear-cuts path { stroke:#24342a; stroke-width:1.65px; stroke-linejoin:round; stroke-linecap:butt; fill:none; }
 .bv-tear-guides path { stroke:#ff0000; stroke-width:1.4px; stroke-linecap:butt; fill:none; }
-.bv-registration { stroke:#000000; stroke-linecap:butt; stroke-linejoin:round; }
-.bv-mark-key svg { color:#000000; }
+.bv-registration { stroke:#500a78; stroke-linecap:butt; stroke-linejoin:round; }
+.bv-mark-key svg { color:#500a78; }
 .bv-hide-grid .bv-grid, .bv-hide-margin .bv-margin { display:none; }
 .bv-top, .bv-zoom, .bv-status { grid-area:1/1; z-index:1; }
 .bv-top {
@@ -506,6 +506,8 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
                 <label class="bf-field" for="tearBend" hidden>Bend depth<span class="bf-entry"><input id="tearBend" type="number" value="1" step="any" inputmode="decimal" title="Distance each angled tip turns toward the strip center" required><span data-length-unit>mm</span></span></label>
                 <label class="bf-field" for="tearAngle" hidden>Bend angle<span class="bf-entry"><input id="tearAngle" type="number" value="45" min="5" max="85" step="any" inputmode="decimal" title="Angle of the bent tip from the strip edge, from 5° to 85°" required><span>°</span></span></label>
               </div>
+              <label class="bf-toggle bf-space" for="tearLeading" hidden><span>Angled tips face the starter</span><input id="tearLeading" type="checkbox" role="switch" checked><span class="bf-track" aria-hidden="true"></span></label>
+              <label class="bf-toggle bf-space" for="tearCross" hidden><span>Cut across bend lines</span><input id="tearCross" type="checkbox" role="switch" checked><span class="bf-track" aria-hidden="true"></span></label>
               <label class="bf-toggle bf-space" for="tearStagger" title="Offset the lower row by half a repeat where the panel permits." hidden><span>Stagger lower row</span><input id="tearStagger" type="checkbox" role="switch"><span class="bf-track" aria-hidden="true"></span></label>
               <p id="tear-mode-hint" class="bf-note"></p>
               <p id="tear-glue-hint" class="bf-note" hidden>Glue the side flap above and below its gap so the strip pulls free.</p>
@@ -600,7 +602,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
                 <label class="bf-field" for="markStroke">Stroke thickness<span class="bf-entry"><input id="markStroke" type="number" step="any" value="0.2" inputmode="decimal" required><span data-length-unit>mm</span></span></label>
                 <label class="bf-field" for="markRingPercent" hidden>Ring diameter<span class="bf-entry"><input id="markRingPercent" type="number" step="any" min="1" max="99" value="60" inputmode="decimal" title="Diameter as a percentage of the full crosshair span" required><span>% of span</span></span></label>
               </div>
-              <p class="bf-note">Marks and cuts are both black. In LightBurn, move the marks to a separate layer with output disabled before cutting.</p>
+              <p class="bf-note">The full SVG uses dark purple for registration marks. Disable output for C25 in LightBurn. Printed marks and the marks-only SVG stay black.</p>
               <div class="bf-mark-outputs">
                 <button type="button" id="marks-export" class="bf-btn"><svg class="bf-icon" aria-hidden="true"><use href="#bf-save"/></svg>Marks-only SVG</button>
                 <button type="button" id="marks-print" class="bf-btn"><svg class="bf-icon" aria-hidden="true"><use href="#bf-print"/></svg>Print marks only</button>
@@ -655,12 +657,12 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
       <h3>Align printed artwork</h3><p>Beside <strong>Corner targets</strong>, choose ringed targets or crop marks at the corners of the sheet or the full drawing. Both switches remember this choice when you hide the marks. Under Page, adjust the inset, arm length, ring diameter and stroke thickness.</p>
       <ol class="bf-mark-steps">
         <li>Export the marks-only SVG. Place it on a page of the same size in your artwork editor, matching the top-left page origins. Print the artwork with the black marks at 100%.</li>
-        <li>For LightBurn Print and Cut, choose ringed crosshair targets. Open the full SVG. Targets are black and have their own Registration marks group. If LightBurn places them on the black cut layer, move them to a separate layer and disable its output. Align two diagonally opposite cross centers with the matching printed centers.</li>
+        <li>For LightBurn Print and Cut, choose ringed crosshair targets. Open the full SVG. The Registration marks group uses dark purple (#500A78) for LightBurn layer C25. Keep C25 visible and disable its output before cutting. Black C00 contains the cuts. Align two diagonally opposite cross centers with the matching printed centers.</li>
       </ol>
       <h3>Cut and form the sleeve</h3><p>Use black for through-cuts, including the lock slits. The blue layer contains continuous crease lines. Fold the four panels into a sleeve and glue the side seam flap to the inside of the opposite panel.</p>
       <h3>Add a tear strip</h3><p>Under Box, choose a tear strip style. The strip wraps around the carton and opens from a rounded pull tab. Its center is measured down from the top of the box body. Keep glue above and below the strip so the tab lifts freely.</p>
       <p><strong>LightBurn perforation</strong> exports two solid red lines. Enable Perforation Mode on the red layer and set its cut and skip lengths. <strong>Bent cuts</strong> exports two rows of individual black cuts with gaps of uncut board between them. Both styles cut the rounded starter on the black layer.</p>
-      <p>Pull direction sets the starter end on the flat net. In Bent cuts, the bend angle is measured from the strip edge. Stagger lower row offsets the lower cuts by half a repeat where the panel has room.</p>
+      <p>Pull direction sets the starter end on the flat net. In Bent cuts, the bend angle is measured from the strip edge. By default the angled tips face the starter, and both rows cut across the body folds. Reversing the pull direction mirrors the pattern. Stagger lower row shifts the lower cuts where space permits. To reproduce the previous pattern, switch off both Angled tips face the starter and Cut across bend lines.</p>
       <h3>Close a tuck end</h3><p>Fold the two narrow dust flaps inward, bring the lid down and slide the rounded tongue inside the opposite wall. At each shoulder, a black slit runs toward the center, then turns 45° into the lid. These paired cuts catch the dust flaps. The blue tongue crease joins their inner tips.</p>
       <p>Choose <strong>Lock detail</strong> in the preview to inspect either shoulder. Lock length sets the distance from the lid edge to the bend. With automatic hook depth, the diagonal runs 0.6, 1.6 or 4 mm along each axis for 0.3, 0.8 or 2 mm board, respectively.</p>
       <figure class="bf-lock-detail">
@@ -673,7 +675,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
       </figure>
       <h3>Close a glued end</h3><p>Choose Glue for the top, bottom or both ends. Each glued end has two rectangular flaps, one on each broad panel. Each measures the carton length across its crease and the full carton width from crease to tip. Fold in the narrow dust flaps, fold one rectangular flap over the opening, then glue the second flat onto the first. When gluing both ends, load the carton before sealing the second end.</p>
     </div>
-    <div class="bf-dialog-foot"><button type="button" class="bf-btn" id="reset">Use nearest valid values</button><small>Build 2026.12.08.1</small></div>
+    <div class="bf-dialog-foot"><button type="button" class="bf-btn" id="reset">Use nearest valid values</button><small>Build 2026.12.08.2</small></div>
   </dialog>
   <dialog class="bf-dialog" id="profiles-dialog" role="dialog" aria-modal="true" aria-labelledby="profiles-title">
     <div class="bf-dialog-head"><h2 id="profiles-title">Settings profiles</h2><button type="button" id="profile-close" class="bf-icon-btn" aria-label="Close profiles"><svg class="bf-icon"><use href="#bf-close"/></svg></button></div>
@@ -711,10 +713,73 @@ const BoxGeo = (() => {
       radius:thumbRadius, rimRadius:thumbRimRadius};
   }
 
+  // Work in the pull direction. A bridge starts at x and ends at x+gap.
+  // Keep that entire interval off every fold band. Reserve the angled leg
+  // too, so the flat part crosses the scores even when several run in parallel.
+  function crossingSlits(config, faces, first, span, run, leading, stagger, errors) {
+    const {tearPitch:pitch=6, tearBridge:gap=1.2,
+      bendCount=1, bendSpacing=.6, bendScope="all"}=config;
+    const half=bendScope==="ends" || bendCount<=1 ? 0 : (bendCount-1)*bendSpacing/2;
+    const last=span-faces[3], minCut=run+minFeature, minPitch=minCut+gap;
+    if (first>=faces[0]-half-minFeature || span<=last+half+minFeature || span-first<minCut) {
+      errors.push("Leave room for a slit across each fold. Shorten the starter, reduce the bridge or bend line spread, or switch off crossing.");
+      return null;
+    }
+    // Bridge starts may be anywhere in these windows. Where a short panel
+    // leaves no window, a single slit spans both neighbouring folds.
+    const clearance=Math.min(.6,(pitch-gap-run)/4);
+    const windows=[];
+    let left=first+minCut, right=span-minPitch, fold=0;
+    for (let i=0;i<3;i++) {
+      fold+=faces[i];
+      const before=fold-half-clearance-gap-(leading?run:0);
+      if (left<=Math.min(before,right)) windows.push([left,Math.min(before,right)]);
+      left=Math.max(left,fold+half+clearance+(leading?0:run));
+    }
+    if (left<=right) windows.push([left,right]);
+
+    if (!windows.length) {
+      errors.push("No room for a bridge between crossing slits. Reduce the bridge, bend depth or score spread, shorten the starter, or switch off crossing.");
+      return null;
+    }
+    // Keep at least one interior bridge on each row, even for a requested
+    // pitch longer than the carton. Give that bridge priority over staggering.
+    const budget=span-first+gap;
+    const offsetRows=stagger && budget>=4*minPitch;
+    const limit=Math.floor(budget/(offsetRows?2*minPitch:minPitch));
+    const n=Math.max(2,Math.min(Math.round(budget/pitch),limit));
+    if (2*n+(offsetRows?1:0)>4096) {
+      errors.push("Increase the slit pitch to use at most 4,096 bent cuts per carton.");
+      return null;
+    }
+    // Fit a whole repeat pattern between the starter and the far edge.
+    // Slide bridges that would interrupt a crease into the nearest legal
+    // window. Drop a bridge if it would leave a slit too short for its bend.
+    const step=budget/n;
+    return [0,1].map(row=>{
+      const slots=[];
+      let start=first;
+      const offset=row && offsetRows ? .5 : 1;
+      for (let i=offset;i<n;i++) {
+        const desired=first+i*step-gap;
+        let best=null;
+        for (const [a,b] of windows) {
+          const candidate=Math.min(b,Math.max(a,desired));
+          if (best===null || Math.abs(candidate-desired)<Math.abs(best-desired)) best=candidate;
+        }
+        if (best===null || best-start<minCut-1e-9) continue;
+        slots.push([start,best]);
+        start=best+gap;
+      }
+      slots.push([start,span]);
+      return slots;
+    });
+  }
+
   function tearStrip(config, notched, notchDepth, errors) {
     const {tearMode = "none", tearDirection = "forward", tearPosition = 50, tearWidth = 6,
       tearStarter = 6, tearPitch = 6, tearBridge = 1.2, tearBend = 1, tearAngle = 45,
-      tearStagger = false, length, width, height} = config;
+      tearStagger = false, tearLeading = true, tearCross = true, length, width, height} = config;
     if (tearMode === "none") return null;
     const zipper = tearMode === "zipper";
     if (tearMode !== "continuous" && !zipper) errors.push("Choose a supported tear strip mode.");
@@ -728,6 +793,8 @@ const BoxGeo = (() => {
       errors.push("Enter positive dimensions for the slit pitch, bridge and bend depth.");
     if (zipper && (!Number.isFinite(tearAngle) || tearAngle < 5 || tearAngle > 85))
       errors.push("Set the bend angle between 5° and 85°.");
+    if (zipper && (typeof tearLeading !== "boolean" || typeof tearCross !== "boolean"))
+      errors.push("Choose the bend orientation and whether cuts cross folds.");
     if (zipper && typeof tearStagger !== "boolean") errors.push("Choose whether to stagger the rows.");
     if (errors.length) return null;
 
@@ -771,11 +838,13 @@ const BoxGeo = (() => {
       return {top,bottom,cuts,guides};
     }
 
-    // Each corner crease lands inside an uncut bridge. Fit a whole number
+    const crossing=tearCross ? crossingSlits(config,faces,arms+tearBridge,span,run,tearLeading,tearStagger,errors) : null;
+    if (errors.length) return null;
+    // With crossing disabled, each crease lands in an uncut bridge. Fit a whole number
     // of repeats between corners while preserving the specified bridge width.
     const sections = [];
     let boundary = 0, total = 0;
-    for (let i=0; i<faces.length; i++) {
+    for (let i=0; !crossing && i<faces.length; i++) {
       const start = i === 0 ? arms + tearBridge : boundary + tearBridge/2;
       boundary += faces[i];
       const end = i === faces.length-1 ? span : boundary - tearBridge/2;
@@ -802,7 +871,13 @@ const BoxGeo = (() => {
       let index = 0;
       function slit(start,end) {
         cuts.push({kind:"zipper",label:"Tear strip "+name+" slit "+(++index),
-          d:"M "+point(start,y)+line(end-run,y)+line(end,y+sign*tearBend)});
+          d:tearLeading
+            ? "M "+point(start,y+sign*tearBend)+line(start+run,y)+line(end,y)
+            : "M "+point(start,y)+line(end-run,y)+line(end,y+sign*tearBend)});
+      }
+      if (crossing) {
+        for (const [start,end] of crossing[sign>0?0:1]) slit(start,end);
+        continue;
       }
       for (const {start,end,count,pitch,staggerFits} of sections) {
         if (sign < 0 && staggerFits) {
@@ -1873,8 +1948,11 @@ const BoxPage = (() => {
       lines.push('  <g id="registration-marks" inkscape:groupmode="layer" inkscape:label="Registration marks">');
       // Marks already occupy page coordinates, independent of each copy's orientation.
       const origin = {x:0, y:0, rotation:0};
+      // LightBurn groups imported paths by colour. C25 keeps registration
+      // separate from black C00 cuts. Artwork and print use solid black.
+      const markColor = mode === 'full' ? '#500a78' : '#000000';
       for (const mark of marks.paths) {
-        path(mark.id,mark.label || mark.id,'#000000',placePath(parsePath(mark.d),origin,origin,scale),fmt(marks.stroke*scale));
+        path(mark.id,mark.label || mark.id,markColor,placePath(parsePath(mark.d),origin,origin,scale),fmt(marks.stroke*scale));
       }
       lines.push('  </g>');
     }
@@ -2518,7 +2596,7 @@ const BoxView = (() => {
     const lid = ["width","length","thickness","closure","tuck"];
     const dust = ["width","length","thickness","lockLength","locks","closure"];
     const tear = ["tearWidth","tearPosition","tearStarter","tearDirection","tearPitch","tearBridge",
-      "tearBend","tearAngle","tearStagger","tearMode"];
+      "tearBend","tearAngle","tearLeading","tearCross","tearStagger","tearMode"];
     const mark = ["markStroke","markLength","markRingPercent","markInset","markGap","markAnchor","markStyle"];
     const dims = ["length","width","height","thickness"];
     const ends = ["top","bottom"].map((name,i)=>{
@@ -3015,7 +3093,7 @@ const BoxView = (() => {
     lockDepth:0.6, lockAuto:true, dimensions:false,
     bendCount:1, bendSpacing:0.6, bendScope:'all',
     tearMode:'none', tearPosition:50, tearWidth:6, tearStarter:6, tearDirection:'forward',
-    tearPitch:6, tearBridge:1.2, tearBend:1, tearAngle:45, tearStagger:false,
+    tearPitch:6, tearBridge:1.2, tearBend:1, tearAngle:45, tearStagger:false, tearLeading:true, tearCross:true,
     markStyle:'none', lastMarkStyle:'cross', markAnchor:'sheet', markInset:3, markGap:1, markLength:2.5, markStroke:.2, markRingPercent:60
   };
   const storageKey = 'boxform.settings.v1';
@@ -3099,7 +3177,7 @@ const BoxView = (() => {
     $('closure').value = model.closure;
     $('tearMode').value = model.tearMode;
     $('tearDirection').value = model.tearDirection;
-    $('tearStagger').checked = model.tearStagger;
+    for (const key of ['tearLeading','tearCross','tearStagger']) $(key).checked = model[key];
     $('rotateCopies').checked = model.rotateCopies;
     document.querySelectorAll('[data-length-unit]').forEach(el => { el.textContent = model.unit; });
     markButtons('data-unit',model.unit);
@@ -3177,13 +3255,15 @@ const BoxView = (() => {
     const bent = model.tearMode === 'zipper';
     $('tear-settings').hidden = !enabled;
     for (const key of ['tearPosition','tearWidth','tearStarter','tearDirection']) $(key).disabled = !enabled;
-    for (const key of [...bentFields,'tearAngle','tearStagger']) {
+    for (const key of [...bentFields,'tearAngle','tearLeading','tearCross','tearStagger']) {
       const field = $(key);
       field.disabled = !bent;
       field.closest('label').hidden = !bent;
     }
     $('tear-mode-hint').textContent = bent
-      ? 'Cut the black starter and bent slits as ordinary lines. The gaps leave bridges for tearing.'
+      ? (model.tearCross
+        ? 'Cuts span the body folds. Spacing adjusts near each fold to keep the bridges clear.'
+        : 'Each body fold sits in an uncut gap between slits.')
       : 'Enable Perforation Mode on the red layer in LightBurn. Cut the black starter as an ordinary line.';
     $('tear-glue-hint').hidden = !(model.glue > 0);
   }
@@ -3456,7 +3536,7 @@ const BoxView = (() => {
         model.locks = enabled ? (keepOther ? 'both' : open) : (keepOther ? other : 'none');
       } else model.locks = event.target.value;
     } else if (['bendScope','thumbEnd','closure','markStyle','markAnchor','tearMode','tearDirection'].includes(id)) model[id] = event.target.value;
-    else if (id === 'lockAuto' || id === 'rotateCopies' || id === 'tearStagger') {
+    else if (id === 'lockAuto' || id === 'rotateCopies' || ['tearLeading','tearCross','tearStagger'].includes(id)) {
       model[id] = event.target.checked;
       if (id === 'lockAuto' && !model.lockAuto) $('lockDepth').value = shown(model.lockDepth);
     }
@@ -3755,7 +3835,7 @@ const BoxView = (() => {
     const related = [...keys];
     if (keys.includes('thumbShape')) related.push('thumb','thumbFlat','thumbDepth','thumbAngle','thumbRadius','thumbRimRadius');
     if (keys.includes('lockAuto')) related.push('lockDepth');
-    if (keys.includes('tearMode')) related.push('tearPitch','tearBridge','tearBend','tearAngle','tearStagger');
+    if (keys.includes('tearMode')) related.push('tearPitch','tearBridge','tearBend','tearAngle','tearLeading','tearCross','tearStagger');
     if (keys.some(k=>k.startsWith('bend'))) related.push('bendCount','bendSpacing','bendScope');
     editing = {keys:[...new Set(related)],x,y,millimetres,model:{...model},lastEdited,legacyLocks,lastFitSize,lastValid};
     popup.hidden = false;
