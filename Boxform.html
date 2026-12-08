@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <title>Boxform</title>
-  <meta name="version" content="2026.12.09.2">
+  <meta name="version" content="2026.12.09.3">
   <style>:root {
   --ink: #20352b;
   --muted: #617069;
@@ -444,12 +444,12 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
                 <label class="bf-field" for="width">Width<span class="bf-entry"><input id="width" type="number" value="10" step="any" inputmode="decimal" required><span data-length-unit>mm</span></span></label>
                 <label class="bf-field" for="height">Height<span class="bf-entry"><input id="height" type="number" value="151" step="any" inputmode="decimal" required><span data-length-unit>mm</span></span></label>
               </div>
-              <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" class="bf-box-diagram" viewBox="0 0 166 146" role="img" aria-label="Open tuck carton with an angled thumb notch. Length spans the front, width runs front to back, and height runs vertically.">
-  <rect x=".5" y=".5" width="165" height="145" rx="7" fill="#f5f8f1" stroke="#dfe7da"/>
+              <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" class="bf-box-diagram" viewBox="9 0 177 146" role="img" aria-label="Open tuck carton with an angled thumb notch. Length spans the front, width runs front to back, and height runs vertically.">
+  <rect x="9.5" y=".5" width="176" height="145" rx="7" fill="#f5f8f1" stroke="#dfe7da"/>
   <defs><radialGradient id="cartonShadow"><stop stop-color="#253b28" stop-opacity=".21"/><stop offset="1" stop-color="#253b28" stop-opacity="0"/></radialGradient></defs>
   <ellipse cx="81.62" cy="102.36" rx="52" ry="14" transform="rotate(-13 81.62 102.36)" fill="url(#cartonShadow)"/>
   <image width="166" height="146" xlink:href="data:image/webp;base64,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"/>
-  <g fill="#234d39" font-family="Arial,sans-serif" font-weight="600" font-size="11.5" text-anchor="middle">
+  <g fill="#234d39" font-family="Arial,sans-serif" font-weight="400" font-size="12.8" letter-spacing=".25" text-anchor="middle">
     <g transform="translate(38.90 105.92) rotate(35.81)">
       <path d="M0 2v8 M18.95 2v8 M0 7H18.95" fill="none" stroke="#386150" stroke-width=".85"/>
       <path d="M0 7l5 -1.8v3.6z M18.95 7l-5 -1.8v3.6z"/>
@@ -463,8 +463,9 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
     <g transform="translate(124.34 98.80) rotate(-90.00)">
       <path d="M0 2v8 M46.76 2v8 M0 7H46.76" fill="none" stroke="#386150" stroke-width=".85"/>
       <path d="M0 7l5 -1.8v3.6z M46.76 7l-5 -1.8v3.6z"/>
-      <text x="23.38" y="20">Height</text>
+      
     </g>
+    <text x="137.34" y="79.42" text-anchor="start">Height</text>
   </g>
 </svg>
             </div>
@@ -581,14 +582,6 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
           </div></section>
         </div>
         <div id="page-panel" hidden>
-          <section class="bf-section">
-            <label class="bf-field" for="dimensionLayout">Preview dimension layout
-              <select id="dimensionLayout" title="Choose how measurements are placed when Dimensions is on. This does not affect print or SVG.">
-                <option value="spaced">Spaced · CAD leaders</option>
-                <option value="legacy">Legacy · compact</option>
-              </select>
-            </label>
-          </section>
           <section class="bf-section"><h3>Sheet</h3>
             <label class="bf-target-switch bf-page-target-switch" for="page-corner-targets"><span>Corner targets</span><input id="page-corner-targets" type="checkbox" role="switch" title="Show or hide the selected corner marks"></label>
             <label class="bf-field" for="pageSize">Page size<select id="pageSize"><option value="a4-landscape">A4 landscape</option></select></label>
@@ -1986,7 +1979,6 @@ const BoxProfiles = (() => {
   const version = 1;
   const core = ['length','width','height','tuck','glue','angle','thickness','radius','thumb'];
   const choices = {
-    dimensionLayout:['spaced','legacy'],
     bendScope:['all','body','ends'],
     thumbShape:['round','angled'],
     unit:['mm','cm','in'], closure:['tuck-both','glue-top','glue-bottom','glue-both'],
@@ -2335,371 +2327,8 @@ const BoxRepair = (() => {
   return Object.freeze({nearest});
 })();
 
-/* Dimension geometry follows the actual carton in mm. Annotation spacing,
-   arrowheads and text are sized in screen pixels, even on a quarter-turn. */
+// Editable preview measurements in screen coordinates. Never included in the die.
 const BoxDimensions = (() => {
-  // Only remember the previous frame of this preview. Placement history
-  // belongs to the viewport, never to a saved design or its SVG.
-  const history=new WeakMap();
-  const ns='http://www.w3.org/2000/svg';
-  const format = new Intl.NumberFormat('en',{maximumFractionDigits:4,useGrouping:false});
-  const add=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k];
-  const point=(a)=>a.map(x=>+x.toFixed(2)).join(' ');
-  const line=(a,b)=>'M '+point(a)+' L '+point(b)+' ';
-  const rect=(x,y,w,h)=>({x,y,r:x+w,b:y+h});
-  const overlaps=(a,b,g=0)=>a.x<b.r+g && a.r>b.x-g && a.y<b.b+g && a.b>b.y-g;
-  const arrow=(tip,u,size=6)=>{
-    const end=add(tip,u,size), n=[-u[1],u[0]];
-    return 'M '+point(tip)+' L '+point(add(end,n,2.2))+' L '+point(add(end,n,-2.2))+' Z ';
-  };
-  function element(name,attrs) {
-    const node=document.createElementNS(ns,name);
-    for (const [key,value] of Object.entries(attrs)) node.setAttribute(key,value);
-    return node;
-  }
-  function draw(layer,net,geo,c,layout,cam,mode,lockName,safe,blocked,edit) {
-    const focused=layer.contains(document.activeElement) && document.activeElement.dataset.dimension;
-    layer.textContent='';
-    const fragment=document.createDocumentFragment(), used=new Set(), strokes=[];
-    const {s,tx,ty}=cam;
-    const page=([x,y])=>[tx+s*x,ty+s*y];
-    const onScreen=p=>p[0]>=safe.x && p[1]>=safe.y && p[0]<=safe.r && p[1]<=safe.b;
-    const compact=safe.r-safe.x<450 || safe.b-safe.y<240;
-    const textHeight=compact?20:22;
-    const context=[mode,lockName,compact,c.tearDirection,c.closure,c.thumbShape,c.arrangement,layout.placements.length].join('|');
-    const last=history.get(layer);
-    const prior=last?.context===context ? last : null;
-    const current={context,positions:new Map()};
-    history.set(layer,current);
-    // Compare offsets from the measured feature, not absolute screen
-    // coordinates. Panning then carries the labels along with the carton.
-    // Cap the preference so a genuine collision still reroutes the leader.
-    function motion(previous,center,anchor) {
-      if (!previous) return 0;
-      const dx=center[0]-anchor[0]-previous[0], dy=center[1]-anchor[1]-previous[1];
-      return Math.min(165,2.8*Math.hypot(dx,dy));
-    }
-    function measure(keys,title,value,prefix='') {
-      const text=prefix+format.format(value)+' mm';
-      return {keys,title,text,w:Math.ceil(text.length*6.9)+12};
-    }
-    const labels=[], features=[];
-    // Test the full diagonal, including its endpoints, against a padded label.
-    function hits([a,b],r,pad) {
-      let lo=0,hi=1;
-      for (let i=0;i<2;i++) {
-        const min=(i?r.y:r.x)-pad, max=(i?r.b:r.r)+pad, d=b[i]-a[i];
-        if (!d) { if (a[i]<min || a[i]>max) return false; continue; }
-        const t=(min-a[i])/d, v=(max-a[i])/d;
-        lo=Math.max(lo,Math.min(t,v)); hi=Math.min(hi,Math.max(t,v));
-        if (lo>hi) return false;
-      }
-      return true;
-    }
-    // Two nearly coincident dimension lines can look like a single
-    // measurement, particularly when the arrowheads meet at a fold.
-    function parallelNear([a,b],[c,d]) {
-      const dx=b[0]-a[0],dy=b[1]-a[1],ex=d[0]-c[0],ey=d[1]-c[1];
-      if ((!dx && !dy) || (!ex && !ey) || Math.abs(dx*ey-dy*ex)>.001) return false;
-      return hits([a,b],rect(Math.min(c[0],d[0]),Math.min(c[1],d[1]),Math.abs(ex),Math.abs(ey)),compact?7:13);
-    }
-    // Prefer a clear perimeter around each value. On a phone allow tighter
-    // spacing before dropping a measurement. Never cover another label.
-    function penalty(box,segments) {
-      let cost=0;
-      const spacing=compact?22:44;
-      for (const b of labels) {
-        const distance=Math.hypot(Math.max(0,b.x-box.r,box.x-b.r),Math.max(0,b.y-box.b,box.y-b.b));
-        cost+=Math.max(0,spacing-distance)*3;
-      }
-      if (strokes.some(seg=>hits(seg,box,5))) cost+=450;
-      if (segments.some(seg=>blocked.some(b=>hits(seg,b,4)))) cost+=450;
-      if (strokes.some(seg=>parallelNear(segments[0],seg))) cost+=100;
-      if (features.some(seg=>hits(seg,box,4))) cost+=75;
-      return cost;
-    }
-    function room(center,m) {
-      const r=rect(center[0]-m.w/2,center[1]-textHeight/2,m.w,textHeight);
-      if (r.x<safe.x || r.r>safe.r || r.y<safe.y || r.b>safe.b || blocked.some(b=>overlaps(b,r,compact?6:12))) return null;
-      return r;
-    }
-    function place(m,b,ext,lines,heads,segments,anchor) {
-      if (used.has(m.keys[0])) return;
-      used.add(m.keys[0]); blocked.push(b); labels.push(b); strokes.push(...segments);
-      const title=m.title+' · '+m.text;
-      const group=element('g',{'data-dimension':m.keys[0],tabindex:0,role:'button','aria-label':'Edit '+title});
-      const hint=element('title',{});
-      hint.textContent=title+' · Click to edit';
-      group.append(hint,element('path',{class:'bd-extension',d:ext}),element('path',{d:lines}),
-        element('path',{class:'bd-head',d:heads}));
-      const x=(b.x+b.r)/2, y=(b.y+b.b)/2;
-      current.positions.set(m.keys[0],[x-anchor[0],y-anchor[1]]);
-      const label=element('text',{x,y:y+4});
-      label.textContent=m.text;
-      group.append(element('rect',{x:b.x,y:b.y,width:m.w,height:textHeight,rx:3}),label);
-      function activate() {
-        const p=label.getBoundingClientRect();
-        edit(m.keys,p.left+p.width/2,p.top+p.height/2);
-      }
-      group.addEventListener('pointerdown',e=>e.stopPropagation());
-      group.addEventListener('dblclick',e=>e.stopPropagation());
-      group.addEventListener('click',e=>{e.stopPropagation();activate();});
-      group.addEventListener('keydown',e=>{
-        if (e.key==='Enter'||e.key===' ') {e.preventDefault();e.stopPropagation();activate();}
-      });
-      fragment.append(group);
-    }
-    // The witness points need not lie on the same perpendicular coordinate.
-    // Project them onto a dimension line, moving short-span labels outside.
-    function linear(m,a,b,u,n,offset=22,preferredSide=1) {
-      if (used.has(m.keys[0])) return;
-      const dot=(v,d)=>v[0]*d[0]+v[1]*d[1];
-      const length=dot(add(b,a,-1),u);
-      if (length<.001 || ![a,b].some(onScreen)) return;
-      const along=Math.abs(u[0])>.5?m.w:textHeight;
-      const anchor=add(a,u,length/2);
-      const previous=prior?.positions.get(m.keys[0]);
-      const outside=length<along+22;
-      const headsOut=length<21;
-      let best=null;
-      const step=compact?29:42;
-      for (const delta of new Set([0,step,-step,2*step,-2*step,-2*offset,-2*offset-step,18,-18])) {
-        const start=add(a,n,offset+delta), end=add(start,u,length);
-        if (!onScreen(start)||!onScreen(end)) continue;
-        const mid=add(start,u,length/2);
-        const drawOutside=headsOut?-8:8;
-        const heads=arrow(start,u,drawOutside)+arrow(end,u,-drawOutside);
-        const extension=(p,q)=>{
-          const d=dot(add(q,p,-1),n);
-          return Math.abs(d)<5?'':line(add(p,n,Math.sign(d)*3),add(q,n,Math.sign(d)*4));
-        };
-        const ext=extension(a,start)+extension(b,end);
-        const witnesses=[[a,start],[b,end]];
-        const left=add(start,u,headsOut?-11:0),right=add(end,u,headsOut?11:0);
-        function tryLabel(center,segments,extra) {
-          const box=room(center,m);
-          if (!box) return;
-          const paths=[...segments,...witnesses];
-          const cost=Math.abs(delta)+extra+penalty(box,paths)+motion(previous,center,anchor);
-          if (!best || cost<best.cost)
-            best={cost,args:[m,box,ext,segments.map(([p,q])=>line(p,q)).join(''),heads,paths,anchor]};
-        }
-        if (!outside) tryLabel(mid,[[left,right]],0);
-        for (const side of [preferredSide,-preferredSide]) {
-          const tip=side>0?right:left, bias=side===preferredSide?0:6;
-          for (const gap of [18,44,76]) {
-            const center=add(tip,u,side*(along/2+gap));
-            tryLabel(center,[[side<0?center:left,side>0?center:right]],bias+gap*.65);
-          }
-          // Keep both arrowheads on the measured span. Route the value
-          // away from the busy area with a diagonal and a horizontal shelf.
-          // A previously routed elbow must remain a candidate when a
-          // slightly shorter label could just fit inside the arrowheads.
-          if (!previous && (!outside || (best && best.cost<27))) continue;
-          if (best && best.cost<26) continue;
-          for (const rise of [step,step*1.7]) for (const dy of [-1,1]) {
-            if (u[1] && dy!==side*u[1]) continue;
-            for (const dx of u[0]?[side*u[0]]:[-1,1]) {
-              const knee=add(tip,[dx,dy],rise);
-              const center=add(knee,[dx,0],m.w/2+18);
-              tryLabel(center,[[left,right],[tip,knee],[knee,center]],bias+rise*.45+12);
-            }
-          }
-        }
-      }
-      if (best) place(...best.args);
-    }
-    function leader(m,p,preferred=[1,-1]) {
-      if (!onScreen(p)||used.has(m.keys[0])) return;
-      let best=null;
-      const previous=prior?.positions.get(m.keys[0]);
-      const reach=compact?32:52;
-      for (const run of [reach,reach+24,reach+54,24]) {
-        for (const [dx,dy] of [[1,1],[-1,1],[1,-1],[-1,-1]]) {
-          const v=[dx*preferred[0],dy*preferred[1]], knee=add(p,v,run);
-          for (const shelf of [20,46]) {
-            const center=add(knee,[v[0],0],m.w/2+shelf);
-            const box=room(center,m);
-            if (!box) continue;
-            const segments=[[p,knee],[knee,center]];
-            const cost=1.6*Math.abs(run-reach)+.45*shelf+(dx<0?14:0)+(dy<0?18:0)+penalty(box,segments)+motion(previous,center,p);
-            if (!best || cost<best.cost)
-              best={cost,args:[m,box,'',line(p,knee)+line(knee,center),arrow(p,v.map(t=>t/Math.SQRT2)),segments,p]};
-          }
-        }
-      }
-      if (best) place(...best.args);
-    }
-    // Annotate a representative visible copy. Repeated nets share dimensions.
-    let best=-1,index=-1;
-    layout.placements.forEach((p,i)=>{
-      const [x,y]=page([p.x,p.y]), r=x+s*p.width,b=y+s*p.height;
-      const visible=Math.max(0,Math.min(r,safe.r)-Math.max(x,safe.x))*Math.max(0,Math.min(b,safe.b)-Math.max(y,safe.y));
-      // Near-tied copies should not exchange all labels on a one-pixel pan.
-      const weight=i===prior?.index ? visible*1.15 : visible;
-      if (weight>0 && weight>best+.01) {best=weight;index=i;}
-    });
-    current.index=index;
-    if (mode==='target' && layout.marks?.paths.length) {
-      for (const path of layer.parentNode.querySelectorAll('.bv-registration path')) {
-        const b=path.getBBox(), p=page([b.x+b.width/2,b.y+b.height/2]);
-        if (layout.marks.style==='cross') linear(measure(['markLength','markStroke','markRingPercent'],'Target arm',c.markLength),p,add(p,[1,0],c.markLength*s),[1,0],[0,-1],25);
-        else linear(measure(['markLength','markStroke'],'Crop arm',c.markLength),page([b.x,b.y]),page([b.x+b.width,b.y]),[1,0],[0,-1],25);
-      }
-    } else if (index>=0) {
-      const matrix=net.children[index].transform.baseVal.getItem(0).matrix;
-      const X=[matrix.a,matrix.b],Y=[matrix.c,matrix.d];
-      const P=(x,y)=>page([matrix.a*x+matrix.c*y+matrix.e,matrix.b*x+matrix.d*y+matrix.f]);
-      const axis=(m,a,b,vertical,offset,side)=>linear(m,P(...a),P(...b),vertical?Y:X,vertical?X:Y,offset,side);
-      const {length:L,width:W,height:H,glue:G,thickness:T}=c, span=2*(L+W);
-      const dims=['length','width','height','thickness'];
-      const first=(k,list)=>[k,...list.filter(v=>v!==k)];
-      const notch=BoxGeo.thumbOpening(c);
-      const thumb=['thumbShape','thumbEnd','thumb','thumbDepth','thumbFlat','thumbAngle','thumbRadius','thumbRimRadius'];
-      const tuck=['tuck','radius','thickness','locks','closure'];
-      const locks=['lockLength','lockDepth','lockAuto','thickness','locks'];
-      const radiusKeys=c.tearLink?['tearRadiusTop']:['tearRadiusTop','tearRadiusBottom'];
-      const tears=['tearWidth','tearStarter','tearGap',...radiusKeys,'tearLink','tearRelease','tearPosition','tearPitch','tearBridge','tearBend','tearAngle','tearDirection','tearMode'];
-      const bend=['bendSpacing','bendCount','bendScope'];
-      const overview=mode==='sheet'||mode==='net';
-      // On a small or densely packed sheet, label the three controlling dimensions.
-      // As the user zooms, the additional feature measurements become legible.
-      // Use distinct entry/exit thresholds so pinch jitter near the size
-      // limit cannot keep switching the whole layout between detail levels.
-      const slack=prior ? (prior.small?10:-10) : 0;
-      const small=(span+G)*s<195+slack && geo.bounds.height*s<235+slack;
-      current.small=small;
-      const main=overview&&!small;
-      // Keep text off the body creases and the two rows of small tear cuts.
-      // Two segments cover even a strip with thousands of individual slits.
-      for (const x of [0,L,L+W,2*L+W,span]) features.push([P(x,0),P(x,H)]);
-      if (G>0) features.push([P(-G,geo.details.glueInset),P(-G,H-geo.details.glueInset)]);
-      for (const y of [0,H]) features.push([P(0,y),P(span,y)]);
-      const strip=c.tearMode!=='none', center=H*c.tearPosition/100;
-      const upper=center-c.tearWidth/2, lower=center+c.tearWidth/2;
-      if (strip) for (const y of [upper,lower]) features.push([P(0,y),P(span,y)]);
-      if (overview) {
-        if (small) {
-          axis(measure(dims,'Panel length',L),[0,H],[L,H],false,18);
-          axis(measure(first('height',dims),'Body height',H),[span,0],[span,H],true,32);
-          axis(measure(first('width',dims),'Side width',W),[L,0],[L+W,0],false,-20);
-        } else {
-          // Dimension the matching panel away from the pull tab. Leave
-          // the strip itself free for local measurements and their leaders.
-          const x=strip && c.tearDirection!=='reverse'?L+W:0;
-          // Gradually move towards the clear bands as space opens up.
-          const band=(space,fallback)=>{
-            const weight=strip ? Math.min(1,Math.max(0,(space*s-30)/32)) : 0;
-            return fallback+(space/2-fallback)*weight;
-          };
-          const y=band(upper,H*.26);
-          const sideY=H-band(H-lower,H*.25);
-          axis(measure(dims,'Panel length',L),[x,y],[x+L,y],false,0);
-          if (x && !used.has('length')) axis(measure(dims,'Panel length',L),[0,y],[L,y],false,0);
-          axis(measure(first('height',dims),'Body height',H),[span,0],[span,H],true,32);
-          axis(measure(first('width',dims),'Side width',W),[L,sideY],[L+W,sideY],false,0);
-        }
-      }
-      if (mode==='lock') {
-        const slit=geo.cuts.find(f=>f.label===lockName);
-        if (slit) {
-          const [,x,y,,el,,,tip,tipY]=slit.d.split(/\s+/).map(Number);
-          const wall=x+(x<el?-T:T);
-          axis(measure(locks,'Lock length',c.lockLength),[Math.min(wall,el),y],[Math.max(wall,el),y],false,-26);
-          const key=c.lockAuto?'thickness':'lockDepth';
-          axis(measure(first(key,locks),c.lockAuto?'Hook depth (twice the editable board thickness)':'Hook depth',Math.abs(tipY-y),c.lockAuto?'2t = ':''),[tip,Math.min(y,tipY)],[tip,Math.max(y,tipY)],true,26);
-          if (c.bendCount>1 && c.bendScope!=='body') {
-            const direction=x<el?1:-1;
-            const inner=tip+direction*Math.min(45/s,(L/2-c.lockLength-geo.details.hookDepth)*.6);
-            const firstY=tipY-(c.bendCount%2===0 ? .5 : 0)*c.bendSpacing;
-            axis(measure(bend,'Score spacing',c.bendSpacing),[inner,firstY],[inner,firstY+c.bendSpacing],true,direction*30);
-          }
-          if (T>0 && !c.lockAuto) axis(measure(first('thickness',locks),'Material clearance',T),[Math.min(wall,x),y],[Math.max(wall,x),y],false,28);
-        }
-      }
-      if (c.tearMode!=='none' && (main||mode==='tear')) {
-        const mid=H*c.tearPosition/100, t=mid-c.tearWidth/2, b=mid+c.tearWidth/2;
-        const {gap,topRadius,bottomRadius}=BoxGeo.tabShape(c);
-        const reverse=c.tearDirection==='reverse', sign=reverse?-1:1;
-        const seam=reverse?span:0, nose=seam+sign*gap, arms=nose+sign*c.tearStarter;
-        const detail=mode==='tear';
-        const x=detail?arms:L+W+L*.65;
-        // Witnesses span the actual strip edge and nose even without a seam cut.
-        axis(measure(first('tearGap',tears),'Seam to pull tab',gap),
-          [Math.min(seam,nose),mid],[Math.max(seam,nose),mid],false,0,-sign);
-        axis(measure(first('tearStarter',tears),'Pull-tab length',c.tearStarter,'Tab '),
-          [Math.min(nose,arms),t],[Math.max(nose,arms),t],false,detail?-32:-38,sign);
-        // Linked corners share a dimension key. If the top leader doesn't fit,
-        // the bottom corner can still display that same editable measurement.
-        for (const [key,title,r,y,side] of [
-          ['tearRadiusTop',c.tearLink?'Linked pull-tab radius':'Top pull-tab radius',topRadius,t,-1],
-          [c.tearLink?'tearRadiusTop':'tearRadiusBottom',c.tearLink?'Linked pull-tab radius':'Bottom pull-tab radius',bottomRadius,b,1]
-        ]) {
-          // Aim at the 45° point of the arc, or the vertex if the corner is square.
-          const d=r*(1-Math.SQRT1_2);
-          const outward=add([-sign*X[0],-sign*X[1]],Y,side);
-          leader(measure(first(key,tears),title,r,'R'),P(nose+sign*d,y-side*d),outward);
-        }
-        axis(measure(tears,'Tear strip width',c.tearWidth),[x,t],[x,b],true,sign*23);
-        if (mode==='tear' && c.tearMode==='zipper') {
-          const a=geo.tearCuts.find(f=>f.kind==='zipper');
-          if (a) {
-            const [_,x1,y1]=a.d.split(/\s+/).map(Number);
-            leader(measure(first('tearPitch',tears),'Nominal repeat pitch',c.tearPitch),P(x1,y1));
-          }
-        }
-      }
-      if (main && G>0) {
-        const y=Math.max(geo.details.glueInset,H*.18);
-        axis(measure(['glue','angle','height'],'Glue flap width',G),[-G,y],[0,y],false,-Math.min(y*s+28,110),-1);
-      }
-      if (main && c.bendCount>1) {
-        const half=(c.bendCount-1)*c.bendSpacing/2;
-        if (c.bendScope!=='ends') {
-          const x=L+W-half,y=.8*H;
-          axis(measure(bend,'Score spacing',c.bendSpacing),[x,y],[x+c.bendSpacing,y],false,0);
-        } else {
-          const fold=(geo.nominalFolds||geo.folds).find(f=>f.kind==='lid'||f.kind==='cover');
-          if (fold) {
-            const [,x,y]=fold.d.split(/\s+/).map(Number), at=x+L*.45;
-            axis(measure(bend,'Score spacing',c.bendSpacing),[at,y-half],[at,y-half+c.bendSpacing],true,0);
-          }
-        }
-      }
-      for (const bottom of [false,true]) if (main) {
-        const sign=bottom?-1:1, rim=bottom?H:0, x0=bottom?L+W:0, cx=(bottom?0:L+W)+L/2;
-        if (c.closure==='glue-both'||c.closure===(bottom?'glue-bottom':'glue-top')) continue;
-        if (notch.depth>0 && (c.closure!=='tuck-both'||['both',bottom?'bottom':'top'].includes(c.thumbEnd))) {
-          if (c.thumbShape==='angled') {
-            axis(measure(first('thumbFlat',thumb),'Base before rounding',notch.flat),[cx-notch.flat/2,rim+sign*notch.depth],[cx+notch.flat/2,rim+sign*notch.depth],false,sign*25);
-            axis(measure(first('thumbDepth',thumb),'Opening depth',notch.depth),[cx,Math.min(rim,rim+sign*notch.depth)],[cx,Math.max(rim,rim+sign*notch.depth)],true,notch.width*s/2+18);
-            const a=notch.angle*Math.PI/360;
-            if (notch.radius) leader(measure(first('thumbRadius',thumb),'Base corner radius',notch.radius,'R'),P(cx-notch.straight/2-notch.radius*Math.sin(a),rim+sign*(notch.depth-notch.radius*(1-Math.cos(a)))),[-1,1]);
-            if (notch.rimRadius) leader(measure(first('thumbRimRadius',thumb),'Rim corner radius',notch.rimRadius,'R'),P(cx+notch.width/2-notch.rimRadius*Math.sin(a),rim+sign*notch.rimRadius*(1-Math.cos(a))));
-          } else {
-            axis(measure(first('thumb',thumb),'Thumb diameter',c.thumb,'Ø'),[cx-c.thumb/2,rim],[cx+c.thumb/2,rim],false,-sign*23);
-          }
-        }
-        if (c.tuck>0) {
-          const locked=geo.cuts.some(f=>f.end===(bottom?'bottom':'top'));
-          const shoulder=locked?W+(bottom?T:0):geo.details.lidDepth;
-          const reach=c.tuck-(locked?T:0), r=Math.min(c.radius,reach,(L-2*T)/2);
-          const y=rim-sign*shoulder, end=y-sign*reach;
-          const title=locked?'Tuck depth including board allowance':'Tuck depth';
-          const base=y+sign*(locked?T:0);
-          axis(measure(tuck,title,c.tuck),[x0+T,Math.min(base,end)],[x0+T,Math.max(base,end)],true,-22);
-          if (r) leader(measure(first('radius',tuck),'Actual tuck radius (requested '+format.format(c.radius)+' mm)',r,'R'),P(x0+L-T-r+r/Math.SQRT2,end+sign*r*(1-1/Math.SQRT2)));
-        }
-      }
-    }
-    layer.append(fragment);
-    if (focused) layer.querySelector('[data-dimension="'+focused+'"]')?.focus({preventScroll:true});
-  }
-  return {draw};
-})();
-
-// Frozen compact layout from Boxform 2026.12.08.6. Both layouts share preview styling and the editor.
-const LegacyDimensions = (() => {
   const ns='http://www.w3.org/2000/svg';
   const format = new Intl.NumberFormat('en',{maximumFractionDigits:4,useGrouping:false});
   const add=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k];
@@ -3266,8 +2895,7 @@ const BoxView = (() => {
             const b=el.getBoundingClientRect();
             return {x:b.left-origin.left,y:b.top-origin.top,r:b.right-origin.left,b:b.bottom-origin.top};
           });
-        const renderer=visible.dimensionLayout==="legacy" ? LegacyDimensions : BoxDimensions;
-        renderer.draw(dimensions,net,drawing.geo,drawing.config,last,{s,tx,ty},camera.mode,
+        BoxDimensions.draw(dimensions,net,drawing.geo,drawing.config,last,{s,tx,ty},camera.mode,
           lockChoice.value,{x:4,y:4,r:w-4,b:h-4},blocked,(keys,x,y)=>edit?.(keys,x,y,true));
       }
     }
@@ -3524,8 +3152,7 @@ const BoxView = (() => {
     if (observer) observer.observe(stage);
     else window.addEventListener("resize",schedule);
     fit("sheet");
-    return {update, setDimensions(enabled,layout) {
-      visible.dimensionLayout=layout;
+    return {update, setDimensions(enabled) {
       visible.dimensions=Boolean(enabled);
       if (!visible.dimensions) dimensions.textContent="";
       schedule();
@@ -3551,7 +3178,7 @@ const BoxView = (() => {
     radius:15, thumbEnd:'top', pageSize:'a4-landscape', pageWidth:297, pageHeight:210,
     fitHoldWidth:0, fitHoldHeight:0, margin:25, resolution:72, arrangement:'vertical', copyGap:2, rotateCopies:true,
     packed:false, unit:'mm', closure:'tuck-both', locks:'both', lockLength:5,
-    lockDepth:0.6, lockAuto:true, dimensions:false, dimensionLayout:'spaced',
+    lockDepth:0.6, lockAuto:true, dimensions:false,
     bendCount:1, bendSpacing:0.6, bendScope:'all',
     tearGap:-1, tearLink:false, tearRadiusTop:-1, tearRadiusBottom:-1,
     tearMode:'none', tearPosition:50, tearWidth:6, tearStarter:6, tearDirection:'forward',
@@ -3586,7 +3213,6 @@ const BoxView = (() => {
         else if (BoxGeo.build(model).ok) legacyLocks = 'enabled';
         else { model.locks = 'none'; legacyLocks = 'plain'; }
       } else if (['enabled','plain'].includes(saved.legacyLocks)) legacyLocks = saved.legacyLocks;
-      if (!['spaced','legacy'].includes(model.dimensionLayout)) model.dimensionLayout = initial.dimensionLayout;
       if (!Object.prototype.hasOwnProperty.call(units,model.unit)) model.unit = initial.unit;
       if (!BoxPage.presets.some(p => p.id === model.pageSize)) model.pageSize = initial.pageSize;
       if (!['cross','crop'].includes(model.lastMarkStyle)) model.lastMarkStyle = initial.lastMarkStyle;
@@ -3636,7 +3262,6 @@ const BoxView = (() => {
       $(key).value = lengthFields.includes(key) ? shown(actualValue(key)) : model[key] ?? '';
     }
     $('dimensions').checked = model.dimensions;
-    $('dimensionLayout').value = model.dimensionLayout;
     $('bendScope').value = model.bendScope;
     $('pageSize').value = model.pageSize;
     $('thumbEnd').value = model.thumbEnd;
@@ -3789,7 +3414,7 @@ const BoxView = (() => {
     layout = BoxPage.layout(geo,model);
     cachedSvg = null;
     view.update(geo,model,layout);
-    view.setDimensions(model.dimensions,model.dimensionLayout);
+    view.setDimensions(model.dimensions);
     syncClosure();
     syncSheet();
     syncTearStrip();
@@ -4017,7 +3642,7 @@ const BoxView = (() => {
         const enabled = event.target.value !== 'none';
         model.locks = enabled ? (keepOther ? 'both' : open) : (keepOther ? other : 'none');
       } else model.locks = event.target.value;
-    } else if (['dimensionLayout','bendScope','thumbEnd','closure','markStyle','markAnchor','tearMode','tearDirection'].includes(id)) model[id] = event.target.value;
+    } else if (['bendScope','thumbEnd','closure','markStyle','markAnchor','tearMode','tearDirection'].includes(id)) model[id] = event.target.value;
     else if (id === 'lockAuto' || id === 'rotateCopies' || ['tearLink','tearRelease','tearLeading','tearCross','tearStagger'].includes(id)) {
       model[id] = event.target.checked;
       if (id === 'lockAuto' && !model.lockAuto) $('lockDepth').value = shown(model.lockDepth);
