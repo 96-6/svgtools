@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <title>Boxform</title>
-  <meta name="version" content="2026.12.08.6">
+  <meta name="version" content="2026.12.09.1">
   <style>:root {
   --ink: #20352b;
   --muted: #617069;
@@ -2335,7 +2335,6 @@ const BoxDimensions = (() => {
   const line=(a,b)=>'M '+point(a)+' L '+point(b)+' ';
   const rect=(x,y,w,h)=>({x,y,r:x+w,b:y+h});
   const overlaps=(a,b,g=0)=>a.x<b.r+g && a.r>b.x-g && a.y<b.b+g && a.b>b.y-g;
-  const segmentBox=(a,b)=>rect(Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]));
   const arrow=(tip,u,size=6)=>{
     const end=add(tip,u,size), n=[-u[1],u[0]];
     return 'M '+point(tip)+' L '+point(add(end,n,2.2))+' L '+point(add(end,n,-2.2))+' Z ';
@@ -2358,14 +2357,49 @@ const BoxDimensions = (() => {
       const text=prefix+format.format(value)+' mm';
       return {keys,title,text,w:Math.ceil(text.length*6.9)+12};
     }
+    const labels=[], features=[];
+    // Test the full diagonal, including its endpoints, against a padded label.
+    function hits([a,b],r,pad) {
+      let lo=0,hi=1;
+      for (let i=0;i<2;i++) {
+        const min=(i?r.y:r.x)-pad, max=(i?r.b:r.r)+pad, d=b[i]-a[i];
+        if (!d) { if (a[i]<min || a[i]>max) return false; continue; }
+        const t=(min-a[i])/d, v=(max-a[i])/d;
+        lo=Math.max(lo,Math.min(t,v)); hi=Math.min(hi,Math.max(t,v));
+        if (lo>hi) return false;
+      }
+      return true;
+    }
+    // Two nearly coincident dimension lines can look like a single
+    // measurement, particularly when the arrowheads meet at a fold.
+    function parallelNear([a,b],[c,d]) {
+      const dx=b[0]-a[0],dy=b[1]-a[1],ex=d[0]-c[0],ey=d[1]-c[1];
+      if ((!dx && !dy) || (!ex && !ey) || Math.abs(dx*ey-dy*ex)>.001) return false;
+      return hits([a,b],rect(Math.min(c[0],d[0]),Math.min(c[1],d[1]),Math.abs(ex),Math.abs(ey)),compact?7:13);
+    }
+    // Prefer a clear perimeter around each value. On a phone allow tighter
+    // spacing before dropping a measurement. Never cover another label.
+    function penalty(box,segments) {
+      let cost=0;
+      const spacing=compact?22:44;
+      for (const b of labels) {
+        const distance=Math.hypot(Math.max(0,b.x-box.r,box.x-b.r),Math.max(0,b.y-box.b,box.y-b.b));
+        cost+=Math.max(0,spacing-distance)*3;
+      }
+      if (strokes.some(seg=>hits(seg,box,5))) cost+=450;
+      if (segments.some(seg=>blocked.some(b=>hits(seg,b,4)))) cost+=450;
+      if (strokes.some(seg=>parallelNear(segments[0],seg))) cost+=100;
+      if (features.some(seg=>hits(seg,box,4))) cost+=75;
+      return cost;
+    }
     function room(center,m) {
       const r=rect(center[0]-m.w/2,center[1]-textHeight/2,m.w,textHeight);
-      if (r.x<safe.x || r.r>safe.r || r.y<safe.y || r.b>safe.b || blocked.some(b=>overlaps(b,r,4))) return null;
+      if (r.x<safe.x || r.r>safe.r || r.y<safe.y || r.b>safe.b || blocked.some(b=>overlaps(b,r,compact?6:12))) return null;
       return r;
     }
     function place(m,b,ext,lines,heads,segments) {
       if (used.has(m.keys[0])) return;
-      used.add(m.keys[0]); blocked.push(b); strokes.push(...segments);
+      used.add(m.keys[0]); blocked.push(b); labels.push(b); strokes.push(...segments);
       const title=m.title+' · '+m.text;
       const group=element('g',{'data-dimension':m.keys[0],tabindex:0,role:'button','aria-label':'Edit '+title});
       const hint=element('title',{});
@@ -2399,7 +2433,8 @@ const BoxDimensions = (() => {
       const outside=length<along+22;
       const headsOut=length<21;
       let best=null;
-      for (const delta of [0,18,-18,37,-37,-2*offset,-2*offset-22]) {
+      const step=compact?29:42;
+      for (const delta of new Set([0,step,-step,2*step,-2*step,-2*offset,-2*offset-step,18,-18])) {
         const start=add(a,n,offset+delta), end=add(start,u,length);
         if (!onScreen(start)||!onScreen(end)) continue;
         const mid=add(start,u,length/2);
@@ -2410,33 +2445,57 @@ const BoxDimensions = (() => {
           return Math.abs(d)<5?'':line(add(p,n,Math.sign(d)*3),add(q,n,Math.sign(d)*4));
         };
         const ext=extension(a,start)+extension(b,end);
-        const options=outside?[preferredSide,-preferredSide]:[0,preferredSide,-preferredSide];
-        for (const side of options) {
-          const center=side?add(side>0?end:start,u,side*(along/2+12)):mid;
+        const witnesses=[[a,start],[b,end]];
+        const left=add(start,u,headsOut?-11:0),right=add(end,u,headsOut?11:0);
+        function tryLabel(center,segments,extra) {
           const box=room(center,m);
-          if (!box) continue;
-          const from=side<0?center:add(start,u,headsOut?-10:0);
-          const to=side>0?center:add(end,u,headsOut?10:0);
-          const segments=[segmentBox(from,to),segmentBox(a,start),segmentBox(b,end)];
-          const cost=Math.abs(delta)+(side?10:0)+
-            180*segments.filter(r=>blocked.some(o=>overlaps(o,r,1))).length+
-            90*strokes.filter(r=>overlaps(box,r,2)).length;
-          if (!best || cost<best.cost) best={cost,args:[m,box,ext,line(from,to),heads,segments]};
+          if (!box) return;
+          const paths=[...segments,...witnesses];
+          const cost=Math.abs(delta)+extra+penalty(box,paths);
+          if (!best || cost<best.cost)
+            best={cost,args:[m,box,ext,segments.map(([p,q])=>line(p,q)).join(''),heads,paths]};
+        }
+        if (!outside) tryLabel(mid,[[left,right]],0);
+        for (const side of [preferredSide,-preferredSide]) {
+          const tip=side>0?right:left, bias=side===preferredSide?0:6;
+          for (const gap of [18,44,76]) {
+            const center=add(tip,u,side*(along/2+gap));
+            tryLabel(center,[[side<0?center:left,side>0?center:right]],bias+gap*.65);
+          }
+          // Keep both arrowheads on the measured span. Route the value
+          // away from the busy area with a diagonal and a horizontal shelf.
+          if (!outside || (best && best.cost<27)) continue;
+          for (const rise of [step,step*1.7]) for (const dy of [-1,1]) {
+            if (u[1] && dy!==side*u[1]) continue;
+            for (const dx of u[0]?[side*u[0]]:[-1,1]) {
+              const knee=add(tip,[dx,dy],rise);
+              const center=add(knee,[dx,0],m.w/2+18);
+              tryLabel(center,[[left,right],[tip,knee],[knee,center]],bias+rise*.45+12);
+            }
+          }
         }
       }
       if (best) place(...best.args);
     }
     function leader(m,p,preferred=[1,-1]) {
       if (!onScreen(p)||used.has(m.keys[0])) return;
-      for (const run of [24,42,64]) for (const [dx,dy] of [[1,1],[-1,1],[1,-1],[-1,-1]]) {
-        const v=[dx*preferred[0],dy*preferred[1]];
-        const knee=add(p,v,run), center=add(knee,[v[0],0],m.w/2+6);
-        const box=room(center,m);
-        if (!box || strokes.some(r=>overlaps(r,box,1))) continue;
-        const u=v.map(t=>t/Math.SQRT2);
-        place(m,box,'',line(p,knee)+line(knee,center),arrow(p,u),[segmentBox(knee,center)]);
-        return;
+      let best=null;
+      const reach=compact?32:52;
+      for (const run of [reach,reach+24,reach+54,24]) {
+        for (const [dx,dy] of [[1,1],[-1,1],[1,-1],[-1,-1]]) {
+          const v=[dx*preferred[0],dy*preferred[1]], knee=add(p,v,run);
+          for (const shelf of [20,46]) {
+            const center=add(knee,[v[0],0],m.w/2+shelf);
+            const box=room(center,m);
+            if (!box) continue;
+            const segments=[[p,knee],[knee,center]];
+            const cost=1.6*Math.abs(run-reach)+.45*shelf+(dx<0?14:0)+(dy<0?18:0)+penalty(box,segments);
+            if (!best || cost<best.cost)
+              best={cost,args:[m,box,'',line(p,knee)+line(knee,center),arrow(p,v.map(t=>t/Math.SQRT2)),segments]};
+          }
+        }
       }
+      if (best) place(...best.args);
     }
     // Annotate a representative visible copy. Repeated nets share dimensions.
     let best=-1,index=-1;
@@ -2471,15 +2530,29 @@ const BoxDimensions = (() => {
       // As the user zooms, the additional feature measurements become legible.
       const small=(span+G)*s<195 && geo.bounds.height*s<235;
       const main=overview&&!small;
+      // Keep text off the body creases and the two rows of small tear cuts.
+      // Two segments cover even a strip with thousands of individual slits.
+      for (const x of [0,L,L+W,2*L+W,span]) features.push([P(x,0),P(x,H)]);
+      if (G>0) features.push([P(-G,geo.details.glueInset),P(-G,H-geo.details.glueInset)]);
+      for (const y of [0,H]) features.push([P(0,y),P(span,y)]);
+      const strip=c.tearMode!=='none', center=H*c.tearPosition/100;
+      const upper=center-c.tearWidth/2, lower=center+c.tearWidth/2;
+      if (strip) for (const y of [upper,lower]) features.push([P(0,y),P(span,y)]);
       if (overview) {
         if (small) {
           axis(measure(dims,'Panel length',L),[0,H],[L,H],false,18);
           axis(measure(first('height',dims),'Body height',H),[span,0],[span,H],true,32);
           axis(measure(first('width',dims),'Side width',W),[L,0],[L+W,0],false,-20);
         } else {
-          axis(measure(dims,'Panel length',L),[0,H*.32],[L,H*.32],false,0);
+          // Dimension the matching panel away from the pull tab. Leave
+          // the strip itself free for local measurements and their leaders.
+          const x=strip && c.tearDirection!=='reverse'?L+W:0;
+          const y=strip && upper*s>46?upper/2:H*.26;
+          const sideY=strip && (H-lower)*s>46?(lower+H)/2:H*.75;
+          axis(measure(dims,'Panel length',L),[x,y],[x+L,y],false,0);
+          if (x && !used.has('length')) axis(measure(dims,'Panel length',L),[0,y],[L,y],false,0);
           axis(measure(first('height',dims),'Body height',H),[span,0],[span,H],true,32);
-          axis(measure(first('width',dims),'Side width',W),[L,H*.65],[L+W,H*.65],false,0);
+          axis(measure(first('width',dims),'Side width',W),[L,sideY],[L+W,sideY],false,0);
         }
       }
       if (mode==='lock') {
@@ -2510,7 +2583,7 @@ const BoxDimensions = (() => {
         axis(measure(first('tearGap',tears),'Seam to pull tab',gap),
           [Math.min(seam,nose),mid],[Math.max(seam,nose),mid],false,0,-sign);
         axis(measure(first('tearStarter',tears),'Pull-tab length',c.tearStarter,'Tab '),
-          [Math.min(nose,arms),t],[Math.max(nose,arms),t],false,-25,sign);
+          [Math.min(nose,arms),t],[Math.max(nose,arms),t],false,detail?-32:-38,sign);
         // Linked corners share a dimension key. If the top leader doesn't fit,
         // the bottom corner can still display that same editable measurement.
         for (const [key,title,r,y,side] of [
@@ -2533,7 +2606,7 @@ const BoxDimensions = (() => {
       }
       if (main && G>0) {
         const y=Math.max(geo.details.glueInset,H*.18);
-        axis(measure(['glue','angle','height'],'Glue flap width',G),[-G,y],[0,y],false,0);
+        axis(measure(['glue','angle','height'],'Glue flap width',G),[-G,y],[0,y],false,-Math.min(y*s+28,110),-1);
       }
       if (main && c.bendCount>1) {
         const half=(c.bendCount-1)*c.bendSpacing/2;
