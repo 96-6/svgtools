@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <title>Boxform</title>
-  <meta name="version" content="2026.12.08.5">
+  <meta name="version" content="2026.12.08.6">
   <style>:root {
   --ink: #20352b;
   --muted: #617069;
@@ -356,16 +356,16 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .bv-stage.bv-editable:not(.bv-drag) :is(.bv-copy,.bv-registration path) { cursor:pointer; }
 
 /* The dimension overlay lives in viewport coordinates and never enters the die. */
-.bv-dimensions { pointer-events:none; color:#25499a; }
+.bv-dimensions { pointer-events:none; color:#a3420b; }
 .bv-dimensions path { fill:none; stroke:currentColor; stroke-width:1; }
 .bv-dimensions .bd-head { fill:currentColor; stroke:none; }
 .bv-dimensions .bd-extension { opacity:.68; stroke-width:.85; }
-.bv-dimensions rect { fill:#fff; fill-opacity:.96; stroke:#b7c9e5; stroke-width:.75; }
+.bv-dimensions rect { fill:#fff; fill-opacity:.96; stroke:#d9ae90; stroke-width:.75; }
 .bv-dimensions text { fill:currentColor; text-anchor:middle; font:600 12px Arial,sans-serif; }
 .bv-dimensions [data-dimension] { outline:none; }
 .bv-dimensions rect,.bv-dimensions text { pointer-events:all; cursor:pointer; }
-.bv-dimensions [data-dimension]:hover,.bv-dimensions [data-dimension]:focus { color:#1037a5; }
-.bv-dimensions [data-dimension]:hover rect,.bv-dimensions [data-dimension]:focus rect { fill:#193e94; stroke:#fff; }
+.bv-dimensions [data-dimension]:hover,.bv-dimensions [data-dimension]:focus { color:#802c05; }
+.bv-dimensions [data-dimension]:hover rect,.bv-dimensions [data-dimension]:focus rect { fill:#913509; stroke:#fff; }
 .bv-dimensions [data-dimension]:hover text,.bv-dimensions [data-dimension]:focus text { fill:white; }
 @media print { .bv-dimensions { display:none !important; } }
 </style>
@@ -504,6 +504,12 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
                 </label>
               </div>
               <div class="bf-pair">
+                <label class="bf-field" for="tearStarter">Pull-tab length<span class="bf-entry"><input id="tearStarter" type="number" value="6" step="any" inputmode="decimal" title="Length of the initial pull tab, from its nose to the end of its continuous cut. Excludes the bridge." required><span data-length-unit>mm</span></span></label>
+                <div class="bf-field tab-size">
+                  <label for="tearGap">Bridge length</label>
+                  <span class="bf-entry"><input id="tearGap" type="number" min="0" step="any" inputmode="decimal" title="Distance from the side seam to the pull tab, whether the bridge is cut or left intact." required><span data-length-unit>mm</span></span>
+                  <button type="button" class="tab-auto" data-auto-tab="tearGap" aria-label="Automatic bridge length" aria-pressed="true" title="Use automatic sizing. Type a value to set this dimension manually.">Auto</button>
+                </div>
                 <div class="bf-field tab-size">
                   <label for="tearRadiusTop">Top radius</label>
                   <span class="bf-entry"><input id="tearRadiusTop" type="number" min="0" step="any" inputmode="decimal" title="Upper corner radius. Enter zero for a square corner." required><span data-length-unit>mm</span></span>
@@ -513,12 +519,6 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
                   <label for="tearRadiusBottom">Bottom radius</label>
                   <span class="bf-entry"><input id="tearRadiusBottom" type="number" min="0" step="any" inputmode="decimal" title="Lower corner radius. Enter zero for a square corner." required><span data-length-unit>mm</span></span>
                   <button type="button" class="tab-auto" data-auto-tab="tearRadiusBottom" aria-label="Automatic bottom radius" aria-pressed="true" title="Use automatic sizing. Type a value to set this dimension manually.">Auto</button>
-                </div>
-                <label class="bf-field" for="tearStarter">Starter length<span class="bf-entry"><input id="tearStarter" type="number" value="6" step="any" inputmode="decimal" title="Distance from the rounded nose to the ends of the two starter arms" required><span data-length-unit>mm</span></span></label>
-                <div class="bf-field tab-size">
-                  <label for="tearGap">Bridge length</label>
-                  <span class="bf-entry"><input id="tearGap" type="number" min="0" step="any" inputmode="decimal" title="Distance from the side seam to the pull tab, whether the bridge is cut or left intact." required><span data-length-unit>mm</span></span>
-                  <button type="button" class="tab-auto" data-auto-tab="tearGap" aria-label="Automatic bridge length" aria-pressed="true" title="Use automatic sizing. Type a value to set this dimension manually.">Auto</button>
                 </div>
               </div>
               <label class="bf-toggle bf-space" for="tearRelease" title="Cut the bridge between the side seam and the rounded pull tab."><span>Cut pull-tab bridge</span><input id="tearRelease" type="checkbox" role="switch"><span class="bf-track" aria-hidden="true"></span></label>
@@ -710,7 +710,7 @@ const BoxGeo = (() => {
     const half=bendScope==="ends" || bendCount<=1 ? 0 : (bendCount-1)*bendSpacing/2;
     const last=span-faces[3], minCut=run+minFeature, minPitch=minCut+gap;
     if (first>=faces[0]-half-minFeature || span<=last+half+minFeature || span-first<minCut) {
-      errors.push("Leave room for a slit across each fold. Shorten the starter, reduce the bridge or bend line spread, or switch off crossing.");
+      errors.push("Leave room for a slit across each fold. Shorten the pull tab, reduce the bridge or bend line spread, or switch off crossing.");
       return null;
     }
     // Bridge starts may be anywhere in these windows. Where a short panel
@@ -727,7 +727,7 @@ const BoxGeo = (() => {
     if (left<=right) windows.push([left,right]);
 
     if (!windows.length) {
-      errors.push("No room for a bridge between crossing slits. Reduce the bridge, bend depth or score spread, shorten the starter, or switch off crossing.");
+      errors.push("No room for a bridge between crossing slits. Reduce the bridge, bend depth or score spread, shorten the pull tab, or switch off crossing.");
       return null;
     }
     // Keep at least one interior bridge on each row, even for a requested
@@ -791,7 +791,7 @@ const BoxGeo = (() => {
     if (!Number.isFinite(tearPosition) || tearPosition <= 0 || tearPosition >= 100)
       errors.push("Set the strip center between 0% and 100% of the body height.");
     if (!validLength(tearWidth) || !validLength(tearStarter))
-      errors.push("Enter positive dimensions for the strip width and starter length.");
+      errors.push("Enter positive dimensions for the strip width and pull-tab length.");
     if (zipper && ![tearPitch,tearBridge,tearBend].every(validLength))
       errors.push("Enter positive dimensions for the slit pitch, bridge and bend depth.");
     if (zipper && (!Number.isFinite(tearAngle) || tearAngle < 5 || tearAngle > 85))
@@ -820,7 +820,7 @@ const BoxGeo = (() => {
         errors.push((config.tearLink ? "The" : side)+" pull-tab radius must be zero or between 0.001 and "+fmt(maxRadius)+" mm.");
     }
     if (arms > faces[0] - minFeature)
-      errors.push("Reduce the seam-to-tab distance, shorten the starter or change pull direction so the starter fits on its first panel.");
+      errors.push("Reduce the seam-to-tab distance, shorten the pull tab or change pull direction so the pull tab fits on its first panel.");
     const run = zipper ? tearBend / Math.tan(tearAngle * Math.PI / 180) : 0;
     if (zipper && tearWidth - 2*tearBend < minFeature)
       errors.push("Reduce bend depth below half the strip width to keep material between the tips.");
@@ -862,7 +862,7 @@ const BoxGeo = (() => {
       const budget = end-start+tearBridge;
       const minimumCut = run + minFeature;
       if (end-start < minimumCut) {
-        errors.push("A panel has too little room for a bent slit. Shorten the starter or reduce bridge and bend dimensions.");
+        errors.push("A panel has too little room for a bent slit. Shorten the pull tab or reduce bridge and bend dimensions.");
         return null;
       }
       const maxCount = Math.floor(budget/(minimumCut+tearBridge));
@@ -2509,6 +2509,8 @@ const BoxDimensions = (() => {
         // Witnesses span the actual strip edge and nose even without a seam cut.
         axis(measure(first('tearGap',tears),'Seam to pull tab',gap),
           [Math.min(seam,nose),mid],[Math.max(seam,nose),mid],false,0,-sign);
+        axis(measure(first('tearStarter',tears),'Pull-tab length',c.tearStarter,'Tab '),
+          [Math.min(nose,arms),t],[Math.max(nose,arms),t],false,-25,sign);
         // Linked corners share a dimension key. If the top leader doesn't fit,
         // the bottom corner can still display that same editable measurement.
         for (const [key,title,r,y,side] of [
@@ -2521,10 +2523,6 @@ const BoxDimensions = (() => {
           leader(measure(first(key,tears),title,r,'R'),P(nose+sign*d,y-side*d),outward);
         }
         axis(measure(tears,'Tear strip width',c.tearWidth),[x,t],[x,b],true,sign*23);
-        if (detail) {
-          axis(measure(first('tearStarter',tears),'Pull tab length',c.tearStarter),
-            [Math.min(nose,arms),t],[Math.max(nose,arms),t],false,-25,sign);
-        }
         if (mode==='tear' && c.tearMode==='zipper') {
           const a=geo.tearCuts.find(f=>f.kind==='zipper');
           if (a) {
