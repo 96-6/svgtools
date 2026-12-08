@@ -231,6 +231,20 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .quick-active { outline:2px solid #36865b; outline-offset:3px; border-radius:4px; background:#edf7ed; }
 @media print { #quick-edit,.edit-hint { display:none !important; } }
 
+.dimension-toggle { display:inline-flex; align-items:center; min-height:32px; margin-right:15px; color:#345540; font-size:12px; font-weight:600; cursor:pointer; }
+.dimension-toggle input { width:15px; height:15px; margin:0 6px 0 0; accent-color:var(--green); cursor:pointer; }
+.bend-title,.bend-sample { display:flex; align-items:center; }
+.bend-title { justify-content:space-between; margin-bottom:10px; }
+.bf-section .bend-title h3 { margin:0; }
+.bend-sample { margin-top:10px; padding:5px 8px; background:#f3f6f2; border-radius:5px; color:#345540; font-size:12px; }
+.bend-sample svg { flex:none; width:82px; margin-right:9px; }
+#bendCount { appearance:auto; }
+#bendCount::-webkit-inner-spin-button { appearance:auto; opacity:1; }
+@media(max-width:700px) {
+  .dimension-toggle { margin-right:4px; font-size:11px; }
+  .bf-preview-head .capacity-tools { flex:1 0 auto; }
+}
+
 #viewport { min-width:0; }
 .bv-view {
   --bv-edge:#bac9bf; --bv-surface:#f8faf7; --bv-active:#e4eee5;
@@ -250,7 +264,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .bv-margin { stroke:#a3b4a6; stroke-width:1px; stroke-dasharray:4 4; fill:none; }
 .bv-tight .bv-margin { stroke:#a68c53; }
 .bv-outline { stroke:#24342a; stroke-width:1.65px; stroke-linecap:round; stroke-linejoin:round; fill:#f5f8f3; }
-.bv-folds path { stroke:#3b68b4; stroke-width:1.3px; stroke-linecap:butt; fill:none; }
+.bv-folds path { stroke:#3b68b4; stroke-width:var(--score-width,1.3px); stroke-linecap:butt; fill:none; }
 .bv-cuts path, .bv-tear-cuts path { stroke:#24342a; stroke-width:1.65px; stroke-linejoin:round; stroke-linecap:butt; fill:none; }
 .bv-tear-guides path { stroke:#ff0000; stroke-width:1.4px; stroke-linecap:butt; fill:none; }
 .bv-registration { stroke:#000000; stroke-linecap:butt; stroke-linejoin:round; }
@@ -342,6 +356,20 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 }
 @media print { .bv-view { display:none !important; } }
 .bv-stage.bv-editable:not(.bv-drag) :is(.bv-copy,.bv-registration path) { cursor:pointer; }
+
+/* The dimension overlay lives in viewport coordinates and never enters the die. */
+.bv-dimensions { pointer-events:none; color:#25499a; }
+.bv-dimensions path { fill:none; stroke:currentColor; stroke-width:1; }
+.bv-dimensions .bd-head { fill:currentColor; stroke:none; }
+.bv-dimensions .bd-extension { opacity:.68; stroke-width:.85; }
+.bv-dimensions rect { fill:#fff; fill-opacity:.96; stroke:#b7c9e5; stroke-width:.75; }
+.bv-dimensions text { fill:currentColor; text-anchor:middle; font:600 12px Arial,sans-serif; }
+.bv-dimensions [data-dimension] { outline:none; }
+.bv-dimensions rect,.bv-dimensions text { pointer-events:all; cursor:pointer; }
+.bv-dimensions [data-dimension]:hover,.bv-dimensions [data-dimension]:focus { color:#1037a5; }
+.bv-dimensions [data-dimension]:hover rect,.bv-dimensions [data-dimension]:focus rect { fill:#193e94; stroke:#fff; }
+.bv-dimensions [data-dimension]:hover text,.bv-dimensions [data-dimension]:focus text { fill:white; }
+@media print { .bv-dimensions { display:none !important; } }
 </style>
 </head>
 <body>
@@ -443,6 +471,20 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
                 </g>
               </svg>
             </div>
+          </section>
+          <section class="bf-section" aria-labelledby="bend-title">
+            <div class="bend-title"><h3 id="bend-title">Bend lines</h3>
+              <button class="bf-fit-btn" type="button" id="bend-preset">Use 3 lines</button>
+            </div>
+            <div class="bf-pair">
+              <label class="bf-field" for="bendCount">Lines per fold<span class="bf-entry"><input id="bendCount" type="number" min="1" max="9" step="1" value="1" inputmode="numeric" required></span></label>
+              <label class="bf-field" for="bendSpacing">Line spacing<span class="bf-entry"><input id="bendSpacing" type="number" min="0" step="any" value="0.6" inputmode="decimal" required><span data-length-unit>mm</span></span></label>
+            </div>
+            <label class="bf-field bf-space" for="bendScope">Apply parallel lines to<select id="bendScope">
+              <option value="all">All folds</option><option value="body">Body and side seam only</option><option value="ends">End flaps only</option>
+            </select></label>
+            <div class="bend-sample"><svg viewBox="0 0 82 30" aria-hidden="true"><g id="bend-lines" stroke="#355dc2" stroke-width="1.4"></g></svg><output for="bendCount bendSpacing" id="bend-span"></output></div>
+            <p class="bf-note">Spacing is measured centre to centre. Set scoring depth for the blue layer in your laser software.</p>
           </section>
           <section class="bf-section" aria-labelledby="tear-title">
             <div class="bf-tear-row bf-field">
@@ -573,6 +615,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
     <section class="bf-card bf-preview" aria-labelledby="bf-preview-title">
       <header class="bf-panel-head bf-preview-head">
         <div><svg class="bf-icon"><use href="#bf-dieline"/></svg><h2 id="bf-preview-title">Dieline preview</h2></div>
+        <label class="dimension-toggle" title="Show editable measurements in millimetres on the preview"><input type="checkbox" id="dimensions">Dimensions</label>
         <div class="bf-preview-targets">
           <label class="bf-target-switch" for="corner-targets" title="Show or hide the selected corner marks"><span>Corner targets</span><input id="corner-targets" type="checkbox" role="switch"></label>
           <select id="target-mode" aria-label="Corner target mode" title="Choose the marks and where to place them">
@@ -591,6 +634,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
   <section id="quick-edit" role="dialog" aria-label="Edit drawing feature" hidden>
     <label class="bf-field">Edit feature<select id="quick-field"></select></label>
     <div id="quick-control" class="bf-field"></div>
+    <small class="bf-note" id="quick-context" hidden></small>
     <small id="quick-warning" role="status" hidden></small>
     <div class="quick-actions">
       <button type="button" class="bf-text-btn" id="quick-show">Show setting</button>
@@ -602,6 +646,9 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
     <div class="bf-dialog-head"><h2 id="guide-title">Boxform guide</h2><button type="button" id="guide-close" class="bf-icon-btn" aria-label="Close guide"><svg class="bf-icon"><use href="#bf-close"/></svg></button></div>
     <div class="bf-dialog-body">
       <h3>Edit from the drawing</h3><p>Double-click or double-tap a panel, edge, corner, slit, tear strip or target. The matching setting is highlighted. Choose a related measurement in the small editor. Changes appear immediately. Enter keeps them and Escape restores the previous settings. Use Show setting to continue in the menu. Double-click empty space to fit the view.</p>
+      <h3>Dimension arrows</h3><p>Tick Dimensions above the preview. Select a measurement to edit it directly in millimetres, even when the menu uses another unit. Zoom in for small features. On a packed sheet, one representative copy carries the measurements and edits apply to every copy. Arrows appear only in the preview.</p>
+      <h3>Parallel bend lines</h3><p>Under Box, choose 1 to 9 lines per fold. Three lines at 0.6 mm spacing put one on the original crease and one 0.6 mm to either side. Even counts straddle the crease. The first and last lines span the spacing multiplied by one less than the count. Folds outside the selected group retain a single line.</p>
+      <p>All blue lines are separate score paths. The outline and nominal panel sizes stay fixed. Choose the scoring depth in the laser software and test on a scrap of the same stock. The SVG specifies the path geometry only.</p>
       <h3>Measure the carton</h3><p>Length runs across the front panel, width runs front to back, and height runs along the vertical folds. These are distances between fold lines. Material thickness adjusts the clearance for the tuck flaps.</p>
       <h3>Shape the thumb hole</h3><p>Choose a semicircle or an angled opening with a flat base. Depth runs inward from the rim. Both sides use the same angle measured from the rim. At 90° the sides are vertical. The calculated width at the rim shows how much of the panel the opening spans. Base radius smooths the two inside corners. Rim radius rounds the two transitions into the opening. Both use circular arcs tangent to the adjoining edges. The base width is measured before rounding. Set depth or diameter to zero to omit the opening.</p>
       <h3>Choose a sheet</h3><p>Rotate the net under Page, select a stock sheet or enter a custom size. Fit sheet to drawing makes a sheet around one net with the chosen margin. Fit max on page lays out repeated nets using your copy gap and rotation settings. Print at actual size (100%) and turn off browser headers and footers.</p>
@@ -626,7 +673,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
       </figure>
       <h3>Close a glued end</h3><p>Choose Glue for the top, bottom or both ends. Each glued end has two rectangular flaps, one on each broad panel. Each measures the carton length across its crease and the full carton width from crease to tip. Fold in the narrow dust flaps, fold one rectangular flap over the opening, then glue the second flat onto the first. When gluing both ends, load the carton before sealing the second end.</p>
     </div>
-    <div class="bf-dialog-foot"><button type="button" class="bf-btn" id="reset">Use nearest valid values</button><small>Build 2026.12.03.3</small></div>
+    <div class="bf-dialog-foot"><button type="button" class="bf-btn" id="reset">Use nearest valid values</button><small>Build 2026.12.08.1</small></div>
   </dialog>
   <dialog class="bf-dialog" id="profiles-dialog" role="dialog" aria-modal="true" aria-labelledby="profiles-title">
     <div class="bf-dialog-head"><h2 id="profiles-title">Settings profiles</h2><button type="button" id="profile-close" class="bf-icon-btn" aria-label="Close profiles"><svg class="bf-icon"><use href="#bf-close"/></svg></button></div>
@@ -772,6 +819,125 @@ const BoxGeo = (() => {
     return {top,bottom,cuts,guides};
   }
 
+  // Split the semicircular thumb opening at its deepest point. Every other
+  // arc on this net is monotone in both coordinates, so an axis-aligned score
+  // intersects each resulting edge at most once.
+  function scoreEdges(contour) {
+    const edges = [];
+    for (let i=0; i<contour.length; i++) {
+      const a=contour[i], b=contour[(i+1)%contour.length];
+      if (!b.radius) { edges.push({a,b}); continue; }
+      const dx=b.x-a.x, dy=b.y-a.y, chord=Math.hypot(dx,dy);
+      const side=b.sweep ? 1 : -1, r=b.radius;
+      const midX=(a.x+b.x)/2, midY=(a.y+b.y)/2;
+      if (dy===0 && !b.sweep && Math.abs(chord-2*r)<1e-8) {
+        const middle={x:midX,y:midY+Math.sign(dx)*r};
+        const circle={x:midX,y:midY,r};
+        edges.push({a,b:middle,circle},{a:middle,b,circle});
+      } else {
+        const k=side*Math.sqrt(Math.max(0,r*r-chord*chord/4))/chord;
+        edges.push({a,b,circle:{x:midX-dy*k,y:midY+dx*k,r}});
+      }
+    }
+    return edges;
+  }
+
+  // Intersect a parallel score with the true die outline. Count shared
+  // vertices on just one side of the scan, and remove collinear cuts.
+  function scoreIntervals(edges,axis,at,lo,hi,exclude) {
+    const along=axis==="x" ? "y" : "x", hits=[], eps=1e-9;
+    for (const {a,b,circle} of edges) {
+      const u=a[along], v=b[along];
+      const da=Math.abs(a[axis]-at)<eps ? 0 : a[axis]-at;
+      const db=Math.abs(b[axis]-at)<eps ? 0 : b[axis]-at;
+      if (!da && !db && !circle) exclude.push([Math.min(u,v),Math.max(u,v)]);
+      if ((da>0)===(db>0)) continue;
+      if (!da || !db) hits.push(!da ? u : v);
+      else if (circle) {
+        const d=at-circle[axis], c=circle[along];
+        hits.push(c + Math.sign(u+v-2*c)*Math.sqrt(Math.max(0,circle.r**2-d*d)));
+      } else hits.push(u+(v-u)*da/(da-db));
+    }
+    hits.sort((a,b)=>a-b);
+    let ranges=[];
+    for (let i=0; i+1<hits.length; i+=2) {
+      const a=Math.max(lo,hits[i]), b=Math.min(hi,hits[i+1]);
+      if (a>=b) continue;
+      const prev=ranges[ranges.length-1];
+      if (prev && a-prev[1]<eps) prev[1]=b;
+      else ranges.push([a,b]);
+    }
+    for (const [u,v] of exclude) {
+      const next=[];
+      for (const [a,b] of ranges) {
+        if (u>a) next.push([a,Math.min(u,b)]);
+        if (v<b) next.push([Math.max(v,a),b]);
+      }
+      ranges=next;
+    }
+    return ranges.filter(([a,b])=>b-a>=minFeature-eps);
+  }
+
+  function parallelScores(config, nominal, segments, contour, strip, errors) {
+    const {bendCount:count=1,bendSpacing:spacing=.6,bendScope:scope="all"}=config;
+    if (!Number.isInteger(count) || count<1 || count>9)
+      errors.push("Choose a whole number of bend lines from 1 to 9.");
+    if (!["all","body","ends"].includes(scope))
+      errors.push("Choose which folds receive parallel bend lines.");
+    if (count===1) return nominal;
+    if (!Number.isFinite(spacing) || spacing<minFeature || spacing>10000)
+      errors.push("Set bend line spacing between 0.001 and 10,000 mm.");
+    if (errors.length) return [];
+    const bands=segments.map(([a,b],i)=>{
+      const vertical=a[0]===b[0], t=vertical ? 1 : 0;
+      const enabled=scope==="all" || scope===(vertical ? "body" : "ends");
+      const n=enabled ? count : 1;
+      return {source:nominal[i],vertical,center:a[1-t],n,half:(n-1)*spacing/2,
+        lo:Math.min(a[t],b[t]),hi:Math.max(a[t],b[t]),reverse:a[t]>b[t]};
+    });
+    const edges=scoreEdges(contour), result=[];
+    const fail=(label,reason)=>{
+      errors.push(label+" "+reason+". Reduce the bend line spacing or count.");
+      return [];
+    };
+    for (const band of bands) {
+      const {source,vertical,center,n,half,lo,hi,reverse}=band;
+      if (n===1) { result.push(source); continue; }
+      for (const other of bands) {
+        if (other===band || vertical!==other.vertical ||
+            Math.min(hi,other.hi)-Math.max(lo,other.lo)<1e-9) continue;
+        if (Math.abs(center-other.center)<=half+other.half+1e-9)
+          return fail(source.label,"would overlap "+other.source.label);
+      }
+      if (strip && !vertical && center+half>=strip.top-1e-9 && center-half<=strip.bottom+1e-9)
+        return fail(source.label,"would enter the tear strip");
+      for (let j=0; j<n; j++) {
+        const offset=(j-(n-1)/2)*spacing;
+        if (!offset) { result.push(source); continue; }
+        const at=center+offset, exclude=[];
+        // A starter may have a vertical flat between its two arcs. A score
+        // can cross a slit, but must never retrace that same cut.
+        if (vertical && strip) {
+          const {length,width,tearDirection,tearStarter=6}=config;
+          const reversePull=tearDirection==="reverse";
+          const nose=Math.min(1,(reversePull ? width : length)/20);
+          const x=reversePull ? 2*(length+width)-nose : nose;
+          const radius=Math.min(strip.bottom-strip.top,tearStarter)/2;
+          if (Math.abs(at-x)<1e-8 && strip.bottom-strip.top>2*radius)
+            exclude.push([strip.top+radius,strip.bottom-radius]);
+        }
+        const intervals=scoreIntervals(edges,vertical?"x":"y",at,lo,hi,exclude);
+        if (!intervals.length) return fail(source.label,"has a bend line outside the available material");
+        const point=t=>coords(vertical ? [at,t] : [t,at]);
+        for (const [a,b] of intervals) {
+          result.push({kind:source.kind,label:source.label+" ("+(j+1)+"/"+n+")",
+            d:"M "+point(reverse?b:a)+" L "+point(reverse?a:b)});
+        }
+      }
+    }
+    return result;
+  }
+
   function build(config) {
     const {length, width, height, thumb, tuck, glue, angle, thickness, radius, thumbEnd = "both",
       thumbShape = "round", closure = "tuck-both", locks = tuck > 0 ? "both" : "none", lockLength = 5} = config || {};
@@ -867,8 +1033,9 @@ const BoxGeo = (() => {
     const names = ["Back", "Side", "Front", "Side"];
     const span = 2*(length+width);
     const panels = starts.map((x,i) => ({label:names[i], x, y:0, width:widths[i], height}));
-    const folds = [], cuts = [];
+    const folds = [], segments = [], cuts = [];
     function fold(kind, label, a, b) {
+      segments.push([a,b]);
       folds.push({kind, label, d:"M " + coords(a) + " L " + coords(b)});
     }
     if (glue > 0) {
@@ -1032,7 +1199,9 @@ const BoxGeo = (() => {
     path.push("Z");
     const effectiveRadius = anyTuck && tuck > 0 ?
       Math.min(radius,anyLock ? tuck-thickness : tuck,tongueWidth/2) : 0;
-    return {ok:true, errors, outline:path.join(" "), contour, cuts, folds, panels,
+    const scores=parallelScores(config,folds,segments,contour,strip,errors);
+    if (errors.length) return invalid();
+    return {ok:true, errors, outline:path.join(" "), contour, cuts, folds:scores, nominalFolds:folds, panels,
       tearCuts:strip?.cuts ?? [], tearGuides:strip?.guides ?? [],
       bounds:{x:minX,y:minY,width:span-minX,height:maxY-minY},
       details:{lidDepth, tongueWidth:anyTuck && tuck>0 ? tongueWidth : 0, effectiveRadius,
@@ -1722,6 +1891,7 @@ const BoxProfiles = (() => {
   const version = 1;
   const core = ['length','width','height','tuck','glue','angle','thickness','radius','thumb'];
   const choices = {
+    bendScope:['all','body','ends'],
     thumbShape:['round','angled'],
     unit:['mm','cm','in'], closure:['tuck-both','glue-top','glue-bottom','glue-both'],
     thumbEnd:['none','top','bottom','both'], locks:['none','top','bottom','both'],
@@ -1799,7 +1969,8 @@ const BoxRepair = (() => {
   const strip = ['tearPosition','tearWidth','tearStarter','tearAngle','tearPitch','tearBridge','tearBend'];
   const marks = ['markLength','markRingPercent','markStroke','markInset','markGap'];
   const clamp = (n,lo,hi) => Math.max(lo,Math.min(n,hi));
-  const precision = key => ['markStroke','thickness','lockDepth','tearBend','tearBridge'].includes(key) ? .05 : .1;
+  const precision = key => key === 'bendSpacing' ? .001
+    : ['markStroke','thickness','lockDepth','tearBend','tearBridge'].includes(key) ? .05 : .1;
   function limits(key) {
     if (key === 'tearAngle') return [5,85];
     if (key === 'angle' || key === 'thumbAngle') return [.1,90];
@@ -1917,9 +2088,38 @@ const BoxRepair = (() => {
     return fallback;
   }
 
+  function repairBends(model,defaults,previous) {
+    if (!('bendCount' in model)) return model;
+    const fallback = key => Number.isFinite(previous?.[key]) ? previous[key] : defaults[key];
+    const count = clamp(Math.round(Number.isFinite(model.bendCount) ? model.bendCount : fallback('bendCount')),1,9);
+    const scope = ['all','body','ends'].includes(model.bendScope) ? model.bendScope : defaults.bendScope;
+    const single = {...model,bendCount:1,bendScope:scope};
+    const valid = m => BoxGeo.build(m).ok;
+    if (count === 1 || !valid(single)) return single;
+    // A blank or nonpositive interval has no useful spacing to preserve.
+    const spacing = [model,previous,defaults].map(s => s?.bendSpacing)
+      .find(n => Number.isFinite(n) && n>0);
+    const requested = clamp(spacing,.001,10000);
+    // Narrow the score band before dropping lines. Test actual clipped folds,
+    // including locks and tear strips, rather than inferring clearance from stock.
+    for (let n=count; n>1; n--) {
+      const band = {...single,bendCount:n,bendSpacing:requested};
+      if (valid(band)) return band;
+      let tick = Math.ceil(requested*1000);
+      while (tick>1) {
+        tick = Math.max(1,Math.floor(tick/2));
+        const seed = {...band,bendSpacing:tick/1000};
+        if (valid(seed)) return approach(seed,'bendSpacing',requested,valid);
+      }
+    }
+    return single;
+  }
+
   function nearest(model, defaults, lastChangedKey = '', lastValid = null) {
-    const validCore = m => BoxGeo.build({...m,tearMode:'none'}).ok;
-    const validStrip = m => BoxGeo.build(m).ok;
+    // Resolve carton and strip dimensions independently of the added score
+    // lines. A wide band must never cause a larger carton or a moved tear strip.
+    const validStrip = m => BoxGeo.build({...m,bendCount:1,bendScope:'all'}).ok;
+    const validCore = m => validStrip({...m,tearMode:'none'});
     const validInk = m => BoxMarks.settings(m).ok;
     let m = {...model};
     const hasTuck = m.closure !== 'glue-both';
@@ -1971,6 +2171,7 @@ const BoxRepair = (() => {
           m = repairGroup(m,[lastChangedKey,...fields],validStrip,defaults,lastValid,lastChangedKey,anchor);
       }
     }
+    m = repairBends(m,defaults,lastValid);
     // A blank custom paper dimension is left for the operator. All other sheet
     // choices survive recovery; an oversized valid carton still needs its sheet warning.
     for (const [k,lo,hi] of [['margin',0,10000],['copyGap',0,10000],['resolution',1,9600]]) {
@@ -2000,6 +2201,245 @@ const BoxRepair = (() => {
     return {ok:true,settings:m,changedKeys,errors:[]};
   }
   return Object.freeze({nearest});
+})();
+
+/* Dimension geometry follows the actual carton in mm. Annotation spacing,
+   arrowheads and text are sized in screen pixels, even on a quarter-turn. */
+const BoxDimensions = (() => {
+  const ns='http://www.w3.org/2000/svg';
+  const format = new Intl.NumberFormat('en',{maximumFractionDigits:4,useGrouping:false});
+  const add=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k];
+  const point=(a)=>a.map(x=>+x.toFixed(2)).join(' ');
+  const line=(a,b)=>'M '+point(a)+' L '+point(b)+' ';
+  const rect=(x,y,w,h)=>({x,y,r:x+w,b:y+h});
+  const overlaps=(a,b,g=0)=>a.x<b.r+g && a.r>b.x-g && a.y<b.b+g && a.b>b.y-g;
+  const segmentBox=(a,b)=>rect(Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]));
+  const arrow=(tip,u,size=6)=>{
+    const end=add(tip,u,size), n=[-u[1],u[0]];
+    return 'M '+point(tip)+' L '+point(add(end,n,2.2))+' L '+point(add(end,n,-2.2))+' Z ';
+  };
+  function element(name,attrs) {
+    const node=document.createElementNS(ns,name);
+    for (const [key,value] of Object.entries(attrs)) node.setAttribute(key,value);
+    return node;
+  }
+  function draw(layer,net,geo,c,layout,cam,mode,lockName,safe,blocked,edit) {
+    const focused=layer.contains(document.activeElement) && document.activeElement.dataset.dimension;
+    layer.textContent='';
+    const fragment=document.createDocumentFragment(), used=new Set(), strokes=[];
+    const {s,tx,ty}=cam;
+    const page=([x,y])=>[tx+s*x,ty+s*y];
+    const onScreen=p=>p[0]>=safe.x && p[1]>=safe.y && p[0]<=safe.r && p[1]<=safe.b;
+    const compact=safe.r-safe.x<450 || safe.b-safe.y<240;
+    const textHeight=compact?20:22;
+    function measure(keys,title,value,prefix='') {
+      const text=prefix+format.format(value)+' mm';
+      return {keys,title,text,w:Math.ceil(text.length*6.9)+12};
+    }
+    function room(center,m) {
+      const r=rect(center[0]-m.w/2,center[1]-textHeight/2,m.w,textHeight);
+      if (r.x<safe.x || r.r>safe.r || r.y<safe.y || r.b>safe.b || blocked.some(b=>overlaps(b,r,4))) return null;
+      return r;
+    }
+    function place(m,b,ext,lines,heads,segments) {
+      if (used.has(m.keys[0])) return;
+      used.add(m.keys[0]); blocked.push(b); strokes.push(...segments);
+      const title=m.title+' · '+m.text;
+      const group=element('g',{'data-dimension':m.keys[0],tabindex:0,role:'button','aria-label':'Edit '+title});
+      const hint=element('title',{});
+      hint.textContent=title+' · Click to edit';
+      group.append(hint,element('path',{class:'bd-extension',d:ext}),element('path',{d:lines}),
+        element('path',{class:'bd-head',d:heads}));
+      const x=(b.x+b.r)/2, y=(b.y+b.b)/2;
+      const label=element('text',{x,y:y+4});
+      label.textContent=m.text;
+      group.append(element('rect',{x:b.x,y:b.y,width:m.w,height:textHeight,rx:3}),label);
+      function activate() {
+        const p=label.getBoundingClientRect();
+        edit(m.keys,p.left+p.width/2,p.top+p.height/2);
+      }
+      group.addEventListener('pointerdown',e=>e.stopPropagation());
+      group.addEventListener('dblclick',e=>e.stopPropagation());
+      group.addEventListener('click',e=>{e.stopPropagation();activate();});
+      group.addEventListener('keydown',e=>{
+        if (e.key==='Enter'||e.key===' ') {e.preventDefault();e.stopPropagation();activate();}
+      });
+      fragment.append(group);
+    }
+    // The witness points need not lie on the same perpendicular coordinate.
+    // Project them onto a dimension line, moving short-span labels outside.
+    function linear(m,a,b,u,n,offset=22) {
+      if (used.has(m.keys[0])) return;
+      const dot=(v,d)=>v[0]*d[0]+v[1]*d[1];
+      const length=dot(add(b,a,-1),u);
+      if (length<.001 || ![a,b].some(onScreen)) return;
+      const along=Math.abs(u[0])>.5?m.w:textHeight;
+      const outside=length<along+22;
+      const headsOut=length<21;
+      let best=null;
+      for (const delta of [0,18,-18,37,-37,-2*offset,-2*offset-22]) {
+        const start=add(a,n,offset+delta), end=add(start,u,length);
+        if (!onScreen(start)||!onScreen(end)) continue;
+        const mid=add(start,u,length/2);
+        const drawOutside=headsOut?-8:8;
+        const heads=arrow(start,u,drawOutside)+arrow(end,u,-drawOutside);
+        const extension=(p,q)=>{
+          const d=dot(add(q,p,-1),n);
+          return Math.abs(d)<5?'':line(add(p,n,Math.sign(d)*3),add(q,n,Math.sign(d)*4));
+        };
+        const ext=extension(a,start)+extension(b,end);
+        const options=outside?[1,-1]:[0,1,-1];
+        for (const side of options) {
+          const center=side?add(side>0?end:start,u,side*(along/2+12)):mid;
+          const box=room(center,m);
+          if (!box) continue;
+          const from=side<0?center:add(start,u,headsOut?-10:0);
+          const to=side>0?center:add(end,u,headsOut?10:0);
+          const segments=[segmentBox(from,to),segmentBox(a,start),segmentBox(b,end)];
+          const cost=Math.abs(delta)+(side?10:0)+
+            180*segments.filter(r=>blocked.some(o=>overlaps(o,r,1))).length+
+            90*strokes.filter(r=>overlaps(box,r,2)).length;
+          if (!best || cost<best.cost) best={cost,args:[m,box,ext,line(from,to),heads,segments]};
+        }
+      }
+      if (best) place(...best.args);
+    }
+    function leader(m,p,preferred=[1,-1]) {
+      if (!onScreen(p)||used.has(m.keys[0])) return;
+      for (const run of [24,42,64]) for (const [dx,dy] of [[1,1],[-1,1],[1,-1],[-1,-1]]) {
+        const v=[dx*preferred[0],dy*preferred[1]];
+        const knee=add(p,v,run), center=add(knee,[v[0],0],m.w/2+6);
+        const box=room(center,m);
+        if (!box || strokes.some(r=>overlaps(r,box,1))) continue;
+        const u=v.map(t=>t/Math.SQRT2);
+        place(m,box,'',line(p,knee)+line(knee,center),arrow(p,u),[segmentBox(knee,center)]);
+        return;
+      }
+    }
+    // Annotate a representative visible copy. Repeated nets share dimensions.
+    let best=-1,index=-1;
+    layout.placements.forEach((p,i)=>{
+      const [x,y]=page([p.x,p.y]), r=x+s*p.width,b=y+s*p.height;
+      const visible=Math.max(0,Math.min(r,safe.r)-Math.max(x,safe.x))*Math.max(0,Math.min(b,safe.b)-Math.max(y,safe.y));
+      if (visible>0 && visible>best+.01) {best=visible;index=i;}
+    });
+    if (mode==='target' && layout.marks?.paths.length) {
+      for (const path of layer.parentNode.querySelectorAll('.bv-registration path')) {
+        const b=path.getBBox(), p=page([b.x+b.width/2,b.y+b.height/2]);
+        if (layout.marks.style==='cross') linear(measure(['markLength','markStroke','markRingPercent'],'Target arm',c.markLength),p,add(p,[1,0],c.markLength*s),[1,0],[0,-1],25);
+        else linear(measure(['markLength','markStroke'],'Crop arm',c.markLength),page([b.x,b.y]),page([b.x+b.width,b.y]),[1,0],[0,-1],25);
+      }
+    } else if (index>=0) {
+      const matrix=net.children[index].transform.baseVal.getItem(0).matrix;
+      const X=[matrix.a,matrix.b],Y=[matrix.c,matrix.d];
+      const P=(x,y)=>page([matrix.a*x+matrix.c*y+matrix.e,matrix.b*x+matrix.d*y+matrix.f]);
+      const axis=(m,a,b,vertical,offset)=>linear(m,P(...a),P(...b),vertical?Y:X,vertical?X:Y,offset);
+      const {length:L,width:W,height:H,glue:G,thickness:T}=c, span=2*(L+W);
+      const dims=['length','width','height','thickness'];
+      const first=(k,list)=>[k,...list.filter(v=>v!==k)];
+      const notch=BoxGeo.thumbOpening(c);
+      const thumb=['thumbShape','thumbEnd','thumb','thumbDepth','thumbFlat','thumbAngle','thumbRadius','thumbRimRadius'];
+      const tuck=['tuck','radius','thickness','locks','closure'];
+      const locks=['lockLength','lockDepth','lockAuto','thickness','locks'];
+      const tears=['tearWidth','tearStarter','tearPosition','tearPitch','tearBridge','tearBend','tearAngle','tearDirection','tearMode'];
+      const bend=['bendSpacing','bendCount','bendScope'];
+      const overview=mode==='sheet'||mode==='net';
+      // On a small or densely packed sheet, label the three controlling dimensions.
+      // As the user zooms, the additional feature measurements become legible.
+      const small=(span+G)*s<195 && geo.bounds.height*s<235;
+      const main=overview&&!small;
+      if (overview) {
+        if (small) {
+          axis(measure(dims,'Panel length',L),[0,H],[L,H],false,18);
+          axis(measure(first('height',dims),'Body height',H),[span,0],[span,H],true,32);
+          axis(measure(first('width',dims),'Side width',W),[L,0],[L+W,0],false,-20);
+        } else {
+          axis(measure(dims,'Panel length',L),[0,H*.32],[L,H*.32],false,0);
+          axis(measure(first('height',dims),'Body height',H),[span,0],[span,H],true,32);
+          axis(measure(first('width',dims),'Side width',W),[L,H*.65],[L+W,H*.65],false,0);
+        }
+      }
+      if (mode==='lock') {
+        const slit=geo.cuts.find(f=>f.label===lockName);
+        if (slit) {
+          const [,x,y,,el,,,tip,tipY]=slit.d.split(/\s+/).map(Number);
+          const wall=x+(x<el?-T:T);
+          axis(measure(locks,'Lock length',c.lockLength),[Math.min(wall,el),y],[Math.max(wall,el),y],false,-26);
+          const key=c.lockAuto?'thickness':'lockDepth';
+          axis(measure(first(key,locks),c.lockAuto?'Hook depth (twice the editable board thickness)':'Hook depth',Math.abs(tipY-y),c.lockAuto?'2t = ':''),[tip,Math.min(y,tipY)],[tip,Math.max(y,tipY)],true,26);
+          if (c.bendCount>1 && c.bendScope!=='body') {
+            const direction=x<el?1:-1;
+            const inner=tip+direction*Math.min(45/s,(L/2-c.lockLength-geo.details.hookDepth)*.6);
+            const firstY=tipY-(c.bendCount%2===0 ? .5 : 0)*c.bendSpacing;
+            axis(measure(bend,'Score spacing',c.bendSpacing),[inner,firstY],[inner,firstY+c.bendSpacing],true,direction*30);
+          }
+          if (T>0 && !c.lockAuto) axis(measure(first('thickness',locks),'Material clearance',T),[Math.min(wall,x),y],[Math.max(wall,x),y],false,28);
+        }
+      }
+      if (c.tearMode!=='none' && (main||mode==='tear')) {
+        const mid=H*c.tearPosition/100, t=mid-c.tearWidth/2, b=mid+c.tearWidth/2;
+        const reverse=c.tearDirection==='reverse', x=mode==='tear'?(reverse?span:0):L+W+L*.65;
+        axis(measure(tears,'Tear strip width',c.tearWidth),[x,t],[x,b],true,reverse?-23:23);
+        if (mode==='tear') {
+          const nose=Math.min(1,(reverse?W:L)/20);
+          const start=reverse?span-nose-c.tearStarter:nose;
+          axis(measure(first('tearStarter',tears),'Pull tab length',c.tearStarter),[start,t],[start+c.tearStarter,t],false,-25);
+        }
+        if (mode==='tear' && c.tearMode==='zipper') {
+          const a=geo.tearCuts.find(f=>f.kind==='zipper');
+          if (a) {
+            const [_,x1,y1]=a.d.split(/\s+/).map(Number);
+            leader(measure(first('tearPitch',tears),'Nominal repeat pitch',c.tearPitch),P(x1,y1));
+          }
+        }
+      }
+      if (main && G>0) {
+        const y=Math.max(geo.details.glueInset,H*.18);
+        axis(measure(['glue','angle','height'],'Glue flap width',G),[-G,y],[0,y],false,0);
+      }
+      if (main && c.bendCount>1) {
+        const half=(c.bendCount-1)*c.bendSpacing/2;
+        if (c.bendScope!=='ends') {
+          const x=L+W-half,y=.8*H;
+          axis(measure(bend,'Score spacing',c.bendSpacing),[x,y],[x+c.bendSpacing,y],false,0);
+        } else {
+          const fold=(geo.nominalFolds||geo.folds).find(f=>f.kind==='lid'||f.kind==='cover');
+          if (fold) {
+            const [,x,y]=fold.d.split(/\s+/).map(Number), at=x+L*.45;
+            axis(measure(bend,'Score spacing',c.bendSpacing),[at,y-half],[at,y-half+c.bendSpacing],true,0);
+          }
+        }
+      }
+      for (const bottom of [false,true]) if (main) {
+        const sign=bottom?-1:1, rim=bottom?H:0, x0=bottom?L+W:0, cx=(bottom?0:L+W)+L/2;
+        if (c.closure==='glue-both'||c.closure===(bottom?'glue-bottom':'glue-top')) continue;
+        if (notch.depth>0 && (c.closure!=='tuck-both'||['both',bottom?'bottom':'top'].includes(c.thumbEnd))) {
+          if (c.thumbShape==='angled') {
+            axis(measure(first('thumbFlat',thumb),'Base before rounding',notch.flat),[cx-notch.flat/2,rim+sign*notch.depth],[cx+notch.flat/2,rim+sign*notch.depth],false,sign*25);
+            axis(measure(first('thumbDepth',thumb),'Opening depth',notch.depth),[cx,Math.min(rim,rim+sign*notch.depth)],[cx,Math.max(rim,rim+sign*notch.depth)],true,notch.width*s/2+18);
+            const a=notch.angle*Math.PI/360;
+            if (notch.radius) leader(measure(first('thumbRadius',thumb),'Base corner radius',notch.radius,'R'),P(cx-notch.straight/2-notch.radius*Math.sin(a),rim+sign*(notch.depth-notch.radius*(1-Math.cos(a)))),[-1,1]);
+            if (notch.rimRadius) leader(measure(first('thumbRimRadius',thumb),'Rim corner radius',notch.rimRadius,'R'),P(cx+notch.width/2-notch.rimRadius*Math.sin(a),rim+sign*notch.rimRadius*(1-Math.cos(a))));
+          } else {
+            axis(measure(first('thumb',thumb),'Thumb diameter',c.thumb,'Ø'),[cx-c.thumb/2,rim],[cx+c.thumb/2,rim],false,-sign*23);
+          }
+        }
+        if (c.tuck>0) {
+          const locked=geo.cuts.some(f=>f.end===(bottom?'bottom':'top'));
+          const shoulder=locked?W+(bottom?T:0):geo.details.lidDepth;
+          const reach=c.tuck-(locked?T:0), r=Math.min(c.radius,reach,(L-2*T)/2);
+          const y=rim-sign*shoulder, end=y-sign*reach;
+          const title=locked?'Tuck depth including board allowance':'Tuck depth';
+          const base=y+sign*(locked?T:0);
+          axis(measure(tuck,title,c.tuck),[x0+T,Math.min(base,end)],[x0+T,Math.max(base,end)],true,-22);
+          if (r) leader(measure(first('radius',tuck),'Actual tuck radius (requested '+format.format(c.radius)+' mm)',r,'R'),P(x0+L-T-r+r/Math.SQRT2,end+sign*r*(1-1/Math.SQRT2)));
+        }
+      }
+    }
+    layer.append(fragment);
+    if (focused) layer.querySelector('[data-dimension="'+focused+'"]')?.focus({preventScroll:true});
+  }
+  return {draw};
 })();
 
 /* The preview camera operates in CSS pixels and never changes page geometry. */
@@ -2100,8 +2540,10 @@ const BoxView = (() => {
     const kinds = {body:first("height",dims),glue,lock,lid,tuck:tongue,dust,cover:lid,lap:lid,
       starter:first("tearStarter",tear),"seam-release":first("tearStarter",tear),
       perforation:tear,zipper:first("tearPitch",tear)};
-    for (const p of [...geo.cuts,...geo.tearCuts,...geo.tearGuides,...geo.folds])
+    for (const p of [...geo.cuts,...geo.tearCuts,...geo.tearGuides])
       addSegments(edges,p.d,kinds[p.kind]);
+    for (const p of geo.folds)
+      addSegments(edges,p.d,[...(kinds[p.kind]||dims),"bendCount","bendSpacing","bendScope"]);
     function edgeFields(a,b) {
       const x=(a.x+b.x)/2, y=(a.y+b.y)/2;
       if (x<0) return a.x!==b.x && a.y!==b.y ? first("angle",glue) : glue;
@@ -2197,6 +2639,7 @@ const BoxView = (() => {
             <g class="bv-net"></g>
             <g class="bv-registration" fill="none"></g>
           </g>
+          <g class="bv-dimensions"></g>
         </svg>
         <div class="bv-scale" aria-hidden="true"><span></span><i></i></div>
       </div>
@@ -2236,7 +2679,9 @@ const BoxView = (() => {
     const actions = Object.fromEntries(Array.from(view.querySelectorAll("button[data-bv]"), b => [b.dataset.bv, b]));
     actions.lock.hidden = actions.tear.hidden = true;
     const camera = {mode:"sheet", auto:true, cx:0, cy:0, scale:1, fit:1};
-    const visible = {grid:true, margin:true};
+    const dimensions=get(".bv-dimensions");
+    let drawing=null;
+    const visible = {grid:true, margin:true, dimensions:false};
     let last = null, lastPreset, lastArrangement, lastPacked, netBox = null, tearBox = null, frame = 0;
     const lockFrames = new Map();
     const targetFrames = new Map();
@@ -2255,9 +2700,10 @@ const BoxView = (() => {
       if (!w || !h || !last) return;
       view.classList.toggle("bv-compact-tools",w < 400 && !actions.tear.hidden);
       const box = frameBox(), compact = w < 520 || h < 300;
-      const side = compact ? 14 : 30;
+      const room = visible.dimensions && !compact ? 23 : 0;
+      const side = (compact ? 14 : 30)+room;
       const toolbarHeight = get(".bv-top").getBoundingClientRect().bottom - stage.getBoundingClientRect().top;
-      const top = Math.max(compact ? 41 : 57,toolbarHeight+6), bottom = compact ? 35 : 47;
+      const top = Math.max(compact ? 41 : 57,toolbarHeight+6)+room, bottom = (compact ? 35 : 47)+room;
       camera.fit = Math.min(Math.max(1,w-2*side)/box.w, Math.max(1,h-top-bottom)/box.h);
       if (camera.auto) {
         camera.scale = camera.fit;
@@ -2265,6 +2711,9 @@ const BoxView = (() => {
         camera.cy = box.y + box.h/2 - (top-bottom)/(2*camera.fit);
       }
       const s = camera.scale, tx = w/2-camera.cx*s, ty = h/2-camera.cy*s;
+      const {bendCount,bendSpacing}=drawing.config;
+      const stroke=bendCount>1?Math.max(.45,Math.min(1.3,bendSpacing*s*.52)):1.3;
+      folds.style.setProperty("--score-width",stroke+"px");
       world.setAttribute("transform", "translate(" + tx + " " + ty + ") scale(" + s + ")");
       const gridStep = roundStep(30/s) * s;
       attrs(get("pattern"),{x:tx % gridStep, y:ty % gridStep, width:gridStep, height:gridStep});
@@ -2275,6 +2724,16 @@ const BoxView = (() => {
       actions.reset.textContent = Math.round(zoom * 100) + "%";
       actions.minus.disabled = zoom <= .125001;
       actions.plus.disabled = zoom >= 15.9999;
+      if (visible.dimensions && drawing) {
+        const origin=stage.getBoundingClientRect();
+        const blocked=Array.from(view.querySelectorAll(".bv-buttons, .bv-frames select, .bv-scale, .bv-status"))
+          .filter(el=>el.getClientRects().length).map(el=>{
+            const b=el.getBoundingClientRect();
+            return {x:b.left-origin.left,y:b.top-origin.top,r:b.right-origin.left,b:b.bottom-origin.top};
+          });
+        BoxDimensions.draw(dimensions,net,drawing.geo,drawing.config,last,{s,tx,ty},camera.mode,
+          lockChoice.value,{x:4,y:4,r:w-4,b:h-4},blocked,(keys,x,y)=>edit?.(keys,x,y,true));
+      }
     }
     function schedule() { if (!frame) frame = requestAnimationFrame(draw); }
     function fit(mode) {
@@ -2340,6 +2799,7 @@ const BoxView = (() => {
           (last.pageWidth !== layout.pageWidth || last.pageHeight !== layout.pageHeight)))) fit("sheet");
       // Keep picking aligned with the last displayed drawing during invalid edits.
       const snapshot={...config};
+      drawing={geo,config:snapshot};
       pick=null;
       buildPicker=()=>makePicker(geo,snapshot,layout,outline);
       last = layout;
@@ -2526,7 +2986,11 @@ const BoxView = (() => {
     if (observer) observer.observe(stage);
     else window.addEventListener("resize",schedule);
     fit("sheet");
-    return {update, onEdit(fn) {
+    return {update, setDimensions(enabled) {
+      visible.dimensions=Boolean(enabled);
+      if (!visible.dimensions) dimensions.textContent="";
+      schedule();
+    }, onEdit(fn) {
       edit=fn;
       stage.classList.toggle("bv-editable",Boolean(fn));
       stage.title=fn ? "Double-click or double-tap a feature to edit it. Drag to pan." : "";
@@ -2548,7 +3012,8 @@ const BoxView = (() => {
     radius:15, thumbEnd:'top', pageSize:'a4-landscape', pageWidth:297, pageHeight:210,
     fitHoldWidth:0, fitHoldHeight:0, margin:25, resolution:72, arrangement:'vertical', copyGap:2, rotateCopies:true,
     packed:false, unit:'mm', closure:'tuck-both', locks:'both', lockLength:5,
-    lockDepth:0.6, lockAuto:true,
+    lockDepth:0.6, lockAuto:true, dimensions:false,
+    bendCount:1, bendSpacing:0.6, bendScope:'all',
     tearMode:'none', tearPosition:50, tearWidth:6, tearStarter:6, tearDirection:'forward',
     tearPitch:6, tearBridge:1.2, tearBend:1, tearAngle:45, tearStagger:false,
     markStyle:'none', lastMarkStyle:'cross', markAnchor:'sheet', markInset:3, markGap:1, markLength:2.5, markStroke:.2, markRingPercent:60
@@ -2558,9 +3023,9 @@ const BoxView = (() => {
   const bentFields = ['tearPitch','tearBridge','tearBend'];
   const lengthFields = ['length','width','height','thumb','tuck','glue','thickness','radius','lockLength','lockDepth',
     'thumbFlat','thumbDepth','thumbRadius','thumbRimRadius',
-    'margin','copyGap','pageWidth','pageHeight','tearWidth','tearStarter',...bentFields,...markFields];
+    'bendSpacing','margin','copyGap','pageWidth','pageHeight','tearWidth','tearStarter',...bentFields,...markFields];
   const fixedSheetFields = ['pageSize','pageWidth','pageHeight','fitHoldWidth','fitHoldHeight','arrangement','packed','rotateCopies','unit'];
-  const numberFields = [...lengthFields, 'angle', 'resolution', 'tearPosition', 'tearAngle', 'thumbAngle', 'markRingPercent'];
+  const numberFields = [...lengthFields, 'bendCount', 'angle', 'resolution', 'tearPosition', 'tearAngle', 'thumbAngle', 'markRingPercent'];
   const units = {mm:1, cm:10, in:25.4};
   const model = {...initial};
   let legacyLocks = '';
@@ -2626,6 +3091,8 @@ const BoxView = (() => {
     for (const key of numberFields) {
       $(key).value = lengthFields.includes(key) ? shown(model[key]) : model[key] ?? '';
     }
+    $('dimensions').checked = model.dimensions;
+    $('bendScope').value = model.bendScope;
     $('pageSize').value = model.pageSize;
     $('thumbEnd').value = model.thumbEnd;
     $('thumbShape').value = model.thumbShape;
@@ -2720,11 +3187,45 @@ const BoxView = (() => {
       : 'Enable Perforation Mode on the red layer in LightBurn. Cut the black starter as an ordinary line.';
     $('tear-glue-hint').hidden = !(model.glue > 0);
   }
+  function syncBends() {
+    const {bendCount:n,bendSpacing:gap} = model;
+    const valid = Number.isInteger(n) && n >= 1 && n <= 9;
+    const multiple = valid && n > 1;
+    $('bendSpacing').disabled = $('bendScope').disabled = !multiple;
+    $('bend-preset').textContent = multiple ? 'Use 1 line' : 'Use 3 lines';
+    const lines = $('bend-lines');
+    lines.textContent = '';
+    if (valid) for (let i=0;i<n;i++) {
+      const x = 41+(i-(n-1)/2)*Math.min(14,70/Math.max(1,n-1));
+      const line = document.createElementNS('http://www.w3.org/2000/svg','path');
+      line.setAttribute('d','M '+x+' 2 v26');
+      lines.append(line);
+    }
+    $('bend-span').textContent = !valid ? 'Enter 1 to 9 whole lines' : !multiple ? 'Single centre line'
+      : gap > 0 ? shown((n-1)*gap)+' '+model.unit+' across outer lines' : 'Enter a positive spacing';
+  }
+  $('bend-preset').addEventListener('click',() => {
+    $('bendCount').value = model.bendCount > 1 ? 1 : 3;
+    if (!(model.bendSpacing > 0)) {
+      model.bendSpacing = initial.bendSpacing;
+      $('bendSpacing').value = shown(model.bendSpacing);
+    }
+    changeNumber({target:$('bendCount')});
+  });
+  $('dimensions').addEventListener('change',() => {
+    model.dimensions = $('dimensions').checked;
+    refresh();
+  });
   function refresh() {
+    syncBends();
     geo = BoxGeo.build(model);
     layout = BoxPage.layout(geo,model);
     cachedSvg = null;
     view.update(geo,model,layout);
+    view.setDimensions(model.dimensions);
+    document.querySelector('.edit-hint').textContent = model.dimensions
+      ? 'Select a measurement to edit in mm, or double-click a feature'
+      : 'Double-click or double-tap a feature to edit it';
     syncClosure();
     syncSheet();
     syncTearStrip();
@@ -2954,7 +3455,7 @@ const BoxView = (() => {
         const enabled = event.target.value !== 'none';
         model.locks = enabled ? (keepOther ? 'both' : open) : (keepOther ? other : 'none');
       } else model.locks = event.target.value;
-    } else if (['thumbEnd','closure','markStyle','markAnchor','tearMode','tearDirection'].includes(id)) model[id] = event.target.value;
+    } else if (['bendScope','thumbEnd','closure','markStyle','markAnchor','tearMode','tearDirection'].includes(id)) model[id] = event.target.value;
     else if (id === 'lockAuto' || id === 'rotateCopies' || id === 'tearStagger') {
       model[id] = event.target.checked;
       if (id === 'lockAuto' && !model.lockAuto) $('lockDepth').value = shown(model.lockDepth);
@@ -3132,6 +3633,18 @@ const BoxView = (() => {
     popup.style.top = Math.max(top,Math.min(bottom-h,y+h+18 <= bottom ? y+18 : y-h-18))+'px';
   }
   function warnEditor() {
+    const context = $('quick-context');
+    const mm = n => Number(n.toFixed(5))+' mm';
+    let note = '';
+    if (geo.ok && picker.value === 'radius' && geo.details.effectiveRadius + 1e-8 < model.radius) {
+      note = 'The flap limits the drawn radius to '+mm(geo.details.effectiveRadius)+
+        '. The field keeps your requested radius for larger flaps.';
+    }
+    if (geo.ok && picker.value === 'thickness' && model.lockAuto && geo.details.hookDepth > 0) {
+      note = 'Automatic hook depth is twice the material thickness, currently '+mm(geo.details.hookDepth)+'.';
+    }
+    context.hidden = !note;
+    context.textContent = note;
     const warning = $('quick-warning');
     warning.hidden = layout.ok && layout.fits;
     warning.textContent = warning.hidden ? '' : layout.message || layout.errors.join(' ');
@@ -3149,7 +3662,7 @@ const BoxView = (() => {
       syncControls(); refresh();
     }
   }
-  function editorFields(preferred) {
+  function editorFields(preferred,keepControl=false) {
     // Re-evaluate availability when a shape, closure or automatic setting changes.
     const keys = editing.keys.filter(key => {
       const el = $(key);
@@ -3160,7 +3673,7 @@ const BoxView = (() => {
     picker.textContent = '';
     keys.forEach(key => picker.add(new Option(labelFor(key),key)));
     picker.value = keys.includes(preferred) ? preferred : keys[0];
-    editField();
+    if (!keepControl) editField();
   }
   function editField() {
     const key = picker.value, original = $(key), slot = $('quick-control');
@@ -3171,16 +3684,26 @@ const BoxView = (() => {
     control.id = 'quick-value';
     control.setAttribute('aria-label',labelFor(key));
     if (numeric) {
-      control.type = 'number'; control.step = 'any'; control.inputMode = 'decimal';
+      const inMM = editing.millimetres && lengthFields.includes(key);
+      control.type = 'number'; control.step = original.step || 'any'; control.inputMode = original.inputMode || 'decimal';
+      if (key === 'bendCount') { control.min = 1; control.max = 9; }
       control.required = true;
       const entry = document.createElement('span'), unit = document.createElement('span');
       entry.className = 'bf-entry';
-      unit.textContent = original.parentElement.querySelector('span')?.textContent || '';
+      unit.textContent = inMM ? 'mm' : original.parentElement.querySelector('span')?.textContent || '';
       entry.append(control,unit); slot.append(entry);
-      control.value = original.value;
+      control.value = inMM ? (Number.isFinite(model[key]) ? Number(model[key].toFixed(8)) : '') : original.value;
       control.addEventListener('input',() => {
-        original.value = control.value;
-        original.dispatchEvent(new Event('input',{bubbles:true}));
+        if (inMM) {
+          model[key] = Number.isFinite(control.valueAsNumber) ? control.valueAsNumber : null;
+          original.value = shown(model[key]);
+          lastEdited = key;
+          refresh();
+        } else {
+          original.value = control.value;
+          original.dispatchEvent(new Event('input',{bubbles:true}));
+        }
+        if (key === 'bendCount') editorFields(key,true);
         warnEditor();
       });
     } else {
@@ -3227,13 +3750,14 @@ const BoxView = (() => {
   window.addEventListener('resize',positionEditor);
   window.visualViewport?.addEventListener('resize',positionEditor);
   window.visualViewport?.addEventListener('scroll',positionEditor);
-  view.onEdit((keys,x,y) => {
+  view.onEdit((keys,x,y,millimetres=false) => {
     closeEditor();
     const related = [...keys];
     if (keys.includes('thumbShape')) related.push('thumb','thumbFlat','thumbDepth','thumbAngle','thumbRadius','thumbRimRadius');
     if (keys.includes('lockAuto')) related.push('lockDepth');
     if (keys.includes('tearMode')) related.push('tearPitch','tearBridge','tearBend','tearAngle','tearStagger');
-    editing = {keys:[...new Set(related)],x,y,model:{...model},lastEdited,legacyLocks,lastFitSize,lastValid};
+    if (keys.some(k=>k.startsWith('bend'))) related.push('bendCount','bendSpacing','bendScope');
+    editing = {keys:[...new Set(related)],x,y,millimetres,model:{...model},lastEdited,legacyLocks,lastFitSize,lastValid};
     popup.hidden = false;
     editorFields(keys[0]);
   });
