@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <title>Boxform</title>
-  <meta name="version" content="2026.12.09.3">
+  <meta name="version" content="2026.12.09.4">
   <style>:root {
   --ink: #20352b;
   --muted: #617069;
@@ -45,6 +45,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
   font-weight: 600; justify-content: center;
 }
 .bf-btn { height: 37px; padding: 0 13px; gap: 7px; font-size: 13px; }
+.bf-actions .bf-history { width:37px; padding:0; }
 .bf-btn .bf-icon { width: 16px; height: 16px; }
 .bf-btn:hover, .bf-fit-btn:hover, .bf-icon-btn:hover { background: #f1f5ed; border-color: #a7b8a4; }
 .bf-quiet { background: transparent; border-color: transparent; color: #495d50; }
@@ -202,6 +203,14 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
   .bf-dimension-grid { grid-template-columns: minmax(150px,1fr) minmax(0,1fr); gap: 15px; }
   .bf-dimension-inputs .bf-entry { width:62%; }
   .bf-box-diagram { max-height:125px; }
+}
+@media (max-width:410px) {
+  .bf-actions .bf-primary { width:32px; padding:0; }
+  .bf-actions .bf-primary span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+}
+@media (max-width:310px) {
+  .bf-bar { padding:0 7px; }
+  .bf-identity .bf-mark { display:none; }
 }
 @media (max-width:350px) { .bf-preview .bf-panel-head > div:first-child .bf-icon { display:none; } }
 @media print {
@@ -394,6 +403,8 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
       <h1>Boxform</h1>
     </div>
     <nav class="bf-actions" aria-label="Document actions">
+      <button type="button" id="undo" class="bf-btn bf-history" aria-label="Undo" aria-keyshortcuts="Control+Z Meta+Z" title="Undo (Ctrl+Z or ⌘Z)" disabled><svg class="bf-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5 3 11l6 6M4 11h10a6 6 0 0 1 6 6v2"/></svg></button>
+      <button type="button" id="redo" class="bf-btn bf-history" aria-label="Redo" aria-keyshortcuts="Control+Y Control+Shift+Z Meta+Shift+Z" title="Redo (Ctrl+Y or ⌘Shift+Z)" disabled><svg class="bf-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m15 5 6 6-6 6m5-6H10a6 6 0 0 0-6 6v2"/></svg></button>
       <button type="button" id="print" class="bf-btn" title="Print at actual size" aria-label="Print"><svg class="bf-icon"><use href="#bf-print"/></svg><span>Print</span></button>
       <button type="button" id="export" class="bf-btn bf-primary"><svg class="bf-icon"><use href="#bf-save"/></svg><span>Export SVG</span></button>
     </nav>
@@ -498,6 +509,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
                 <label class="bf-field" for="tearPosition">Center from top<span class="bf-entry"><input id="tearPosition" type="number" value="50" step="any" min="0" max="100" inputmode="decimal" title="Distance from the top of the body, as a percentage of body height" required><span>%</span></span></label>
                 <label class="bf-field" for="tearWidth">Strip width<span class="bf-entry"><input id="tearWidth" type="number" value="6" step="any" inputmode="decimal" required><span data-length-unit>mm</span></span></label>
               </div>
+              <label class="bf-toggle bf-space" for="tearScoreGap" title="Stop every blue score line at the strip edges to leave the pull strip unscored."><span>Interrupt scores across tear strip</span><input id="tearScoreGap" type="checkbox" role="switch"><span class="bf-track" aria-hidden="true"></span></label>
               <div class="tab-title">
                 <h4>Pull tab</h4>
                 <label class="bf-toggle" for="tearLink" title="Use the top radius for both corners. Unlink to edit them separately.">
@@ -783,10 +795,11 @@ const BoxGeo = (() => {
   function tearStrip(config, notched, notchDepth, errors) {
     const {tearMode = "none", tearDirection = "forward", tearPosition = 50, tearWidth = 6,
       tearStarter = 6, tearPitch = 6, tearBridge = 1.2, tearBend = 1, tearAngle = 45,
-      tearRelease = false, tearStagger = false, tearLeading = true, tearCross = true, length, width, height} = config;
+      tearRelease = false, tearScoreGap = false, tearStagger = false, tearLeading = true, tearCross = true, length, width, height} = config;
     if (tearMode === "none") return null;
     const zipper = tearMode === "zipper";
     if (typeof tearRelease !== "boolean") errors.push("Choose whether to cut the pull-tab bridge.");
+    if (typeof tearScoreGap !== "boolean") errors.push("Choose whether to interrupt scores at the tear strip.");
     if (tearMode !== "continuous" && !zipper) errors.push("Choose a supported tear strip mode.");
     if (!["forward","reverse"].includes(tearDirection)) errors.push("Choose a tear strip pull direction.");
     const validLength = n => Number.isFinite(n) && n >= minFeature && n <= 10000;
@@ -1123,13 +1136,16 @@ const BoxGeo = (() => {
       segments.push([a,b]);
       folds.push({kind, label, d:"M " + coords(a) + " L " + coords(b)});
     }
-    if (glue > 0) {
-      if (strip) {
-        fold("glue","Upper glue flap",[0,0],[0,strip.top]);
-        fold("glue","Lower glue flap",[0,strip.bottom],[0,height]);
-      } else fold("glue","Glue flap",[0,0],[0,height]);
+    // Split before expanding parallel scores so every line ends exactly at
+    // the strip boundary. The glue flap already has a physical gap here.
+    function wallFold(kind, label, x) {
+      if (strip && (kind === "glue" || config.tearScoreGap)) {
+        fold(kind,"Upper "+label.toLowerCase(),[x,0],[x,strip.top]);
+        fold(kind,"Lower "+label.toLowerCase(),[x,strip.bottom],[x,height]);
+      } else fold(kind,label,[x,0],[x,height]);
     }
-    for (let i=1; i<starts.length; i++) fold("body","Body crease " + i,[starts[i],0],[starts[i],height]);
+    if (glue > 0) wallFold("glue","Glue flap",0);
+    for (let i=1; i<starts.length; i++) wallFold("body","Body crease " + i,starts[i]);
 
     let pen = "0 0", minX = 0, minY = 0, maxY = height;
     const path = ["M " + pen];
@@ -2465,7 +2481,7 @@ const BoxDimensions = (() => {
       const tuck=['tuck','radius','thickness','locks','closure'];
       const locks=['lockLength','lockDepth','lockAuto','thickness','locks'];
       const radiusKeys=c.tearLink?['tearRadiusTop']:['tearRadiusTop','tearRadiusBottom'];
-      const tears=['tearWidth','tearStarter','tearGap',...radiusKeys,'tearLink','tearRelease','tearPosition','tearPitch','tearBridge','tearBend','tearAngle','tearDirection','tearMode'];
+      const tears=['tearWidth','tearStarter','tearGap',...radiusKeys,'tearLink','tearScoreGap','tearRelease','tearPosition','tearPitch','tearBridge','tearBend','tearAngle','tearDirection','tearMode'];
       const bend=['bendSpacing','bendCount','bendScope'];
       const overview=mode==='sheet'||mode==='net';
       // On a small or densely packed sheet, label the three controlling dimensions.
@@ -2658,7 +2674,7 @@ const BoxView = (() => {
     const dust = ["width","length","thickness","lockLength","locks","closure"];
     const bottomKey = c.tearLink ? "tearRadiusTop" : "tearRadiusBottom";
     const radiusKeys = c.tearLink ? ["tearRadiusTop"] : ["tearRadiusTop",bottomKey];
-    const tear = ["tearWidth","tearPosition","tearStarter","tearGap",...radiusKeys,"tearLink","tearRelease","tearDirection","tearPitch","tearBridge",
+    const tear = ["tearWidth","tearPosition","tearStarter","tearGap",...radiusKeys,"tearLink","tearScoreGap","tearRelease","tearDirection","tearPitch","tearBridge",
       "tearBend","tearAngle","tearLeading","tearCross","tearStagger","tearMode"];
     const mark = ["markStroke","markLength","markRingPercent","markInset","markGap","markAnchor","markStyle"];
     const dims = ["length","width","height","thickness"];
@@ -3182,7 +3198,7 @@ const BoxView = (() => {
     bendCount:1, bendSpacing:0.6, bendScope:'all',
     tearGap:-1, tearLink:false, tearRadiusTop:-1, tearRadiusBottom:-1,
     tearMode:'none', tearPosition:50, tearWidth:6, tearStarter:6, tearDirection:'forward',
-    tearPitch:6, tearBridge:1.2, tearBend:1, tearAngle:45, tearRelease:false, tearStagger:false, tearLeading:true, tearCross:true,
+    tearPitch:6, tearBridge:1.2, tearBend:1, tearAngle:45, tearRelease:false, tearScoreGap:false, tearStagger:false, tearLeading:true, tearCross:true,
     markStyle:'none', lastMarkStyle:'cross', markAnchor:'sheet', markInset:3, markGap:1, markLength:2.5, markStroke:.2, markRingPercent:60
   };
   const storageKey = 'boxform.settings.v1';
@@ -3269,7 +3285,7 @@ const BoxView = (() => {
     $('closure').value = model.closure;
     $('tearMode').value = model.tearMode;
     $('tearDirection').value = model.tearDirection;
-    for (const key of ['tearLink','tearRelease','tearLeading','tearCross','tearStagger']) $(key).checked = model[key];
+    for (const key of ['tearLink','tearScoreGap','tearRelease','tearLeading','tearCross','tearStagger']) $(key).checked = model[key];
     $('rotateCopies').checked = model.rotateCopies;
     document.querySelectorAll('[data-length-unit]').forEach(el => { el.textContent = model.unit; });
     markButtons('data-unit',model.unit);
@@ -3355,7 +3371,7 @@ const BoxView = (() => {
     const enabled = model.tearMode !== 'none';
     const bent = model.tearMode === 'zipper';
     $('tear-settings').hidden = !enabled;
-    for (const key of ['tearPosition','tearWidth','tearStarter','tearDirection','tearLink','tearRelease']) $(key).disabled = !enabled;
+    for (const key of ['tearPosition','tearWidth','tearStarter','tearDirection','tearLink','tearScoreGap','tearRelease']) $(key).disabled = !enabled;
     for (const key of [...bentFields,'tearAngle','tearLeading','tearCross','tearStagger']) {
       const field = $(key);
       field.disabled = !bent;
@@ -3401,12 +3417,13 @@ const BoxView = (() => {
       $('bendSpacing').value = shown(model.bendSpacing);
     }
     changeNumber({target:$('bendCount')});
+    commit();
   });
   $('dimensions').addEventListener('change',() => {
     model.dimensions = $('dimensions').checked;
     refresh();
   });
-  function refresh() {
+  function refresh(field=null) {
     // Keep the common value (including Auto) when the user separates the corners.
     if (model.tearLink) model.tearRadiusBottom = model.tearRadiusTop;
     syncBends();
@@ -3456,6 +3473,7 @@ const BoxView = (() => {
       if (legacyLocks) saved.legacyLocks = legacyLocks;
       try { localStorage.setItem(storageKey,JSON.stringify(saved)); } catch (_) {}
     }
+    remember(field);
   }
   function sizeText(width,height) {
     const format = n => Number((n/units[model.unit]).toFixed(model.unit === 'in' ? 4 : 3));
@@ -3612,7 +3630,7 @@ const BoxView = (() => {
     if (value === model[input.id]) return;
     lastEdited = input.id;
     model[input.id] = input.id in tabFields && value === -1 ? null : value;
-    refresh();
+    refresh(input);
   }
   $('box-form').addEventListener('input',changeNumber);
   $('box-form').addEventListener('change',event => {
@@ -3643,7 +3661,7 @@ const BoxView = (() => {
         model.locks = enabled ? (keepOther ? 'both' : open) : (keepOther ? other : 'none');
       } else model.locks = event.target.value;
     } else if (['bendScope','thumbEnd','closure','markStyle','markAnchor','tearMode','tearDirection'].includes(id)) model[id] = event.target.value;
-    else if (id === 'lockAuto' || id === 'rotateCopies' || ['tearLink','tearRelease','tearLeading','tearCross','tearStagger'].includes(id)) {
+    else if (id === 'lockAuto' || id === 'rotateCopies' || ['tearLink','tearScoreGap','tearRelease','tearLeading','tearCross','tearStagger'].includes(id)) {
       model[id] = event.target.checked;
       if (id === 'lockAuto' && !model.lockAuto) $('lockDepth').value = shown(model.lockDepth);
     }
@@ -3842,10 +3860,9 @@ const BoxView = (() => {
     popup.hidden = true;
     document.querySelector('.quick-active')?.classList.remove('quick-active');
     if (cancel) {
-      Object.assign(model,previous.model);
-      ({lastEdited,legacyLocks,lastFitSize,lastValid} = previous);
-      syncControls(); refresh();
-    }
+      pending=group=null;
+      restore(previous);
+    } else commit();
   }
   function editorFields(preferred,keepControl=false) {
     // Re-evaluate availability when a shape, closure or automatic setting changes.
@@ -3939,15 +3956,92 @@ const BoxView = (() => {
   window.visualViewport?.addEventListener('scroll',positionEditor);
   view.onEdit((keys,x,y,millimetres=false) => {
     closeEditor();
+    commit();
     const related = [...keys];
     if (keys.includes('thumbShape')) related.push('thumb','thumbFlat','thumbDepth','thumbAngle','thumbRadius','thumbRimRadius');
     if (keys.includes('lockAuto')) related.push('lockDepth');
-    if (keys.includes('tearMode')) related.push('tearLink',...Object.keys(tabFields),'tearRelease','tearPitch','tearBridge','tearBend','tearAngle','tearLeading','tearCross','tearStagger');
-    if (keys.some(k=>k.startsWith('bend'))) related.push('bendCount','bendSpacing','bendScope');
-    editing = {keys:[...new Set(related)],x,y,millimetres,model:{...model},lastEdited,legacyLocks,lastFitSize,lastValid};
+    if (keys.includes('tearMode')) related.push('tearLink',...Object.keys(tabFields),'tearScoreGap','tearRelease','tearPitch','tearBridge','tearBend','tearAngle','tearLeading','tearCross','tearStagger');
+    if (keys.some(k=>k.startsWith('bend'))) related.push('bendCount','bendSpacing','bendScope','tearScoreGap');
+    editing = {keys:[...new Set(related)],x,y,millimetres,...snapshot()};
     popup.hidden = false;
     editorFields(keys[0]);
   });
+  // Store settings only. Rebuild the preview and exports from the restored model.
+  // A pending edit stays outside the stacks until committed, so Cancel and
+  // typing back to the original value preserve the redo branch.
+  const past=[], future=[];
+  let current=null, pending=null, group=null;
+  function snapshot() {
+    return {model:{...model},lastEdited,legacyLocks,lastFitSize,lastValid};
+  }
+  function sameDesign(a,b) {
+    return a.legacyLocks===b.legacyLocks && Object.keys(initial).every(k=>a.model[k]===b.model[k]);
+  }
+  function historyButtons() {
+    $('undo').disabled = !pending && !past.length;
+    $('redo').disabled = !!pending || !future.length;
+  }
+  function commit() {
+    if (pending) {
+      past.push(current);
+      if (past.length>50) past.shift();
+      current=pending;
+      future.length=0;
+    }
+    pending=group=null;
+    historyButtons();
+  }
+  function remember(field) {
+    const nextGroup=editing || field || null;
+    if (group!==nextGroup) commit();
+    group=nextGroup;
+    const next=snapshot();
+    if (!current || sameDesign(current,next)) {
+      current=next;
+      pending=null;
+    } else pending=next;
+    if (!group) commit();
+    else historyButtons();
+  }
+  function restore(state) {
+    Object.assign(model,state.model);
+    ({lastEdited,legacyLocks,lastFitSize,lastValid}=state);
+    syncControls();
+    // An invalid intermediate design displays its own last valid outline.
+    if (lastValid && !sameDesign(state,{model:lastValid,legacyLocks})) {
+      const validGeo=BoxGeo.build(lastValid);
+      view.update(validGeo,lastValid,BoxPage.layout(validGeo,lastValid));
+    }
+    refresh();
+  }
+  function stepHistory(redo) {
+    closeEditor();
+    commit();
+    const from=redo?future:past, to=redo?past:future;
+    if (!from.length) return;
+    to.push(current);
+    current=from.pop();
+    $('toast').hidden=true;
+    restore(current);
+  }
+  $('undo').addEventListener('click',()=>stepHistory(false));
+  $('redo').addEventListener('click',()=>stepHistory(true));
+  // Finish a numeric gesture on commit or blur, including edits made by touch.
+  for (const type of ['change','focusout']) {
+    $('box-form').addEventListener(type,event=>{
+      if (!editing && event.target===group) commit();
+    });
+  }
+  document.addEventListener('keydown',event=>{
+    if (event.isComposing || event.altKey || !(event.ctrlKey || event.metaKey) ||
+        profileDialog.hasAttribute('open')) return;
+    const key=event.key.toLowerCase();
+    const z=key==='z' || event.code==='KeyZ', y=key==='y' || event.code==='KeyY';
+    if (!z && !y) return;
+    event.preventDefault();
+    event.stopPropagation();
+    stepHistory(y || event.shiftKey);
+  },true);
   syncControls(); showPanel('box'); refresh();
 })();
 </script>
